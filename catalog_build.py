@@ -54,6 +54,9 @@ def slim(d):
     # andere posters waaruit je op de filmpagina kunt kiezen: hoogstens 20, best beoordeelde eerst (volgorde van TMDB)
     if "posters" in d: o["posters"] = d["posters"]
     elif "images" in d: o["posters"] = [p["file_path"] for p in (d["images"] or {}).get("posters", []) if p.get("file_path") and p["file_path"] != d.get("poster_path")][:20]
+    # liggend filmbeeld zonder tekst voor het beginscherm: best beoordeelde eerst; leeg betekent: opgezocht en er is er geen
+    if "bd" in d: o["bd"] = d["bd"]
+    elif "images" in d: o["bd"] = next((b["file_path"] for b in (d["images"] or {}).get("backdrops", []) if b.get("file_path") and not b.get("iso_639_1") and (b.get("width") or 0) >= 1280), "")
     # Nederlandse beschrijving, als TMDB die heeft; leeg betekent: opgezocht en er is er geen
     if "nl" in d: o["nl"] = d["nl"]
     elif "translations" in d: o["nl"] = next(((x.get("data") or {}).get("overview") or "" for x in (d["translations"] or {}).get("translations", []) if x.get("iso_639_1") == "nl"), "")[:200]
@@ -271,7 +274,7 @@ def is_recent(i):
     # films die nu of binnenkort draaien blijven ook vers als ze elders al langer uit zijn
     return i in upcoming or i in nowplaying or ((cache["tmdb"].get(str(i)) or {}).get("release_date") or "9999") >= YEAR_AGO
 # nieuwe films krijgen wekelijks verse gegevens: rating, speelduur en poster veranderen daar nog
-todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or "nl" not in cache["tmdb"][str(i)] or "mk" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
+todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or "nl" not in cache["tmdb"][str(i)] or "mk" not in cache["tmdb"][str(i)] or "bd" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
 print("Details ophalen:", len(todo))
 with ThreadPoolExecutor(8) as ex:
     list(ex.map(detail, todo))
@@ -380,6 +383,7 @@ for n, i in enumerate(order):
          "rc": [r["id"] for r in (d.get("recommendations") or {}).get("results", [])[:10]], "pc": n // CH,
          "pp": d.get("poster_path"), "tv": d.get("vote_count") or 0}
     if d.get("posters"): f["pn"] = len(d["posters"]); options[i % 100][i] = d["posters"]
+    if d.get("bd"): f["bd"] = d["bd"]
     if i in alias: f["al"] = alias[i]
     if i in trending: f["tr"] = 1
     if i in nowplaying: f["np"] = 1
