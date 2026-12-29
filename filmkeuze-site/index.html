@@ -1267,11 +1267,13 @@ function indexCatalog() {
   CAT.forEach(f => { byId.set(f.id, f); add(f.t, f.y, f.id); });
   CAT.forEach(f => { if (f.o !== f.t) add(f.o, f.y, f.id); (f.al || []).forEach(([t, y]) => add(t, y, f.id)); });
 }
-function match(title, year) {
+// seen (kijkdatum) sluit een film uit die 2 jaar of meer later uitkwam en toen nog niet bestond: dat is een serie met dezelfde naam (BEEF, The Penguin).
+function match(title, year, seen) {
   const n = norm(title); if (!n) return null;
-  for (const dy of [0, 1, -1]) { const id = byKey.get(n + "|" + (year + dy)); if (id) return id; }
+  const ok = id => { const y = byId.get(id).y || 0; return !(seen && y - year >= 2 && +String(seen).slice(0, 4) < y); };
+  for (const dy of [0, 1, -1]) { const id = byKey.get(n + "|" + (year + dy)); if (id && ok(id)) return id; }
   const arr = byTitle.get(n);                         // festivaljaar en bioscoopjaar lopen soms 2 jaar uiteen
-  return arr && arr.length === 1 && Math.abs((byId.get(arr[0]).y || 0) - year) <= 2 ? arr[0] : null;
+  return arr && arr.length === 1 && Math.abs((byId.get(arr[0]).y || 0) - year) <= 2 && ok(arr[0]) ? arr[0] : null;
 }
 
 // ---------- profiel ----------
@@ -1279,7 +1281,7 @@ function buildProfile(raw, name) {
   const watched = new Map(), wl = new Set(), wlDate = new Map();
   let miss = 0, missWl = 0; const missList = [];
   for (const [t, y, r, lw, exact] of raw.w) {
-    const id = match(t, y);
+    const id = match(t, y, lw);
     if (id == null) { miss++; continue; }
     const e = watched.get(id) || {};
     if (r != null) e.r = r;
@@ -1787,7 +1789,7 @@ function renderTaste() {
   // Laatst gekeken: alleen films met een echte kijkdatum uit het dagboek. Bij dezelfde dag telt de volgorde van Letterboxd.
   const feed = RECENT && P.raw.user && P.raw.user.toLowerCase() === String(RECENT.user).toLowerCase() ? RECENT.items.map(x => x[0] + "|" + x[1]) : [];
   const pos = x => { const i = feed.indexOf(x[0] + "|" + x[1]); return i < 0 ? 1e6 : i; };
-  const last = P.raw.w.filter(x => x[3] && x[4]).sort((a, b) => b[3].localeCompare(a[3]) || pos(a) - pos(b)).slice(0, 4).map(([t, y, r, d]) => ({ t, y, r, d: d.slice(0, 10), c: byId.get(match(t, y)) }));
+  const last = P.raw.w.filter(x => x[3] && x[4]).sort((a, b) => b[3].localeCompare(a[3]) || pos(a) - pos(b)).slice(0, 4).map(([t, y, r, d]) => ({ t, y, r, d: d.slice(0, 10), c: byId.get(match(t, y, d)) }));
   const lastHtml = last.map(x => { const u = x.c && posterSrc(x.c), tag = x.c ? "button" : "div";
     return `<${tag} class="${x.c ? "tile " : "tile still "}lrow"${x.c ? ` type="button" data-id="${x.c.id}"` : ""}><span class="tposter"${x.c ? ` data-id="${x.c.id}"` : ""}><span></span>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span><span class="lt"><span class="ttl">${esc(x.t)}</span><span class="tyr">${dateDay(x.d)}</span>${x.r != null ? `<span class="tyr">${L`Jij gaf ${fmt1(x.r)}★`}</span>` : ""}</span></${tag}>`; }).join("");
   favRes = [...favs.filter(f => f.c), ...last.filter(x => x.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
