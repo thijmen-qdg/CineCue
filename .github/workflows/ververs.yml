@@ -53,6 +53,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: filmkeuze-site
+      - name: Even wachten tot GitHub het pakket kan vinden
+        run: sleep 25
       - id: site
         uses: actions/deploy-pages@v5
       - name: Nieuwe dagboekfilms vastleggen

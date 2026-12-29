@@ -523,7 +523,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 button.poster.pkb { position: relative; border: 0; font: inherit; cursor: pointer; } .pkb img { transition: opacity .15s; } .pkb:hover img { opacity: .82; } .pkb:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 .pkh { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; background: rgba(17, 17, 19, .82); color: #fff; font: 600 13px/1 var(--font-body); }
 @media (max-width: 599px) { .modal .card > .poster, .modal .card .body > .top { order: -2; } .modal .card > .pkeuze { order: -1; border-bottom: 1px solid var(--line); padding: 14px 0; } }
-.pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .pkeuze h4 { margin: 0; font-size: 17px; } .pkkop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; } .pkok { min-height: 44px; padding: 0 18px; white-space: nowrap; } .pkok[hidden] { display: none; }
+.pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .mkn { font: inherit; color: inherit; background: none; border: 0; padding: 6px 0; margin: -6px 0; text-align: left; cursor: pointer; } @media (hover: hover) { .mkn:hover { text-decoration: underline; text-underline-offset: 5px; } } .pkeuze h4 { margin: 0; font-size: 17px; } .pkkop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; } .pkok { min-height: 44px; padding: 0 18px; white-space: nowrap; } .pkok[hidden] { display: none; }
 .pks { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .pko { width: 92px; flex: none; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .pko img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; display: block; background: var(--surface-2); } .pko span { display: block; margin-top: 6px; }
 .pko:hover img { outline: 2px solid var(--muted); outline-offset: 2px; } .pko[aria-pressed="true"] img { outline: 2px solid var(--accent); outline-offset: 2px; } .pko:focus-visible { outline: none; } .pko:focus-visible img { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -1032,6 +1032,8 @@ const TEXT = { en: {
   "Waar kijken": "Where to watch",
   "Alle {0} films": "All {0} films",
   "Bekijk de film": "See the film",
+  "Tik op een naam voor de films.": "Tap a name to see the films.",
+  "Films van {0}": "Films by {0}",
   "Bewaar deze poster": "Keep this poster",
   "Tik op een poster om hem te proberen. Tik ernaast en alles blijft zoals het was.": "Tap a poster to try it. Tap outside and everything stays as it was.",
   "Zoeken": "Search",
@@ -1787,10 +1789,10 @@ function renderMakers(W, dirs) {
   MAKERS.then(m => {
     const el = $("makers"); if (!m || !el) return;
     const f = SMAAK.favorites(W, m, 5);
-    const col = (h, a) => a.length ? `<div><h4>${h}</h4><ol>${a.map(x => `<li title="${L`gemiddeld ${fmt1(x.a)} bij ${x.k} films`}"><span>${esc(x.l)}</span> <small>${fmt1(x.a)}★</small></li>`).join("")}</ol></div>` : "";
+    const col = (h, a) => a.length ? `<div><h4>${h}</h4><ol>${a.map(x => `<li title="${L`gemiddeld ${fmt1(x.a)} bij ${x.k} films`}"><button class="mkn" type="button" data-k="${esc(kaal(x.l))}" aria-label="${L`Films van ${esc(x.l)}`}">${esc(x.l)}</button> <small>${fmt1(x.a)}★</small></li>`).join("")}</ol></div>` : "";
     const cols = col(L("Regie"), dirs.slice(0, 5)) + col(L("Camera"), f.cinematographers) + col(L("Muziek"), f.composers) + col(L("Acteurs"), f.actors) + col(L("Scenario"), f.writers);
     if (!cols) return;
-    el.innerHTML = `<h3>${L("Favoriete makers")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p><div class="mk">${cols}</div>${f.studios.length ? `<p class="tcap">${L("Studio's")}: ${f.studios.map(x => esc(x.l)).join(", ")}</p>` : ""}`;
+    el.innerHTML = `<h3>${L("Favoriete makers")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")} ${L("Tik op een naam voor de films.")}</p><div class="mk">${cols}</div>${f.studios.length ? `<p class="tcap">${L("Studio's")}: ${f.studios.map(x => `<button class="mkn" type="button" data-k="${esc(kaal(x.l))}">${esc(x.l)}</button>`).join(", ")}</p>` : ""}`;
     el.hidden = false;
   });
 }
@@ -1952,7 +1954,7 @@ function openModal(r) {
 }
 function hideModal() { if (!$("trailer").hidden) { hideTrailer(); return; }
   if (!$("zoek").hidden) {   // een film die je vanuit het zoeken opende, sluit terug naar je zoekresultaat
-    if (!$("modal").hidden) { $("modal").hidden = true; if (backTo && backTo.isConnected) backTo.focus(); } else { $("zoek").hidden = true; document.body.style.overflow = ""; $("zbtn").focus(); }
+    if (!$("modal").hidden) { $("modal").hidden = true; if (backTo && backTo.isConnected) backTo.focus(); } else { $("zoek").hidden = true; document.body.style.overflow = ""; (vanNaam && vanNaam.isConnected ? vanNaam : $("zbtn")).focus(); vanNaam = null; }
     return;
   }
   $("fdet").hidden = $("modal").hidden = $("acct").hidden = $("quiz").hidden = true; document.body.style.overflow = ""; if (backTo && backTo.isConnected) backTo.focus(); }
@@ -2104,9 +2106,17 @@ async function zoek() {
 }
 $("zbtn").addEventListener("click", () => { if (!P) return; $("zoek").hidden = false; document.body.style.overflow = "hidden"; zmens = null; zoek(); $("zq").focus(); $("zq").select(); if (SITE) history.pushState({ modal: 1 }, ""); haalMakers(); });
 $("zclose").addEventListener("click", closeModal);
-$("zq").addEventListener("input", () => { zmens = null; zoek(); });
+// Van een naam op Mijn smaak meteen naar de films van die persoon. Terug en sluiten brengen je weer bij de naam.
+let vanNaam = null;
+$("taste").addEventListener("click", async e => {
+  const b = e.target.closest(".mkn"); if (!b) return;
+  const x = (await zoekMensen()).find(x => x.k === b.dataset.k); if (!x) return;
+  vanNaam = b; $("zq").value = ""; $("zoek").hidden = false; document.body.style.overflow = "hidden"; zmens = x; await zoek(); $("zoek").querySelector(".zterug").focus();
+  if (SITE) history.pushState({ modal: 1 }, "");
+});
+$("zq").addEventListener("input", () => { vanNaam = null; zmens = null; zoek(); });
 $("zres").addEventListener("click", async e => {
-  if (e.target.closest(".zterug")) { zmens = null; zoek(); return; }
+  if (e.target.closest(".zterug")) { if (vanNaam) { closeModal(); return; } zmens = null; zoek(); return; }
   const m = e.target.closest(".zmens"); if (m) { zmens = (await zoekMensen()).find(x => x.k === m.dataset.k); zoek(); return; }
   const f = e.target.closest("[data-zf]"); if (!f) return;
   const c = byId.get(+f.dataset.zf), r = lastRes.find(x => x.c === c); openModal(r || { c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 });
