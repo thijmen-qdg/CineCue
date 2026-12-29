@@ -486,7 +486,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 }
 @media (min-width: 600px) and (max-width: 859px) { .tk-rest { grid-column: 1 / -1; } }
 @media (max-width: 340px) { .modal .card { grid-template-columns: 92px minmax(0, 1fr); } .modal .card .poster { width: 92px; } }
-/* Top vier op Mijn smaak */
+/* 5 sterren en top vier op Mijn smaak */
+.five .rollhead h3 { flex: 1; min-width: 0; } .five .rollhead { padding: 0; margin: 0; } .five .reel { background: none; border: 0; margin: 0; padding: 0; } .five .reel-in { padding: 0; } .five .frames { padding: 0 0 6px; } .five .tinfo { display: none; }
 .fav4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .tile.still { cursor: default; } .tile.still:hover .tposter { outline: none; }
 @media (max-width: 599px) { .fav4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } }
 @media (min-width: 860px) and (max-width: 999px) { .tabs { gap: 18px; } .tiles { grid-template-columns: 1.3fr repeat(4, 1fr); } .stat { padding: 4px 14px; } }
@@ -1026,7 +1027,7 @@ $("tonight").addEventListener("click", e => {
 
 // ---------- Mijn smaak ----------
 let favRes = [];
-$("taste").addEventListener("click", e => { const t = e.target.closest("button.tile"), r = t && favRes.find(x => String(x.c.id) === t.dataset.id); if (r) openModal(r); });
+$("taste").addEventListener("click", e => { const a = e.target.closest(".ra"); if (a) { a.closest(".five").querySelector(".reel").scrollBy({ left: +a.dataset.dir * 560 }); return; } const t = e.target.closest("button.tile"), r = t && favRes.find(x => String(x.c.id) === t.dataset.id); if (r) openModal(r); });
 function renderTaste() {
   const W = [...P.watched.entries()].map(([id, e]) => ({ c: byId.get(id), r: e.r, lw: e.lw })).filter(x => x.c);
   const rated = W.filter(x => x.r != null), R = P.allR;
@@ -1071,10 +1072,10 @@ function renderTaste() {
   const dots = dirFav.map((d, i) => `<div class="brow" title="${esc(d.l)}: gemiddeld ${fmt1(d.a)} bij ${d.k} films"><span class="bl">${esc(d.l)}</span><span class="dt"><em class="${d.a === dirFav[0].a ? "me" : "im"}" style="left:${(d.a - lo5) / (5 - lo5) * 100}%"></em></span><span class="bv">${fmt1(d.a)}★</span><span class="bx">${d.k} films</span></div>`).join("")
     + `<div class="brow ax" aria-hidden="true"><span></span><span class="axl"><span>${fmt1(lo5)}★</span><span>5★</span></span><span></span><span></span></div>`;
   const loved = gens.filter(g => g.a != null).reduce((a, b) => !a || b.a > a.a ? b : a, null);
-  const top = rated.filter(x => x.r === 5).map(x => x.c.t);
+  const top = rated.filter(x => x.r === 5);
   // Top vier van je Letterboxd-profiel, in jouw volgorde. Zonder favorieten blijft het onderdeel weg.
   const favs = (P.raw.fav || []).slice(0, 4).map(([t, y]) => { const c = byId.get(match(t, y)), e = c && P.watched.get(c.id); return { t, y, c, r: e && e.r != null ? e.r : null }; });
-  favRes = favs.filter(f => f.c).map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
+  favRes = [...favs.filter(f => f.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
   const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y))
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
   $("taste").innerHTML = `
@@ -1088,8 +1089,8 @@ function renderTaste() {
       <section class="tcard"><h3>Per jaar gelogd</h3><p class="tcap">Aantal films naar het jaar waarin je ze het laatst zag of logde.</p>${cols(yrs)}</section>
       <section class="tcard wide"><h3>Jij tegenover IMDb</h3>${cmp.length ? `<p class="big">${Math.abs(dAvg) < 0.15 ? "Je zit gemiddeld gelijk met IMDb." : `Je geeft gemiddeld ${fmt1(Math.abs(dAvg))} punt ${dAvg > 0 ? "hoger" : "lager"} dan IMDb.`}</p><p class="tcap">Je cijfer omgerekend naar 10, bij ${cmp.length} films.</p><div class="lg"><span><i class="me"></i>Jij</span><span><i class="im"></i>IMDb</span></div>
         <div class="two"><div><h4>Vind jij beter dan IMDb</h4><ul class="vs">${li(hi)}</ul></div><div><h4>Vind jij minder dan IMDb</h4><ul class="vs">${li(lo)}</ul></div></div>` : `<p class="tcap">Van jouw films is nog geen IMDb-rating bekend.</p>`}</section>
-      <section class="tcard wide"><h3>Je 5-sterrenfilms <small>${top.length}</small></h3><div class="tags">${top.slice(0, 60).map(t => `<span class="tag">${esc(t)}</span>`).join("") || `<span class="tcap">Nog geen films met 5 sterren.</span>`}</div></section>
       ${favs.length ? `<section class="tcard wide"><h3>${favs.length === 4 ? "Je top vier" : "Je favorieten"}</h3><p class="tcap">De favoriete films op je Letterboxd-profiel.</p><div class="fav4">${favHtml}</div></section>` : ""}
+      <section class="tcard wide five"><div class="rollhead"><h3>Alles wat je 5 sterren gaf <small>${top.length}</small></h3>${top.length ? `<span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="Terug">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="Verder">&rsaquo;</button></span>` : ""}</div>${top.length ? `<div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div>` : `<p class="tcap">Nog geen films met 5 sterren.</p>`}</section>
     </div>
     <p class="tcap">Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.</p>`;
   loadPosters(favRes.map(r => r.c));
