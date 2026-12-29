@@ -267,6 +267,8 @@ h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
 .mhead:first-child { padding-top: 0; }
 .taste { display: flex; flex-direction: column; gap: 16px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tik { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; width: 100%; -webkit-tap-highlight-color: transparent; } button.tik { cursor: pointer; transition: opacity .15s ease; } button.tik:active { opacity: .55; } button.tik:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 4px; }
+@media (hover: hover) { button.tik:hover { opacity: .72; } }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
 .stat b { font-family: var(--font-display); font-size: 34px; font-weight: 800; line-height: 1; }
 .stat:nth-child(3) b { color: var(--accent-text); }
@@ -290,8 +292,8 @@ h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
 .big { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.15; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .vs { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.vs li { display: flex; flex-direction: column; font-size: 13.5px; }
-.vs li span { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.vs .vsr { display: flex; flex-direction: column; font-size: 13.5px; }
+.vs .vsr span { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
 @media (max-width: 720px) { .tgrid { grid-template-columns: 1fr; } .brow { grid-template-columns: minmax(70px, 110px) 1fr auto; } }
 .activef { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .btn.ghost.small { padding: 5px 10px; font-size: 12.5px; }
@@ -465,7 +467,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .ax { margin-top: -6px; font-size: 13px; color: var(--muted); } .axl { display: flex; justify-content: space-between; }
 .hist { height: 200px; gap: 6px; border: 0; } .hcol { gap: 6px; } .hcol i { background: var(--mark); max-width: 56px; min-height: 0; } .hn { font: 500 14px var(--font-body); color: var(--fg); font-variant-numeric: tabular-nums; } .hl { font: 400 13px var(--font-body); border-top: 1px solid var(--line); width: calc(100% + 6px); text-align: center; padding-top: 6px; margin-top: -6px; }
 .big { font-size: 26px; } .lg { display: flex; gap: 20px; font-size: 14px; color: var(--muted); } .lg span { display: inline-flex; align-items: center; gap: 8px; }
-.two { gap: 24px 48px; } h4 { margin: 0; font: 600 16px var(--font-body); } .vs { gap: 14px; margin-top: 14px; } .vs li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 100px; gap: 14px; align-items: center; font-size: 15px; } .vs b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .db i { position: absolute; top: -1px; height: 3px; background: var(--mark); } .vs li span { font-family: var(--font-body); } .vs .dv { font-size: 14px; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; } .dv small { color: var(--muted); font-size: 13px; }
+.two { gap: 24px 48px; } h4 { margin: 0; font: 600 16px var(--font-body); } .vs { gap: 14px; margin-top: 14px; } .vs .vsr { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 100px; gap: 14px; align-items: center; font-size: 15px; } .vs b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .db i { position: absolute; top: -1px; height: 3px; background: var(--mark); } .vs .vsr span { font-family: var(--font-body); } .vs .dv { font-size: 14px; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; } .dv small { color: var(--muted); font-size: 13px; }
 .mk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; } .mk ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; font-size: 15px; } .mk li:first-child { font: 600 23px/1.15 var(--font-display); } .mk li small { color: var(--muted); font: 500 14px var(--font-body); white-space: nowrap; } .mk + .tcap { font-size: 13.5px; }
 @media (max-width: 859px) { .mk { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } .mk li:first-child { font-size: 20px; } }
 .foot { font-size: 13px; color: var(--muted); }
@@ -477,7 +479,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .tk-front { box-shadow: 0 8px 28px rgba(0,0,0,.45); }
   .tiles { grid-template-columns: 1fr 1fr; gap: 24px 0; } .stat { padding: 0 16px; } .stat:first-child { grid-column: 1 / -1; padding: 0; } .stat:nth-child(2n) { border-left: 0; padding-left: 0; } .stat:first-child b { font-size: 60px; }
   .tcard { padding: 20px 16px; } .brow, .bars.x .brow { gap: 10px; } .brow { font-size: 14.5px; grid-template-columns: 130px minmax(0, 1fr) 30px; } .bars.x .brow { grid-template-columns: 130px minmax(0, 1fr) 38px 50px; } .hist { gap: 4px; } .hl { font-size: 12px; width: calc(100% + 4px); } .hn { font-size: 13px; }
-  .vs li { grid-template-columns: minmax(0, 1fr) 100px; gap: 10px 12px; } .vs li b { grid-column: 1; } .vs .db { grid-column: 1 / -1; grid-row: 2; } .vs .dv { grid-column: 2; grid-row: 1; } .vs { gap: 20px; }
+  .vs .vsr { grid-template-columns: minmax(0, 1fr) 100px; gap: 10px 12px; } .vs .vsr b { grid-column: 1; } .vs .db { grid-column: 1 / -1; grid-row: 2; } .vs .dv { grid-column: 2; grid-row: 1; } .vs { gap: 20px; }
 }
 @media (max-width: 340px) { .card, .modal .card { grid-template-columns: 68px minmax(0, 1fr); } .card .poster { width: 68px; } .brow, .bars.x .brow { grid-template-columns: 88px minmax(0, 1fr) 36px; } .bars.x .bx { display: none; } }
 @media (min-width: 721px) { .tcard.tall { grid-row: span 2; } .tcard.tall .bars { flex: 1; justify-content: space-between; } }
@@ -580,9 +582,9 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 .pickb select{max-width:100%;min-width:0;min-height:44px;padding:0 30px 0 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background-color:transparent;color:var(--fg);font:600 18px var(--font-body);cursor:pointer;text-overflow:ellipsis}.pickb option{background:var(--surface);color:var(--fg)}
 .kijk{margin:0;font-size:16px;color:var(--muted)}.kijk b{font-weight:600;color:var(--fg)}
 .meer{border-top:1px solid var(--line)}.meer>summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;cursor:pointer;font-weight:600;font-size:16px;list-style:none}.meer>summary::-webkit-details-marker{display:none}.meer>summary::after{content:"+";font-size:26px;font-weight:400;color:var(--muted)}.meer[open]>summary::after{content:"\2212"}
-.meer>div:not(.tgrid){display:flex;flex-direction:column;gap:20px;padding:8px 0 24px}.meer .prov{flex-direction:column;align-items:flex-start;gap:12px}.cijfers>summary{display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding:28px 0 36px;font-weight:400}.cijfers>summary::after{display:none}.cijfers>summary h3{margin:0;font:var(--fw) 27px/1.1 var(--font-display);letter-spacing:-.03em}
-.weet{display:grid;gap:18px;width:100%}.weet>span{display:grid;gap:3px;color:var(--muted);font-size:16px}.weet b{font:var(--fw) 30px/1.1 var(--font-display);letter-spacing:-.03em;color:var(--fg)}.cijk{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;font-size:16px}.cijfers .openk,.cijfers[open] .dichtk{display:none}.cijfers[open] .openk{display:inline}
-@media(max-width:859px){.cijk{width:100%}}@media(min-width:860px){.cijfers>summary h3{font-size:40px}.weet{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.weet b{font-size:44px}}
+.meer>div:not(.tgrid){display:flex;flex-direction:column;gap:20px;padding:8px 0 24px}.meer .prov{flex-direction:column;align-items:flex-start;gap:12px}.cijfw{border-top:1px solid var(--line);padding-top:28px;display:grid;gap:26px}.cijfers{border:0}.cijfers>summary{display:block;min-height:0;padding:0 0 36px;font-weight:400}.cijfers>summary::after{display:none}.cijfw>h3{margin:0;font:var(--fw) 27px/1.1 var(--font-display);letter-spacing:-.03em}
+.weet{display:grid;gap:18px;width:100%}.weet>button{display:grid;gap:3px;color:var(--muted);font-size:16px}.weet b{font:var(--fw) 30px/1.1 var(--font-display);letter-spacing:-.03em;color:var(--fg)}.weet b::after{content:"\203A";font-weight:400;color:var(--muted);margin-left:.22em}.brow.tik{min-height:32px;margin:-4px 0}.cijk{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;font-size:16px}.cijfers .openk,.cijfers[open] .dichtk{display:none}.cijfers[open] .openk{display:inline}
+@media(max-width:859px){.cijk{width:100%}}@media(min-width:860px){.cijfw>h3{font-size:40px}.weet{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.weet b{font-size:44px}}
 .cijfers>.tgrid{padding:32px 0 48px}
 .grid.wall .tyr,.frame .tyr{display:flex;gap:12px;font-size:15px}.trate{color:var(--gold);margin:0}.tile .ttl{font:600 16px/1.25 var(--font-body)!important;letter-spacing:-.01em}
 #makers{border-top:1px solid var(--line)}#makers h3{margin-bottom:6px}
@@ -662,6 +664,7 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 #modal .close{position:fixed;z-index:5;top:max(14px,calc(env(safe-area-inset-top,0px) + 6px));right:max(14px,env(safe-area-inset-right,0px));background:rgba(28,28,32,.82);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #acct,#quiz{padding-top:max(16px,calc(env(safe-area-inset-top,0px) + 8px))}#acct,#quiz,#fdet{padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
 @media(max-width:859px){#fdet{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 0}.speler .close{top:max(12px,calc(env(safe-area-inset-top,0px) + 6px))}}
+.zverder{margin:24px 0 0;padding:0 26px}
 /* De film als kaart: voorkant is het beeld, achterkant de filmpagina. Op de laptop is de kaart zo groot als het beeld op Vanavond. */
 .kaartm{padding:0!important;background:none!important;overflow:hidden!important;display:block;--kb:#0f0f11}.kaartm[hidden]{display:none}[data-theme=light] .kaartm{--kb:var(--bg)}
 .kdoof{position:absolute;inset:0;background:rgba(3,3,4,.92)}[data-theme=light] .kdoof{background:rgba(20,18,16,.72)}
@@ -1059,6 +1062,15 @@ const TEXT = { en: {
   "Alle {0} films": "All {0} films",
   "Bekijk de film": "See the film",
   "Tik op een naam voor de films.": "Tap a name to see the films.",
+  "Tik op een balk voor de films.": "Tap a bar to see the films.",
+  "Toon meer films": "Show more films",
+  "Films die je {0} sterren gaf": "Films you gave {0} stars",
+  "Gelogd in {0}": "Logged in {0}",
+  "Alles wat je zag": "Everything you've watched",
+  "Jouw cijfers, van hoog naar laag": "Your ratings, high to low",
+  "Je langste films": "Your longest films",
+  "{0} van de {1} films. De rest herkent CineCue niet.": "{0} of {1} films. CineCue doesn't recognise the rest.",
+  "{0} films, gemiddeld {1} sterren.": "{0} films, {1} stars on average.",
   "Films van {0}": "Films by {0}",
   "Bewaar deze poster": "Keep this poster",
   "Tik op een poster om hem te proberen. Tik ernaast en alles blijft zoals het was.": "Tap a poster to try it. Tap outside and everything stays as it was.",
@@ -1732,16 +1744,16 @@ function renderTaste() {
   if (!R.length) { $("taste").innerHTML = `<div class="empty">${L("Er staan geen cijfers in deze data. Upload een export met ratings.csv om je smaak te zien.")}</div>`; return; }
   const hours = Math.round(W.reduce((n, x) => n + (x.c.rt || 0), 0) / 60);
   const yr = new Date().getFullYear(), thisYear = W.filter(x => x.lw && x.lw.slice(0, 4) === String(yr)).length;
-  const tiles = [[P.total, L("films gekeken")], [R.length, L("met een cijfer")], [fmt1(avg(R)) + "★", L("gemiddeld cijfer")], [hours.toLocaleString(LOC), L("uur film (herkende films)")], [thisYear, L`gelogd in ${yr}`]];
+  const tiles = [[P.total, L("films gekeken"), "alles:"], [R.length, L("met een cijfer"), "cijfer:"], [fmt1(avg(R)) + "★", L("gemiddeld cijfer"), "cijfer:"], [hours.toLocaleString(LOC), L("uur film (herkende films)"), "lang:"], [thisYear, L`gelogd in ${yr}`, "jaar:" + yr]];
   // In elke grafiek krijgt alleen het hoogste punt de accentkleur; de rest is neutraal.
   const topOf = items => Math.max(...items.map(i => i.v));
   const nf = n => n === 1 ? "1 film" : `${n} films`;
-  const bars = (items, extra) => { const m = Math.max(1, topOf(items)); return `<div class="bars${extra ? " x" : ""}">${items.map(it => `<div class="brow" title="${esc(it.l)}: ${nf(it.v)}"><span class="bl">${esc(it.l)}</span><span class="bt"><i class="${it.v === m ? "hi" : ""}" style="width:${it.v / m * 100}%"></i></span><span class="bv">${it.v}</span>${extra ? `<span class="bx">${extra(it)}</span>` : ""}</div>`).join("")}</div>`; };
-  const cols = items => { const m = Math.max(1, topOf(items)); return `<div class="hist">${items.map(it => `<div class="hcol" title="${esc(it.l)}: ${nf(it.v)}"><span class="hn">${it.v || ""}</span><i class="${it.v === m ? "hi" : ""}" style="height:${Math.round(it.v / m * 140)}px"></i><span class="hl">${esc(it.l)}</span></div>`).join("")}</div>`; };
+  const bars = (items, extra) => { const m = Math.max(1, topOf(items)); return `<div class="bars${extra ? " x" : ""}">${items.map(it => `<button type="button" class="tik brow" ${it.g} title="${esc(it.l)}: ${nf(it.v)}"><span class="bl">${esc(it.l)}</span><span class="bt"><i class="${it.v === m ? "hi" : ""}" style="width:${it.v / m * 100}%"></i></span><span class="bv">${it.v}</span>${extra ? `<span class="bx">${extra(it)}</span>` : ""}</button>`).join("")}</div>`; };
+  const cols = items => { const m = Math.max(1, topOf(items)); return `<div class="hist">${items.map(it => { const k = it.v ? "button" : "div"; return `<${k} class="tik hcol"${it.v ? ` type="button" ${it.g}` : ""} title="${esc(it.l)}: ${nf(it.v)}"><span class="hn">${it.v || ""}</span><i class="${it.v === m ? "hi" : ""}" style="height:${Math.round(it.v / m * 140)}px"></i><span class="hl">${esc(it.l)}</span></${k}>`; }).join("")}</div>`; };
   // histogram
   const bins = Array.from({ length: 10 }, (_, i) => ({ s: (i + 1) / 2, n: 0 }));
   R.forEach(r => { const b = bins[Math.min(9, Math.max(0, Math.round(r * 2) - 1))]; b.n++; });
-  const hist = cols(bins.map(b => ({ l: dec(b.s), v: b.n })));
+  const hist = cols(bins.map(b => ({ l: dec(b.s), v: b.n, g: `data-g="ster:${b.s}"` })));
   const mode = bins.reduce((a, b) => b.n > a.n ? b : a);
   // regisseurs
   const dm = new Map();
@@ -1752,21 +1764,21 @@ function renderTaste() {
   // genres
   const gm = new Map();
   W.forEach(x => x.c.g.forEach(g => { const e = gm.get(g) || { n: 0, rs: [] }; e.n++; if (x.r != null) e.rs.push(x.r); gm.set(g, e); }));
-  const gens = [...gm.entries()].map(([g, e]) => ({ l: nlg(g), v: e.n, a: e.rs.length ? avg(e.rs) : null })).sort((a, b) => b.v - a.v).slice(0, 10);
+  const gens = [...gm.entries()].map(([g, e]) => ({ l: nlg(g), g: `data-g="genre:${esc(g)}"`, v: e.n, a: e.rs.length ? avg(e.rs) : null })).sort((a, b) => b.v - a.v).slice(0, 10);
   // decennia
   const dc = new Map(); W.forEach(x => { if (x.c.y) { const d = Math.floor(x.c.y / 10) * 10; dc.set(d, (dc.get(d) || 0) + 1); } });
-  const dk = [...dc.keys()], decs = []; for (let d = Math.min(...dk); d <= Math.max(...dk); d += 10) decs.push({ l: String(d), v: dc.get(d) || 0 });   // lege decennia blijven zichtbaar
+  const dk = [...dc.keys()], decs = []; for (let d = Math.min(...dk); d <= Math.max(...dk); d += 10) decs.push({ l: String(d), v: dc.get(d) || 0, g: `data-g="dec:${d}"` });   // lege decennia blijven zichtbaar
   // per jaar gelogd
   const ym = new Map(); W.forEach(x => { if (x.lw) { const y = x.lw.slice(0, 4); ym.set(y, (ym.get(y) || 0) + 1); } });
-  const yk = [...ym.keys()].map(Number), yrs = []; if (yk.length) for (let y = Math.min(...yk); y <= Math.max(...yk); y++) yrs.push({ l: String(y), v: ym.get(String(y)) || 0 });
+  const yk = [...ym.keys()].map(Number), yrs = []; if (yk.length) for (let y = Math.min(...yk); y <= Math.max(...yk); y++) yrs.push({ l: String(y), v: ym.get(String(y)) || 0, g: `data-g="jaar:${y}"` });
   // jij vs IMDb
-  const cmp = rated.filter(x => x.c.im).map(x => ({ t: x.c.t, r: x.r, im: x.c.im, d: x.r * 2 - x.c.im }));
+  const cmp = rated.filter(x => x.c.im).map(x => ({ id: x.c.id, t: x.c.t, r: x.r, im: x.c.im, d: x.r * 2 - x.c.im }));
   const dAvg = cmp.length ? avg(cmp.map(x => x.d)) : 0;
   const hi = cmp.slice().sort((a, b) => b.d - a.d).slice(0, 5), lo = cmp.slice().sort((a, b) => a.d - b.d).slice(0, 5);
-  const li = a => a.map(x => `<li title="${esc(x.t)}: ${L("jij")} ${fmt1(x.r * 2)}, IMDb ${fmt1(x.im)}"><b>${esc(x.t)}</b><span class="db"><i style="left:${Math.min(x.r * 2, x.im) * 10}%;width:${Math.abs(x.d) * 10}%"></i><em class="im" style="left:${x.im * 10}%"></em><em class="me" style="left:${x.r * 20}%"></em></span><span class="dv">${fmt1(x.r * 2)} <small>${L`tegen ${fmt1(x.im)}`}</small></span></li>`).join("");
+  const li = a => a.map(x => `<button type="button" class="tik vsr" data-g="film:${x.id}" title="${esc(x.t)}: ${L("jij")} ${fmt1(x.r * 2)}, IMDb ${fmt1(x.im)}"><b>${esc(x.t)}</b><span class="db"><i style="left:${Math.min(x.r * 2, x.im) * 10}%;width:${Math.abs(x.d) * 10}%"></i><em class="im" style="left:${x.im * 10}%"></em><em class="me" style="left:${x.r * 20}%"></em></span><span class="dv">${fmt1(x.r * 2)} <small>${L`tegen ${fmt1(x.im)}`}</small></span></button>`).join("");
   // Stippen op een ingezoomde schaal: gemiddeldes liggen zo dicht bij elkaar dat staven vanaf nul allemaal even lang lijken.
   const lo5 = dirFav.length ? Math.max(0, Math.floor((Math.min(...dirFav.map(d => d.a)) - 0.05) * 2) / 2) : 0;
-  const dots = dirFav.map((d, i) => `<div class="brow" title="${esc(d.l)}: ${L`gemiddeld ${fmt1(d.a)} bij ${d.k} films`}"><span class="bl">${esc(d.l)}</span><span class="dt"><em class="${d.a === dirFav[0].a ? "me" : "im"}" style="left:${(d.a - lo5) / (5 - lo5) * 100}%"></em></span><span class="bv">${fmt1(d.a)}★</span><span class="bx">${d.k} films</span></div>`).join("")
+  const dots = dirFav.map((d, i) => `<button type="button" class="tik brow" data-k="${esc(kaal(d.l))}" title="${esc(d.l)}: ${L`gemiddeld ${fmt1(d.a)} bij ${d.k} films`}"><span class="bl">${esc(d.l)}</span><span class="dt"><em class="${d.a === dirFav[0].a ? "me" : "im"}" style="left:${(d.a - lo5) / (5 - lo5) * 100}%"></em></span><span class="bv">${fmt1(d.a)}★</span><span class="bx">${d.k} films</span></button>`).join("")
     + `<div class="brow ax" aria-hidden="true"><span></span><span class="axl"><span>${fmt1(lo5)}★</span><span>5★</span></span><span></span><span></span></div>`;
   const loved = gens.filter(g => g.a != null).reduce((a, b) => !a || b.a > a.a ? b : a, null);
   const top = rated.filter(x => x.r === 5);
@@ -1783,9 +1795,9 @@ function renderTaste() {
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
   // Drie dingen die nieuwsgierig maken naar de grafieken eronder; alleen wat uit de gegevens volgt.
   const topDec = decs.reduce((a, b) => b.v > a.v ? b : a, { v: 0 }), weet = [];
-  if (loved) weet.push([esc(loved.l), L("krijgt van jou het hoogste cijfer")]);
-  if (topDec.v) weet.push([L`Jaren ${esc(topDec.l)}`, L("daaruit zag je de meeste films")]);
-  if (dirMost.length) weet.push([esc(dirMost[0].l), L("van deze regisseur zag je de meeste films")]);
+  if (loved) weet.push([esc(loved.l), L("krijgt van jou het hoogste cijfer"), loved.g]);
+  if (topDec.v) weet.push([L`Jaren ${esc(topDec.l)}`, L("daaruit zag je de meeste films"), topDec.g]);
+  if (dirMost.length) weet.push([esc(dirMost[0].l), L("van deze regisseur zag je de meeste films"), `data-k="${esc(kaal(dirMost[0].l))}"`]);
   // Posters eerst, cijfers eronder. Wie geen favorieten of 5-sterrenfilms heeft, begint gewoon bij de cijfers.
   $("taste").innerHTML = `
     ${favs.length || last.length || top.length ? `<div class="tgrid">
@@ -1794,20 +1806,20 @@ function renderTaste() {
       ${top.length ? `<section class="tcard wide five"><div class="rollhead"><h3>${L("Alles wat je 5 sterren gaf")} <small>${top.length}</small></h3><span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span></div><div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div></section>` : ""}
     </div>` : ""}
     <section class="tcard" id="makers" hidden></section>
-    <div class="tiles">${tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="tiles">${tiles.map(([v, l, g]) => `<button type="button" class="tik stat" data-g="${g}"><b>${v}</b><span>${l}</span></button>`).join("")}</div>
     <div class="tgrid">
-      <section class="tcard wide"><h3>${L("Hoe je cijfers geeft")}</h3>${hist}<p class="tcap">${L`Het vaakst geef je ${dec(mode.s)}★.`} ${L(avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden.")}</p></section>
+      <section class="tcard wide"><h3>${L("Hoe je cijfers geeft")}</h3>${hist}<p class="tcap">${L`Het vaakst geef je ${dec(mode.s)}★.`} ${L(avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden.")} ${L("Tik op een balk voor de films.")}</p></section>
     </div>
-    <details class="meer cijfers"><summary><h3>${L("Je smaak in cijfers")}</h3><span class="weet">${weet.map(([v, t]) => `<span><b>${v}</b><span>${t}</span></span>`).join("")}</span><span class="kb cijk"><span class="dichtk">${L("Bekijk alle grafieken")}</span><span class="openk">${L("Verberg de grafieken")}</span></span></summary><div class="tgrid">
+    <div class="cijfw"><h3>${L("Je smaak in cijfers")}</h3><div class="weet">${weet.map(([v, t, g]) => `<button type="button" class="tik" ${g}><b>${v}</b><span>${t}</span></button>`).join("")}</div><details class="meer cijfers"><summary><span class="kb cijk"><span class="dichtk">${L("Bekijk alle grafieken")}</span><span class="openk">${L("Verberg de grafieken")}</span></span></summary><div class="tgrid">
       <section class="tcard"><h3>${L("Favoriete regisseurs")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p>${dirFav.length ? `<div class="bars x">${dots}</div>` : `<p class="tcap">${L("Nog te weinig data.")}</p>`}</section>
-      <section class="tcard"><h3>${L("Meest gekeken regisseurs")}</h3><p class="tcap">${L("Aantal films dat je van ze zag.")}</p>${bars(dirMost.map(d => ({ l: d.l, v: d.n })))}</section>
+      <section class="tcard"><h3>${L("Meest gekeken regisseurs")}</h3><p class="tcap">${L("Aantal films dat je van ze zag.")}</p>${bars(dirMost.map(d => ({ l: d.l, v: d.n, g: `data-k="${esc(kaal(d.l))}"` })))}</section>
       <section class="tcard tall"><h3>Genres</h3><p class="tcap">${loved ? L`Aantal films en je gemiddelde. Van deze genres geef je ${esc(loved.l)} het hoogste cijfer.` : L("Aantal films.")}</p>${bars(gens, it => it.a != null ? `<span${it === loved ? ` class="best"` : ""}>${fmt1(it.a)}★</span>` : "")}</section>
       <section class="tcard"><h3>${L("Uit welke tijd")}</h3><p class="tcap">${L("Aantal films per decennium.")}</p>${cols(decs)}</section>
       <section class="tcard"><h3>${L("Per jaar gelogd")}</h3><p class="tcap">${L("Aantal films naar het jaar waarin je ze het laatst zag of logde.")}</p>${cols(yrs)}</section>
       <section class="tcard wide"><h3>${L("Jij tegenover IMDb")}</h3>${cmp.length ? `<p class="big">${Math.abs(dAvg) < 0.15 ? L("Je zit gemiddeld gelijk met IMDb.") : dAvg > 0 ? L`Je geeft gemiddeld ${fmt1(dAvg)} punt hoger dan IMDb.` : L`Je geeft gemiddeld ${fmt1(-dAvg)} punt lager dan IMDb.`}</p><p class="tcap">${L`Je cijfer omgerekend naar 10, bij ${cmp.length} films.`}</p><div class="lg"><span><i class="me"></i>${L("Jij")}</span><span><i class="im"></i>IMDb</span></div>
-        <div class="two"><div><h4>${L("Vind jij beter dan IMDb")}</h4><ul class="vs">${li(hi)}</ul></div><div><h4>${L("Vind jij minder dan IMDb")}</h4><ul class="vs">${li(lo)}</ul></div></div>` : `<p class="tcap">${L("Van jouw films is nog geen IMDb-rating bekend.")}</p>`}</section>
+        <div class="two"><div><h4>${L("Vind jij beter dan IMDb")}</h4><div class="vs">${li(hi)}</div></div><div><h4>${L("Vind jij minder dan IMDb")}</h4><div class="vs">${li(lo)}</div></div></div>` : `<p class="tcap">${L("Van jouw films is nog geen IMDb-rating bekend.")}</p>`}</section>
     </div>
-    </details>
+    </details></div>
     <p class="tcap">${L`Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.`}</p>`;
   loadPosters(favRes.map(r => r.c));
   renderMakers(W, dirFav);
@@ -2154,6 +2166,11 @@ function zoekRij(c, extra) {
 let zbeurt = 0;
 async function zoek() {
   const beurt = ++zbeurt, ruw = $("zq").value.trim(), q = kaal(ruw), w = q.split(" "), box = $("zres");
+  if (zmens && zmens.lijst) {
+    const x = zmens; zoekRes = x.lijst.slice(0, x.n);
+    box.innerHTML = `<button class="zterug" type="button">&lsaquo; ${L("Terug")}</button><h2 class="zkop">${esc(x.naam)}</h2><p class="zsub">${x.sub}</p><div class="zlijst">${zoekRes.map(c => zoekRij(c)).join("")}</div>${x.lijst.length > x.n ? `<button class="kb zverder" type="button">${L("Toon meer films")}</button>` : ""}`;
+    loadPosters(zoekRes); if (x.n === 60) $("zoek").scrollTop = 0; return;
+  }
   if (zmens) {
     const x = zmens, fs = [...x.f].map(([id, rol]) => ({ c: byId.get(id), rol })).sort((a, b) => (b.c.y || 0) - (a.c.y || 0));
     zoekRes = fs.map(f => f.c);
@@ -2177,15 +2194,35 @@ $("zbtn").addEventListener("click", () => { if (!P) return; $("zoek").hidden = f
 $("zclose").addEventListener("click", closeModal);
 // Van een naam op Mijn smaak meteen naar de films van die persoon. Terug en sluiten brengen je weer bij de naam.
 let vanNaam = null;
+// Elke groep op Mijn smaak (sterren, genre, jaren, totalen) heeft een lijst met de films die erbij horen.
+function smaakLijst(g) {
+  const i = g.indexOf(":"), soort = g.slice(0, i), w = g.slice(i + 1), W = [...P.watched].map(([id, e]) => ({ c: byId.get(id), r: e.r, lw: e.lw || "" })).filter(x => x.c);
+  const nieuw = (a, b) => b.lw.localeCompare(a.lw), hoog = (a, b) => (b.r ?? -1) - (a.r ?? -1) || nieuw(a, b), jaar = (a, b) => (b.c.y || 0) - (a.c.y || 0);
+  const [naam, filter, orde, totaal] = {
+    ster: () => [L`Films die je ${dec(+w)} sterren gaf`, x => x.r === +w, nieuw, P.allR.filter(r => r === +w).length],
+    genre: () => [nlg(w), x => x.c.g.includes(w), hoog],
+    dec: () => [L`Jaren ${w}`, x => x.c.y && Math.floor(x.c.y / 10) * 10 === +w, hoog],
+    jaar: () => [L`Gelogd in ${w}`, x => x.lw.slice(0, 4) === w, nieuw],
+    alles: () => [L("Alles wat je zag"), () => true, nieuw, P.total],
+    cijfer: () => [L("Jouw cijfers, van hoog naar laag"), x => x.r != null, hoog, P.allR.length],
+    lang: () => [L("Je langste films"), x => x.c.rt, (a, b) => b.c.rt - a.c.rt]
+  }[soort]();
+  const L2 = W.filter(filter).sort(orde || jaar), n = L2.length, cij = L2.map(x => x.r).filter(x => x != null), gem = cij.length ? fmt1(cij.reduce((a, b) => a + b, 0) / cij.length) : "";
+  const sub = totaal > n ? L`${n} van de ${totaal} films. De rest herkent CineCue niet.` : soort !== "ster" && gem ? L`${n} films, gemiddeld ${gem} sterren.` : n === 1 ? L("1 film") + "." : L`${n} films` + ".";
+  return { naam, sub, lijst: L2.map(x => x.c), n: 60 };
+}
 $("taste").addEventListener("click", async e => {
-  const b = e.target.closest(".mkn"); if (!b) return;
-  const x = (await zoekMensen()).find(x => x.k === b.dataset.k); if (!x) return;
+  const b = e.target.closest("[data-k], [data-g]"); if (!b) return;
+  const g = b.dataset.g;
+  if (g && g.startsWith("film:")) { const c = byId.get(+g.slice(5)); openModal({ c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }); return; }
+  const x = g ? smaakLijst(g) : (await zoekMensen()).find(x => x.k === b.dataset.k); if (!x) return;
   vanNaam = b; $("zq").value = ""; $("zoek").hidden = false; document.body.style.overflow = "hidden"; zmens = x; await zoek(); $("zoek").querySelector(".zterug").focus();
   if (SITE) history.pushState({ modal: 1 }, "");
 });
 $("zq").addEventListener("input", () => { vanNaam = null; zmens = null; zoek(); });
 $("zres").addEventListener("click", async e => {
   if (e.target.closest(".zterug")) { if (vanNaam) { closeModal(); return; } zmens = null; zoek(); return; }
+  if (e.target.closest(".zverder")) { zmens.n += 60; zoek(); return; }
   const m = e.target.closest(".zmens"); if (m) { zmens = (await zoekMensen()).find(x => x.k === m.dataset.k); zoek(); return; }
   const f = e.target.closest("[data-zf]"); if (!f) return;
   const c = byId.get(+f.dataset.zf), r = lastRes.find(x => x.c === c); openModal(r || { c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 });
