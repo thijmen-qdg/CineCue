@@ -1676,6 +1676,24 @@ function rollHtml(n, title, items, sub) {
     <div class="zc"><button class="alles" type="button" aria-expanded="false">${L`Alle ${items.length} films`}</button>${items.length > 1 ? `<span class="zp"><button type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span>` : ""}</div></div>
     <div class="grid wall" hidden>${lijst.map(r => tileHtml(r, sub ? sub(r) : null)).join("")}</div></section>`;
 }
+// "Andere" laat echt iets anders zien: elke volgende film levert punten in als hij te veel lijkt op wat al voorbijkwam.
+// De eerste film blijft gewoon de beste. Kies je zelf "zelfde regisseur", dan telt een regisseur als reden niet als herhaling.
+function afwisselen(list, score, n) {
+  const over = list.slice(0, 250), out = [], dirs = new Map(), basis = new Map(), viaDir = r => !!(r.f.b && r.f.x.dirs[0]);
+  while (out.length < n && over.length) {
+    const vorige = out[out.length - 1]; let bi = 0, best = -Infinity;
+    over.forEach((r, i) => {
+      let s = score(r) - 0.3 * Math.max(0, ...r.c.d.map(d => dirs.get(d) || 0)) - (r.f.b ? 0.04 * (basis.get(r.f.b.id) || 0) : 0);
+      if (vorige && state.mode !== "dir" && viaDir(r) && viaDir(vorige)) s -= 0.25;
+      if (vorige && !whyLine(r)) s -= 0.2;     // liever een film waarbij we kunnen zeggen waarom
+      if (s > best) { best = s; bi = i; }
+    });
+    const r = over.splice(bi, 1)[0]; out.push(r);
+    r.c.d.forEach(d => dirs.set(d, (dirs.get(d) || 0) + 1));
+    if (r.f.b) basis.set(r.f.b.id, (basis.get(r.f.b.id) || 0) + 1);
+  }
+  return out;
+}
 let lastHero = null, heroCount = 0;
 function renderTonight() {
   let F = readFilters(), pool = tonightPool(F), relaxed = false;
@@ -1685,7 +1703,7 @@ function renderTonight() {
   // De soort aanbeveling stuurt het kaartje en rol 1, niet de andere rollen.
   const fits = pool.filter(r => r.f.s > 0), picks = fits.length ? fits : pool;
   const hs = r => r.total + (HAS_PROV && isFlat(r.c) ? 0.12 : 0) + (isMine(r.c) ? 0.08 : 0) + (wl(r) ? 0.1 : 0);
-  const cands = picks.slice().sort((a, b) => hs(b) - hs(a)).slice(0, 15);
+  const cands = afwisselen(picks.slice().sort((a, b) => hs(b) - hs(a)), hs, 15);
   const hero = cands.length ? cands[state.hero % cands.length] : null;
   lastHero = hero; heroCount = cands.length;
   if (!hero) { $("hero").innerHTML = `<div class="empty">${L("Geen films gevonden")}.</div>`; $("rolls").innerHTML = $("rollA").innerHTML = ""; lastRes = []; return; }
