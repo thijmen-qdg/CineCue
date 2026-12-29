@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CineCue">
 <script src="jszip.min.js"></script>
+<script src="smaak.js"></script>
 <script>
 // Kleuren meteen zetten, zodat de pagina niet eerst in de andere kleur opflitst. Donker is de standaard.
 const themeNow = () => { let t = null; try { t = localStorage.getItem("fk-theme"); } catch (e) {} return t || "dark"; };
@@ -465,6 +466,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .hist { height: 200px; gap: 6px; border: 0; } .hcol { gap: 6px; } .hcol i { background: var(--mark); max-width: 56px; min-height: 0; } .hn { font: 500 14px var(--font-body); color: var(--fg); font-variant-numeric: tabular-nums; } .hl { font: 400 13px var(--font-body); border-top: 1px solid var(--line); width: calc(100% + 6px); text-align: center; padding-top: 6px; margin-top: -6px; }
 .big { font-size: 26px; } .lg { display: flex; gap: 20px; font-size: 14px; color: var(--muted); } .lg span { display: inline-flex; align-items: center; gap: 8px; }
 .two { gap: 24px 48px; } h4 { margin: 0; font: 600 16px var(--font-body); } .vs { gap: 14px; margin-top: 14px; } .vs li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 100px; gap: 14px; align-items: center; font-size: 15px; } .vs b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .db i { position: absolute; top: -1px; height: 3px; background: var(--mark); } .vs li span { font-family: var(--font-body); } .vs .dv { font-size: 14px; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; } .dv small { color: var(--muted); font-size: 13px; }
+.zin { margin: 0; font: 600 26px/1.3 var(--font-display); max-width: 30em; text-wrap: balance; }
+.mk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; } .mk ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; font-size: 15px; } .mk li:first-child { font: 600 23px/1.15 var(--font-display); } .mk li small { color: var(--muted); font: 500 14px var(--font-body); white-space: nowrap; } .mk + .tcap { font-size: 13.5px; }
+@media (max-width: 859px) { .zin { font-size: 21px; } .mk { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } .mk li:first-child { font-size: 20px; } }
 .foot { font-size: 13px; color: var(--muted); }
 @media (max-width: 859px) {
   .wrap { gap: 20px; } .tab { color: var(--muted); } .tabs { background: var(--surface); }
@@ -684,6 +688,12 @@ const TEXT = { en: {
   "Vanavond": "Tonight",
   "Ontdek": "Discover",
   "Mijn smaak": "My taste",
+  "Favoriete makers": "Favourite filmmakers",
+  "Camera": "Cinematography",
+  "Muziek": "Music",
+  "Acteurs": "Actors",
+  "Scenario": "Screenplay",
+  "Studio's": "Studios",
   "Samen kijken": "Watch together",
   "Films laden…": "Loading films…",
   "Wie kijkt er?": "Who's watching?",
@@ -1493,11 +1503,13 @@ function renderTaste() {
       ${last.length ? `<section class="tcard wide"><h3>${L("Laatst gekeken")}</h3><div class="last4">${lastHtml}</div></section>` : ""}
       ${top.length ? `<section class="tcard wide five"><div class="rollhead"><h3>${L("Alles wat je 5 sterren gaf")} <small>${top.length}</small></h3><span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span></div><div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div></section>` : ""}
     </div>` : ""}
+    ${typeof SMAAK === "undefined" ? "" : (z => z ? `<p class="zin">${esc(z)}</p>` : "")(SMAAK.sentence(SMAAK.taste(W), LANG, nlg))}
     <div class="tiles">${tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <div class="tgrid">
       <section class="tcard wide"><h3>${L("Hoe je cijfers geeft")}</h3>${hist}<p class="tcap">${L`Het vaakst geef je ${dec(mode.s)}★.`} ${L(avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden.")}</p></section>
       <section class="tcard"><h3>${L("Favoriete regisseurs")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p>${dirFav.length ? `<div class="bars x">${dots}</div>` : `<p class="tcap">${L("Nog te weinig data.")}</p>`}</section>
       <section class="tcard"><h3>${L("Meest gekeken regisseurs")}</h3><p class="tcap">${L("Aantal films dat je van ze zag.")}</p>${bars(dirMost.map(d => ({ l: d.l, v: d.n })))}</section>
+      <section class="tcard wide" id="makers" hidden></section>
       <section class="tcard tall"><h3>Genres</h3><p class="tcap">${loved ? L`Aantal films en je gemiddelde. Van deze genres geef je ${esc(loved.l)} het hoogste cijfer.` : L("Aantal films.")}</p>${bars(gens, it => it.a != null ? `<span${it === loved ? ` class="best"` : ""}>${fmt1(it.a)}★</span>` : "")}</section>
       <section class="tcard"><h3>${L("Uit welke tijd")}</h3><p class="tcap">${L("Aantal films per decennium.")}</p>${cols(decs)}</section>
       <section class="tcard"><h3>${L("Per jaar gelogd")}</h3><p class="tcap">${L("Aantal films naar het jaar waarin je ze het laatst zag of logde.")}</p>${cols(yrs)}</section>
@@ -1506,6 +1518,22 @@ function renderTaste() {
     </div>
     <p class="tcap">${L`Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.`}</p>`;
   loadPosters(favRes.map(r => r.c));
+  renderMakers(W);
+}
+// Favoriete makers: makers.json wordt pas opgehaald als Mijn smaak opent. Ontbreekt het bestand, dan blijft het onderdeel weg.
+let MAKERS = null;
+function renderMakers(W) {
+  if (typeof SMAAK === "undefined") return;
+  if (!MAKERS) MAKERS = fetch("makers.json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { MAKERS = null; return null; });
+  MAKERS.then(m => {
+    const el = $("makers"); if (!m || !el) return;
+    const f = SMAAK.favorites(W, m, 5);
+    const col = (h, a) => a.length ? `<div><h4>${h}</h4><ol>${a.map(x => `<li title="${L`gemiddeld ${fmt1(x.a)} bij ${x.k} films`}"><span>${esc(x.l)}</span> <small>${fmt1(x.a)}★</small></li>`).join("")}</ol></div>` : "";
+    const cols = col(L("Camera"), f.cinematographers) + col(L("Muziek"), f.composers) + col(L("Acteurs"), f.actors) + col(L("Scenario"), f.writers);
+    if (!cols) return;
+    el.innerHTML = `<h3>${L("Favoriete makers")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p><div class="mk">${cols}</div>${f.studios.length ? `<p class="tcap">${L("Studio's")}: ${f.studios.map(x => esc(x.l)).join(", ")}</p>` : ""}`;
+    el.hidden = false;
+  });
 }
 
 // ---------- vrienden en streaming ----------
