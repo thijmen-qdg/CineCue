@@ -518,7 +518,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .logo { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; cursor: pointer; min-height: 44px; }
 /* Instellingen */
 .set, .acard .profile.set { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; border-radius: 0; } .set h3 { font-size: 20px; }
-.srow { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.aanuit{flex-wrap:nowrap!important}.aanuit .seg{flex:none}.srow small{display:block;color:var(--muted);font-size:13.5px;font-weight:400;line-height:1.4;margin-top:2px}.srow { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
 .seg { display: flex; background: var(--surface-2); border-radius: 999px; padding: 3px; } .seg button { border: 0; background: none; color: var(--muted); border-radius: 999px; min-height: 44px; padding: 0 15px; font-size: 15px; font-weight: 600; cursor: pointer; } .seg button:hover { color: var(--fg); } .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .set .subs { padding: 12px 16px; } .set .subs summary { min-height: 28px; } .set .subs .help { padding-top: 8px; } .set .subchip { min-height: 44px; background: var(--surface); } .set .subchip:has(input:checked) { background: var(--surface); }
 /* Posterkeuze */
@@ -576,7 +576,6 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 .why{margin:0;font-size:20px;line-height:1.4;color:var(--fg);max-width:28em;text-wrap:pretty}
 .ticket .tk-front{display:block}.gloed{display:none}.doek{display:block;width:100%;height:auto;object-fit:cover;position:relative;z-index:1}
 .ticket.still .tk-front{display:none}.ticket.still .tk-poster{position:relative}.ticket.still>*:not(.tk-poster){position:relative;z-index:2}.ticket:not(.still) .doek{display:none}
-[data-theme=dark] .ticket.still .gloed{display:block;position:absolute;z-index:0;left:4%;width:92%;top:18%;height:100%;object-fit:cover;filter:blur(70px) saturate(.8);opacity:.24}
 [data-theme=dark] body:has(#tonight:not([hidden]) .ticket.still){--bg:#070708;background:#070708}
 .strip{display:block;overflow:visible;padding:0;margin:0!important}.pickb{display:flex;min-width:0;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:16px;color:var(--muted)}
 .pickb select{max-width:100%;min-width:0;min-height:44px;padding:0 30px 0 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background-color:transparent;color:var(--fg);font:600 18px var(--font-body);cursor:pointer;text-overflow:ellipsis}.pickb option{background:var(--surface);color:var(--fg)}
@@ -689,7 +688,13 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 .zsub{margin:20px 0 0;color:var(--muted);font-size:15px;line-height:1.5}.zsub a{color:var(--fg);text-underline-offset:4px}.zmeer{margin-top:28px}.zkopje{margin:34px 0 8px;font:500 14px var(--font-body);color:var(--muted);letter-spacing:0}.zkop{margin:10px 0 0;font:500 clamp(28px,4vw,44px)/1.1 var(--font-display);letter-spacing:-.035em}.zterug{margin-top:14px}.zkop+.zsub{margin:8px 0 22px}
 .zmens,.zrij{display:flex;width:100%;align-items:center;gap:18px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);text-align:left;cursor:pointer;font-family:var(--font-body)}.zmens{justify-content:space-between;min-height:52px}.zmens b,.ztxt b{font-size:17px;font-weight:600;letter-spacing:-.015em}.zmens span{color:var(--muted);font-size:14px;text-align:right}.zpos{flex:none;width:52px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;background:var(--surface-2)}.zpos img{display:block;width:100%;height:100%;object-fit:cover}.ztxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ztxt .regel{font-size:14px}.zst{font-size:13.5px;color:var(--muted)}.zrij em{font-style:normal;font-weight:600;color:var(--gold);font-size:15px}.zrij:hover b,.zmens:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 /* Beweging als in de zaal: het doek licht op en het beeld komt heel langzaam dichterbij. */
-.ticket.still .tk-poster{overflow:hidden}
+.doekw{display:block;position:relative;z-index:1;overflow:hidden}@media(min-width:860px){.doekw{border-radius:3px}}
+/* Kleur van de film: alleen een zachte gloed rond het beeld. Levend filmbeeld: het doekje .leef ligt precies over het filmbeeld. */
+.ticket.still .gloed{display:block;position:absolute;z-index:0;left:-3%;top:-5%;width:106%;height:112%;object-fit:cover;pointer-events:none;filter:blur(38px) saturate(1.5) brightness(.85);opacity:.42}[data-theme=light] .ticket.still .gloed{filter:blur(38px) saturate(1.3);opacity:.4}
+@media(max-width:859px){.ticket.still .gloed{left:0;width:100%;top:-3%;height:111%;filter:blur(26px) saturate(1.5) brightness(.85)}}
+.geenkleur .gloed,.geenkleur .zg{display:none!important}
+.leef{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .35s}.leef.aan{opacity:1}.kv canvas{width:100%;height:100%;display:block}
+.bb.diep{animation:none!important}.doek.diep{animation:doekaan 1.2s ease both!important}
 @media(prefers-reduced-motion:no-preference){.doek{animation:doekaan 1.2s ease both,dichterbij 16s ease-out both}.zs.zicht .bb{animation:dichterbij 16s ease-out both}@media(min-width:860px){.zs.zicht .zf:not(.aan) .bb{animation-play-state:paused}}@keyframes dichterbij{from{transform:scale(1)}to{transform:scale(1.07)}}}
 @media(prefers-reduced-motion:reduce){.zf,.zf.aan,.zt{transition:none!important}}
 /* Rijen komen zacht in beeld bij het scrollen; niet voor wie minder beweging wil. */
@@ -807,6 +812,8 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
   <section class="set" aria-labelledby="setview"><h3 id="setview">Weergave</h3>
     <div class="srow"><span id="slang">Taal</span><div class="seg" role="group" aria-labelledby="slang" id="langseg"><button type="button" data-v="nl" lang="nl">Nederlands</button><button type="button" data-v="en" lang="en">English</button></div></div>
     <div class="srow"><span id="stheme">Kleuren</span><div class="seg" role="group" aria-labelledby="stheme" id="themeseg"><button type="button" data-v="dark">Donker</button><button type="button" data-v="light">Licht</button><button type="button" data-v="auto">Automatisch</button></div></div>
+    <div class="srow aanuit" id="leefrow"><span id="sleef">Levend filmbeeld<small>Het beeld beweegt heel langzaam, met diepte.</small></span><div class="seg" role="group" aria-labelledby="sleef" id="leefseg"><button type="button" data-v="1">Aan</button><button type="button" data-v="0">Uit</button></div></div>
+    <div class="srow aanuit"><span id="skleur">Kleur van de film<small>Een zachte gloed rond het beeld.</small></span><div class="seg" role="group" aria-labelledby="skleur" id="kleurseg"><button type="button" data-v="1">Aan</button><button type="button" data-v="0">Uit</button></div></div>
   </section>
   <section class="set" aria-labelledby="setfilm"><h3 id="setfilm">Films</h3>
     <details class="subs" id="subsBox" hidden>
@@ -952,6 +959,12 @@ const TEXT = { en: {
   "Taal": "Language",
   "Kleuren": "Colours",
   "Donker": "Dark",
+  "Levend filmbeeld": "Living film still",
+  "Het beeld beweegt heel langzaam, met diepte.": "The image moves very slowly, with depth.",
+  "Kleur van de film": "Colour of the film",
+  "Een zachte gloed rond het beeld.": "A soft glow around the image.",
+  "Aan": "On",
+  "Uit": "Off",
   "Licht": "Light",
   "Automatisch": "Automatic",
   "Mijn abonnementen": "My subscriptions",
@@ -1613,7 +1626,7 @@ function heroHtml(r, many) {
   const badge = c.im ? `<span class="imdbc" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)} IMDb</span>` : c.tm ? `<span class="imdbc alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)} TMDB</span>` : "";
   return `<article class="ticket${bd ? " still" : ""}">
     <div class="tk-poster">
-      ${bd ? `<img class="doek" src="${TMDB}1280${bd}" srcset="${TMDB}780${bd} 780w, ${TMDB}1280${bd} 1280w" sizes="(min-width: 860px) 1000px, 100vw" style="object-position:${bb.pos}" alt=""><img class="gloed" src="${TMDB}300${bd}" alt="" aria-hidden="true">` : ""}
+      ${bd ? `<span class="doekw"><img class="doek" data-id="${c.id}" src="${TMDB}1280${bd}" srcset="${TMDB}780${bd} 780w, ${TMDB}1280${bd} 1280w" sizes="(min-width: 860px) 1000px, 100vw" style="object-position:${bb.pos}" alt=""></span><img class="gloed" src="${TMDB}300${bd}" alt="" aria-hidden="true">` : ""}
       ${hasTrailer(c) ? `<button class="speel" type="button" data-yt="${c.id}"><i aria-hidden="true"></i>Trailer</button>` : ""}
       <div class="poster tk-front" data-id="${c.id}">${posterImg(c, "(min-width: 860px) 380px, 211px")}</div>
     </div>
@@ -1699,7 +1712,7 @@ function renderTonight() {
     .sort((a, b) => b.total - a.total).slice(0, 12);
   if (P.total && !P.quiz) $("rolls").innerHTML += rollHtml(4, L("Kijk opnieuw, favorieten die je al even niet zag"), r4, r => r.exact ? L`Gezien ${dateFull(r.lw)}` : L`Gelogd ${dateFull(r.lw)}`);
   const all = [hero, ...r1, ...r2, ...r3, ...r4];
-  lastRes = all; volgZicht();
+  lastRes = all; volgZicht(); LEEF.merk();
   loadPosters(all.map(r => r.c));
 }
 // Laptop: het beeld dooft langzaam uit en de volgende film komt op. Op de telefoon veeg je zelf opzij.
@@ -1713,6 +1726,75 @@ async function volgende(zr, d) {
 }
 const zicht = "IntersectionObserver" in window ? new IntersectionObserver(l => l.forEach(x => x.target.classList.toggle("zicht", x.isIntersecting)), { threshold: .35 }) : null;
 const volgZicht = () => { if (zicht) { zicht.disconnect(); document.querySelectorAll("#tonight .zs").forEach(x => zicht.observe(x)); } };
+// ---------- levend filmbeeld ----------
+// Eén WebGL-doekje ligt over het filmbeeld dat je bekijkt. Een dieptekaartje (diepte.py) zegt wat vooraan staat;
+// de camera glijdt er heel langzaam langs. Zonder dieptekaartje of WebGL blijft het gewone beeld staan.
+const diepBron = c => { const b = beeld(c); return b ? b.p.slice(1, 8) : ""; };          // naam van het dieptekaartje bij deze film
+const DIEP = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "https://thijmen-qdg.github.io/CineCue/diepte/" : "diepte/";   // de Mac haalt de kaartjes van de site
+const diepLijst = async () => (await (await fetch(DIEP + "lijst.json")).json()).match(/.{7}/g) || [];
+const diepUrl = async n => `${DIEP}${n}.webp`;
+const leefSrc = u => /^https/.test(u) ? u + "?leef" : u;   // eigen adres: de gewone kopie in het browsergeheugen mag niet in WebGL (CORS)
+const LEEF = (() => {
+  const wil = () => { const v = STORE("fk-leef"); return v ? v === "1" : !matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  const VS = "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
+  // Zoek per pixel van voor naar achter de laag die de camera als eerste raakt. Dichtbij groeit en schuift meer dan veraf.
+  const FS = `precision highp float;varying vec2 u;uniform sampler2D A,D;uniform vec2 v,f;uniform vec3 c;
+vec2 bron(vec2 q,float d){return (q-f)/(1.+c.z*(.05+.10*d))+f-c.xy*(d-.35);}
+void main(){vec2 q=f+(u-.5)*v,r;float d=1.,s=1./26.,vd=1.,vh=0.;
+for(int i=0;i<27;i++){r=bron(q,d);float h=texture2D(D,r).r;if(h>=d){float a=h-d,b=vd-vh;d=mix(d,vd,a/max(a+b,.0001));break;}vd=d;vh=h;d-=s;}
+gl_FragColor=vec4(texture2D(A,clamp(bron(q,max(d,0.)),.001,.999)).rgb,1.);}`;
+  let cv, g, U = {}, namen = null, stuk = false, doel = null, kracht = 0, tijd = 0, vorig = 0, loopt = false, scherp = 1, som = 0, tel = 0, beurt = 0, tex = [];
+  const merk = () => { const aan = namen && wil() && !stuk; document.querySelectorAll("#tonight .doek, #tonight .bb").forEach(i => { const c = byId.get(+i.dataset.id); i.classList.toggle("diep", !!(aan && !i.dataset.mis && c && namen.has(diepBron(c)))); }); };
+  function start() {
+    cv = document.createElement("canvas"); cv.className = "leef"; cv.setAttribute("aria-hidden", "true");
+    g = cv.getContext("webgl", { antialias: false, alpha: false }); if (!g) return false;
+    const P = g.createProgram(); for (const [t, x] of [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]]) { const h = g.createShader(t); g.shaderSource(h, x); g.compileShader(h); g.attachShader(P, h); }
+    g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return false;
+    g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const a = g.getAttribLocation(P, "p"); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
+    for (const n of ["A", "D", "v", "f", "c"]) U[n] = g.getUniformLocation(P, n); g.uniform1i(U.A, 0); g.uniform1i(U.D, 1);
+    cv.addEventListener("webglcontextlost", () => { stuk = true; los(); merk(); });
+    return true;
+  }
+  const plaat = u => new Promise((ok, mis) => { const i = new Image(); if (/^https/.test(u)) i.crossOrigin = "anonymous"; i.onload = () => i.decode().then(() => ok(i), mis); i.onerror = mis; i.src = u; });
+  const naarTex = (i, n) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, i); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
+  const maat = () => { const w = doel.clientWidth, h = doel.clientHeight, s = Math.min(devicePixelRatio || 1, 2, 1800 / w) * scherp, W = Math.round(w * s), H = Math.round(h * s); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; g.viewport(0, 0, W, H); } };
+  function teken() {
+    maat(); const a = doel.clientWidth / doel.clientHeight, b = doel.naturalWidth / doel.naturalHeight, v = a > b ? [1, b / a] : [a / b, 1];
+    const [x, y] = getComputedStyle(doel).objectPosition.split(" ").map(z => parseFloat(z) / 100), w = tijd * Math.PI / 13;    // 26 seconden heen en terug
+    g.uniform2f(U.v, ...v); g.uniform2f(U.f, v[0] / 2 + x * (1 - v[0]), v[1] / 2 + y * (1 - v[1]));
+    g.uniform3f(U.c, Math.sin(w) * .012 * kracht, Math.sin(w * .5) * .005 * kracht, (.62 - .38 * Math.cos(w)) * kracht); g.drawArrays(g.TRIANGLES, 0, 3);
+  }
+  const los = () => { beurt++; doel = null; kracht = 0; loopt = false; if (cv) { cv.classList.remove("aan"); cv.remove(); } if (g) tex.forEach(t => g.deleteTexture(t)); tex = []; };
+  const zichtbaar = i => { const b = i.getBoundingClientRect(), h = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0), w = Math.min(b.right, innerWidth) - Math.max(b.left, 0); return h > 0 && w > 0 && getComputedStyle(i).visibility === "visible" ? h * w / (b.width * b.height) : 0; };
+  function kies() {   // het best zichtbare filmbeeld; op de laptop alleen de film die aan de beurt is
+    if (!namen || stuk || !wil() || document.hidden || $("tonight").hidden || document.body.style.overflow === "hidden") return null;
+    let beste = null, meest = .55; document.querySelectorAll(`#tonight .doek.diep, #tonight ${innerWidth >= 860 ? ".zf.aan" : ".zf"} .bb.diep`).forEach(i => { const z = i.naturalWidth ? zichtbaar(i) : 0; if (z > meest) { meest = z; beste = i; } });
+    return beste;
+  }
+  async function pak(i) {
+    if (!g && !start()) { stuk = true; merk(); return; }
+    const mijn = ++beurt; doel = i; kracht = 0;
+    try {
+      const [a, d] = await Promise.all([plaat(leefSrc(i.currentSrc || i.src)), diepUrl(diepBron(byId.get(+i.dataset.id))).then(plaat)]);
+      if (mijn !== beurt) return; if (!i.isConnected) { los(); return; }
+      tex = [naarTex(a, 0), naarTex(d, 1)]; tijd = 0; i.after(cv); teken(); loopt = true; vorig = 0; requestAnimationFrame(lus);
+      requestAnimationFrame(() => { if (mijn === beurt) cv.classList.add("aan"); });
+    } catch (e) { if (mijn === beurt) { i.dataset.mis = "1"; los(); merk(); } }
+  }
+  function lus(n) {
+    if (!loopt) return; if (!doel.isConnected) { los(); return; }
+    const ms = vorig ? n - vorig : 16, dt = Math.min(.1, ms / 1000), weg = kies() !== doel; vorig = n;
+    if (ms < 500) { som += ms; if (++tel === 30) { if (som / 30 > 27 && scherp > .6) scherp *= .8; som = tel = 0; } }   // hapert het, dan iets minder scherp
+    kracht += ((weg ? 0 : 1) - kracht) * Math.min(1, dt * (weg ? 3.5 : .9)); if (weg && kracht < .02) { los(); return; }
+    tijd += dt; teken(); requestAnimationFrame(lus);
+  }
+  setInterval(() => { if (!doel) { const i = kies(); if (i) pak(i); } }, 300);
+  const kan = (() => { try { return !!document.createElement("canvas").getContext("webgl"); } catch (e) { return false; } })();
+  if (kan) diepLijst().then(l => { namen = new Set(l); if (P) merk(); }).catch(() => {});
+  return { merk, wil, kan, los,
+    foto(i) { if (i !== doel || !loopt) return null; teken(); const k = document.createElement("canvas"); k.width = cv.width; k.height = cv.height; k.getContext("2d").drawImage(cv, 0, 0); return k; } };   // het beeld zoals het nu staat, voor de kaart die omdraait
+})();
 $("tonight").addEventListener("click", e => {
   if (e.target.closest(".clearf")) { clearFilters(); return; }
   const t = e.target.closest(".tile");
@@ -2017,7 +2099,7 @@ function draaiKaart(m, van, naar, open, ms) {
 const voorkant = b => { const i = document.createElement("img"), c = getComputedStyle(b.i); i.src = b.i.currentSrc || b.i.src; i.alt = ""; i.style.objectPosition = c.objectPosition; return i; };
 function kaartOpen() {
   bron = RUST.matches ? null : bronVan(klik); klik = null; if (!bron) return;
-  const m = $("modal"); m.querySelector(".kv").replaceChildren(voorkant(bron)); const d = draaiKaart(m, kader(bron.v), kader(m.querySelector(".mwrap")), true, 800);
+  const m = $("modal"); m.querySelector(".kv").replaceChildren(LEEF.foto(bron.i) || voorkant(bron)); LEEF.los(); const d = draaiKaart(m, kader(bron.v), kader(m.querySelector(".mwrap")), true, 800);
   bron.v.style.visibility = "hidden"; loopt = d.a;
 }
 function kaartDicht() {   // het venster zelf is meteen dicht; een kopie draait nog terug naar zijn plek
@@ -2047,6 +2129,10 @@ $("abtn").addEventListener("click", openAcct);
 let HIDE = new Set(); try { HIDE = new Set(JSON.parse(STORE("fk-hide") || "[]")); } catch (e) {}
 const press = (id, v) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
 press("langseg", LANG); press("themeseg", themeNow());
+$("leefrow").hidden = !LEEF.kan; press("leefseg", LEEF.wil() ? "1" : "0");
+$("leefseg").addEventListener("click", e => { const b = e.target.closest("button"); if (b && STORE("fk-leef", b.dataset.v)) { press("leefseg", b.dataset.v); LEEF.merk(); } });
+const setKleur = () => { const uit = STORE("fk-kleur") === "0"; document.documentElement.classList.toggle("geenkleur", uit); press("kleurseg", uit ? "0" : "1"); }; setKleur();
+$("kleurseg").addEventListener("click", e => { const b = e.target.closest("button"); if (b && STORE("fk-kleur", b.dataset.v)) setKleur(); });
 $("themeseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (STORE("fk-theme", b.dataset.v)) { setTheme(); press("themeseg", b.dataset.v); } });
 $("langseg").addEventListener("click", e => {      // opnieuw laden is het zekerst: dan staat echt alles in de nieuwe taal
   const b = e.target.closest("button"); if (!b || b.dataset.v === LANG || !STORE("fk-lang", b.dataset.v)) return;

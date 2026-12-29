@@ -50,6 +50,12 @@ jobs:
           print(films, "films,", len(profielen), "profiel")
           assert films > 2500 and profielen, "Gegevens onvolledig; de vorige site blijft staan."
           PY
+      - name: Diepte berekenen voor nieuwe filmbeelden
+        continue-on-error: true      # lukt dit niet, dan staan die beelden gewoon stil
+        timeout-minutes: 18
+        run: |
+          pip install -q onnxruntime opencv-python-headless numpy || true
+          python3 -u diepte.py ${{ github.event_name == 'push' && 1 || 14 }}      # 's nachts rustig, na een wijziging kort
       - uses: actions/upload-pages-artifact@v5
         with:
           path: filmkeuze-site
@@ -62,7 +68,7 @@ jobs:
           date -u +"%Y-%m-%d %H:%M UTC" > laatst-ververst.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add letterboxd-recent.json laatst-ververst.txt
+          git add letterboxd-recent.json laatst-ververst.txt filmkeuze-site/diepte
           git commit -m "Ververst"
           git pull --rebase --autostash
           git push
