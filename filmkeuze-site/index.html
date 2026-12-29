@@ -963,8 +963,8 @@ function heroHtml(r, many) {
   const meta = [c.y, c.d.slice(0, 2).join(", "), c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
   return `<article class="ticket">
     <div class="tk-poster">
-      <div class="poster tk-back" data-id="${c.id}" aria-hidden="true">${posterImg(c)}</div>
-      <div class="poster tk-front" data-id="${c.id}">${posterImg(c)}</div>
+      <div class="poster tk-back" data-id="${c.id}" aria-hidden="true">${posterImg(c, "120px")}</div>
+      <div class="poster tk-front" data-id="${c.id}">${posterImg(c, "(min-width: 860px) 240px, 165px")}</div>
     </div>
     <div class="tk-body">
       <h2 class="tk-title">${esc(c.t)}</h2>
@@ -1113,7 +1113,7 @@ function renderTaste() {
   const lastHtml = last.map(x => { const u = x.c && posterSrc(x.c), tag = x.c ? "button" : "div";
     return `<${tag} class="${x.c ? "tile " : "tile still "}lrow"${x.c ? ` type="button" data-id="${x.c.id}"` : ""}><span class="tposter"${x.c ? ` data-id="${x.c.id}"` : ""}><span></span>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span><span class="lt"><span class="ttl">${esc(x.t)}</span><span class="tyr">${dateDay(x.d)}</span>${x.r != null ? `<span class="tyr">Jij gaf ${fmt1(x.r)}★</span>` : ""}</span></${tag}>`; }).join("");
   favRes = [...favs.filter(f => f.c), ...last.filter(x => x.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
-  const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y))
+  const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y), "(min-width: 860px) 295px, (min-width: 600px) 24vw, 42vw")
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
   // Posters eerst, cijfers eronder. Wie geen favorieten of 5-sterrenfilms heeft, begint gewoon bij de cijfers.
   $("taste").innerHTML = `
@@ -1234,8 +1234,9 @@ function cardHtml(r, pick) {
 // Eigen site: scherpe posters rechtstreeks van TMDB. Als artifact mag dat niet, dan uit de meegeleverde blokken.
 const posterSrc = c => SITE && c.pp ? "https://image.tmdb.org/t/p/w342" + c.pp : POSTERS[c.id] || "";
 const TMDB = "https://image.tmdb.org/t/p/w";
-const posterSet = c => SITE && c.pp ? ` srcset="${[342, 500, 780].map(w => esc(TMDB + w + c.pp) + " " + w + "w").join(", ")}" sizes="(min-width: 860px) 200px, 150px"` : "";
-const posterImg = c => { const u = posterSrc(c); return u ? `<img${posterSet(c)} src="${esc(u)}" alt="Poster van ${esc(c.t)}" loading="lazy">` : esc(c.t); };
+// sizes is hoe breed de poster in beeld staat; daarmee kiest de browser de maat die op dit scherm scherp is.
+const posterSet = (c, sizes = "(min-width: 860px) 200px, 165px") => SITE && c.pp ? ` srcset="${[342, 500, 780].map(w => esc(TMDB + w + c.pp) + " " + w + "w").join(", ")}" sizes="${sizes}"` : "";
+const posterImg = (c, sizes = "(min-width: 860px) 260px, 180px") => { const u = posterSrc(c); return u ? `<img${posterSet(c, sizes)} src="${esc(u)}" alt="Poster van ${esc(c.t)}" loading="lazy">` : esc(c.t); };
 document.addEventListener("error", e => { if (e.target.tagName === "IMG" && e.target.closest(".poster, .tposter") && !e.target.classList.contains("plg")) e.target.remove(); }, true);
 
 function paintPosters() {
@@ -1253,10 +1254,10 @@ function loadPosters(films) {
   });
 }
 
-function tileHtml(r, sub) {
+function tileHtml(r, sub, sizes) {
   const c = r.c, rate = c.im || c.tm;
   const flat = ((c.pv && c.pv.f) || []).filter(n => LOGOS[n]).slice(0, 3);
-  const u = posterSrc(c), img = u ? `<img${posterSet(c)} src="${esc(u)}" alt="" loading="lazy">` : "";
+  const u = posterSrc(c), img = u ? `<img${posterSet(c, sizes)} src="${esc(u)}" alt="" loading="lazy">` : "";
   // Datum alleen bij films die nog niet te zien zijn, en in Binnenkort, waar de datum het overzicht is
   const when = sub != null ? sub : state.view === "soon" ? dateNl(c.up) : unreleased(c) ? dateSoon(outDate(c)) : [c.y, c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
   return `<button class="tile" type="button" data-id="${c.id}" title="${esc(c.t)}${c.y ? " (" + c.y + ")" : ""}">
