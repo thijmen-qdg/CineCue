@@ -34,8 +34,8 @@ jobs:
       - name: Filmgegevens en Letterboxd verversen
         run: python3 -u catalog_build.py
         env:
-          TMDB_KEY: ${{ secrets.TMDB_KEY }}
-          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY || secrets.TMDB }}
+          OMDB_KEY: ${{ secrets.OMDB_KEY || secrets.OMDB }}
       - name: Filmgegevens bewaren voor morgen
         uses: actions/cache/save@v6
         with:
