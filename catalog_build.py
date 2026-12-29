@@ -46,6 +46,16 @@ def makers(d):
             "ac": pick(cast, 6), "wr": job(4, ("Screenplay", "Writer")), "st": pick(d.get("production_companies") or [], 5)}
 
 
+def trailer(d):
+    """Beste trailer op YouTube als [id, taal], of [] als er geen is. Trailer gaat voor teaser, officieel voor niet-officieel,
+    en dan Nederlands, Engels, zonder taal, oorspronkelijke taal. Bij gelijke stand de eerst geplaatste."""
+    langs = ["nl", "en", None, "xx", d.get("original_language")]
+    ok = [v for v in (d.get("videos") or {}).get("results", []) if v.get("site") == "YouTube" and v.get("type") in ("Trailer", "Teaser")
+          and re.fullmatch(r"[\w-]{11}", v.get("key") or "") and (v.get("iso_639_1") or None) in langs]
+    ok.sort(key=lambda v: (v["type"] != "Trailer", not v.get("official"), langs.index(v.get("iso_639_1") or None), v.get("published_at") or "9"))
+    return [ok[0]["key"], ok[0].get("iso_639_1") or ""] if ok else []
+
+
 def slim(d):
     """Bewaart alleen wat de catalogus nodig heeft; het volledige TMDB-antwoord is dertig keer zo groot."""
     if not d: return d
@@ -54,6 +64,9 @@ def slim(d):
     # andere posters waaruit je op de filmpagina kunt kiezen: hoogstens 20, best beoordeelde eerst (volgorde van TMDB)
     if "posters" in d: o["posters"] = d["posters"]
     elif "images" in d: o["posters"] = [p["file_path"] for p in (d["images"] or {}).get("posters", []) if p.get("file_path") and p["file_path"] != d.get("poster_path")][:20]
+    # land van herkomst als code van twee letters (US, JP); de app zet er de naam bij
+    if "co" in d: o["co"] = d["co"]
+    else: o["co"] = next(iter(d.get("origin_country") or [c.get("iso_3166_1") for c in d.get("production_countries") or []]), "") or ""
     # liggend filmbeeld zonder tekst voor het beginscherm: best beoordeelde eerst; leeg betekent: opgezocht en er is er geen
     if "bd" in d: o["bd"] = d["bd"]
     elif "images" in d: o["bd"] = next((b["file_path"] for b in (d["images"] or {}).get("backdrops", []) if b.get("file_path") and not b.get("iso_639_1") and (b.get("width") or 0) >= 1280), "")
@@ -63,6 +76,8 @@ def slim(d):
     # favoriete makers op Mijn smaak; komt uit hetzelfde antwoord, dus zonder extra aanvraag
     if "mk" in d: o["mk"] = d["mk"]
     elif "production_companies" in d: o["mk"] = makers(d)
+    if "yt" in d: o["yt"] = d["yt"]
+    elif "videos" in d: o["yt"] = trailer(d)
     o["genres"] = [{"name": g["name"]} for g in d.get("genres", [])]
     o["credits"] = {"crew": [{"job": "Director", "name": c["name"]} for c in (d.get("credits") or {}).get("crew", []) if c.get("job") == "Director"][:2]}
     o["keywords"] = {"keywords": [{"name": k["name"]} for k in (d.get("keywords") or {}).get("keywords", [])[:14]]}
@@ -263,7 +278,8 @@ print("Catalogus-grootte:", len(ids), "| populair deze week:", len(trending), "|
 
 # 2. Details
 def detail(i):
-    d = tmdb(f"movie/{i}", append_to_response="credits,keywords,recommendations,images,translations", language="en-US", include_image_language="en,null")
+    d = tmdb(f"movie/{i}", append_to_response="credits,keywords,recommendations,images,translations,videos", language="en-US", include_image_language="en,null",
+             include_video_language="nl,en,null,fr,de,es,it,pt,ja,ko,zh,cn,da,sv,no,hi")
     if d:
         old = cache["tmdb"].get(str(i)) or {}
         if old.get("poster_path") != d.get("poster_path"): p92.pop(str(i), None)
@@ -274,7 +290,12 @@ def is_recent(i):
     # films die nu of binnenkort draaien blijven ook vers als ze elders al langer uit zijn
     return i in upcoming or i in nowplaying or ((cache["tmdb"].get(str(i)) or {}).get("release_date") or "9999") >= YEAR_AGO
 # nieuwe films krijgen wekelijks verse gegevens: rating, speelduur en poster veranderen daar nog
-todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or "nl" not in cache["tmdb"][str(i)] or "mk" not in cache["tmdb"][str(i)] or "bd" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
+NEEDED = ("posters", "bd", "nl", "mk", "yt", "co")       # ontbreekt er een, dan is de film bewaard door een oudere versie van dit script
+def stale(i):
+    d, age = cache["tmdb"].get(str(i)), time.time() - tt.get(str(i), 0)
+    # oudere films eens per 3 tot 4 maanden, verspreid: trailers verdwijnen soms van YouTube
+    return not d or any(k not in d for k in NEEDED) or age > (7 if is_recent(i) else 90 + i % 30) * 86400
+todo = [i for i in ids if stale(i)]
 print("Details ophalen:", len(todo))
 with ThreadPoolExecutor(8) as ex:
     list(ex.map(detail, todo))
@@ -384,6 +405,10 @@ for n, i in enumerate(order):
          "pp": d.get("poster_path"), "tv": d.get("vote_count") or 0}
     if d.get("posters"): f["pn"] = len(d["posters"]); options[i % 100][i] = d["posters"]
     if d.get("bd"): f["bd"] = d["bd"]
+    if d.get("co"): f["co"] = d["co"]
+    if d.get("yt"):                              # trailer op YouTube; yl alleen als die niet Engels is
+        f["yt"] = d["yt"][0]
+        if d["yt"][1] not in ("en", ""): f["yl"] = d["yt"][1]
     if i in alias: f["al"] = alias[i]
     if i in trending: f["tr"] = 1
     if i in nowplaying: f["np"] = 1
@@ -453,6 +478,7 @@ for i in order:
 json.dump({"p": mk_names, "f": mk_films}, open(os.path.join(HERE, "makers.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(f"Makers: {len(mk_films)} van {len(films)} films, {len(mk_names)} namen")
 tot = len(films); withim = sum(1 for f in films if f["im"])
+print(f"Trailers: {sum(1 for f in films if f.get('yt'))} van {tot} films")
 print(f"Klaar: {tot} films, {withim} met IMDb-rating, {len(chunks)} posterblokken.")
 site = os.path.join(HERE, "filmkeuze-site")
 if os.path.isdir(site):

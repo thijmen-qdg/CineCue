@@ -608,6 +608,13 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 @keyframes doekaan{from{opacity:0}}@media(prefers-reduced-motion:reduce){.speler{animation:none}}
 @media(min-width:860px){.ticket.still .wie{align-self:flex-end;text-align:right;margin-top:-12px;max-width:22em}.ticket:not(.still) .tk-stub{flex-wrap:wrap}.ticket:not(.still) .wie{flex-basis:100%;margin-top:-22px}.grid.wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 32px}}
 @media(max-width:859px){.doek{aspect-ratio:1.8}.ticket:not(.still) .wie{grid-column:1/-1;grid-row:4}.ticket .wie{margin:-6px 0 -8px}.speel{left:16px;bottom:14px}.ticket:not(.still) .speel{left:8px;bottom:8px}#fdet{align-items:flex-end;padding:0}#fdet .mwrap{width:100%}#fdet .acard{border-radius:20px 20px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+#fdet .mwrap,#acct .mwrap,#quiz .mwrap{position:relative;display:block;min-height:0}#fdet .close,#acct .close,#quiz .close{position:absolute;top:14px;right:14px}#fdet .mwrap{margin:auto}
+#fdet #surprise{grid-column:1/-1;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px}#fdet .check{align-self:center}
+.card.pick{border:0;outline:0;box-shadow:none}.grid.wall>.card{border-bottom:1px solid var(--line)}
+@media(min-width:860px){#tbox{width:min(100vw - 160px,(100vh - 150px)*1.7778)}}
+@media(max-width:859px){#fdet .mwrap{margin:auto 0 0}}
+@media(max-width:345px){.seg button{padding:0 9px;font-size:14px}.ticket .tk-title{font-size:28px}.ticket .why{font-size:16px}.doek{aspect-ratio:2.1}.ticket .tk-small{font-size:13px}}
+.regel{color:var(--muted);font-size:16px}.regel b{color:var(--fg);font-weight:600}.top .regel{margin:8px 0 2px}.modal .regel{font-size:17px;margin-top:12px}@media(min-width:860px){.ticket.still .tk-title{font-size:52px}}@media(max-width:859px){.regel{font-size:15px}}
 /* Rijen komen zacht in beeld bij het scrollen; niet voor wie minder beweging wil. */
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
  .roll,.taste .tcard,.tiles{animation:opkomen linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
@@ -1436,6 +1443,10 @@ function tonightPool(F) {
   }
   return out;
 }
+// De regel onder een titel: regisseur, land en jaar.
+let LANDEN = null; try { LANDEN = new Intl.DisplayNames([LANG], { type: "region" }); } catch (e) {}
+const land = c => { try { return /^[A-Z]{2}$/.test(c.co || "") && LANDEN ? LANDEN.of(c.co) : ""; } catch (e) { return ""; } };
+const filmLine = c => { const p = [land(c), c.y].filter(Boolean).join(", "); return `${c.d.length ? `<b>${esc(c.d.slice(0, 2).join(", "))}</b> ` : ""}${esc(p)}`; };
 // Eén persoonlijke zin bij een film. Zegt alleen wat echt uit je eigen gegevens volgt; zonder goede reden staat er niets.
 function whyLine(r) {
   const c = r.c, x = r.f.x, b = r.f.b, wl = P.wl.has(c.id), out = [], own = b && P.watched.get(b.id);
@@ -1465,7 +1476,6 @@ document.addEventListener("error", e => { if (e.target.classList && e.target.cla
 function heroHtml(r, many) {
   const c = r.c, bd = still(c), why = whyLine(r);
   const badge = c.im ? `<span class="imdbc" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)} IMDb</span>` : c.tm ? `<span class="imdbc alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)} TMDB</span>` : "";
-  const meta = [c.y, c.d.slice(0, 2).join(", "), c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
   return `<article class="ticket${bd ? " still" : ""}">
     <div class="tk-poster">
       ${bd ? `<img class="doek" src="${TMDB}1280${bd}" srcset="${TMDB}780${bd} 780w, ${TMDB}1280${bd} 1280w" sizes="(min-width: 860px) 1000px, 100vw" alt=""><img class="gloed" src="${TMDB}300${bd}" alt="" aria-hidden="true">` : ""}
@@ -1474,7 +1484,7 @@ function heroHtml(r, many) {
     </div>
     <div class="tk-body">
       <h2 class="tk-title">${esc(c.t)}</h2>
-      <div class="tk-meta">${badge}<span>${esc(meta)}</span></div>
+      <div class="tk-meta"><span class="regel">${filmLine(c)}</span>${badge}</div>
       ${why ? `<p class="why">${esc(why)}</p>` : ""}
     </div>
     <div class="tk-stub">
@@ -1759,12 +1769,12 @@ function cardHtml(r, pick, film) {
   (c.ls || []).slice(0, 2).forEach(l => tags.push(`<span class="tag">${L`Lijst: ${esc(l)}`}</span>`));
   const badge = c.im ? `<div class="imdb" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)}<i>IMDB</i></div>`
     : c.tm ? `<div class="imdb alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)}<i>TMDB</i></div>` : `<div class="imdb none">–<i>IMDB</i></div>`;
-  const meta = [c.d.join(", "), c.rt ? c.rt + " min" : "", c.g.slice(0, 3).map(nlg).join(", ")].filter(Boolean).join(" · ");
+  const meta = [c.rt ? c.rt + " min" : "", ...c.g.slice(0, 3).map(nlg)].filter(Boolean).join(", ");
   return `<article class="card${pick ? " pick" : ""}">
     ${film && canPick(c) ? `<button class="poster pkb" type="button" data-id="${c.id}" aria-expanded="false" aria-label="${L`Andere poster kiezen voor ${esc(c.t)}`}">${posterImg(c)}${PKHINT}</button>` : `<div class="poster" data-id="${c.id}">${posterImg(c)}</div>`}
     <div class="body">
       ${pick ? `<div class="label pick-label">Admit one · ${L("kijk vanavond")}</div>` : ""}
-      <div class="top"><div><h3>${esc(c.t)}<small>${c.y || ""}</small></h3><div class="meta">${esc(meta)}</div></div>${badge}</div>
+      <div class="top"><div><h3>${esc(c.t)}</h3><div class="regel">${filmLine(c)}</div><div class="meta">${esc(meta)}</div></div>${badge}</div>
       ${film && !P.watched.has(c.id) && whyLine(r) ? `<p class="why">${esc(whyLine(r))}</p>` : ""}
       ${whoHtml(r)}
       ${c.ov ? `<p class="ov"${c.stub ? "" : ` data-id="${c.id}"`}>${ovText(c)}</p>` : ""}
