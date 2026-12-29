@@ -486,6 +486,13 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 }
 @media (min-width: 600px) and (max-width: 859px) { .tk-rest { grid-column: 1 / -1; } }
 @media (max-width: 340px) { .modal .card { grid-template-columns: 92px minmax(0, 1fr); } .modal .card .poster { width: 92px; } }
+/* Profielfoto */
+.acb img, #meav img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; } .acb { overflow: hidden; }
+.me { display: flex; align-items: center; gap: 16px; } .me[hidden] { display: none; } .mein { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#meav { width: 76px; height: 76px; flex: none; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 28px; overflow: hidden; }
+/* Laatst gekeken */
+.last4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .tile.lrow { flex-direction: row; align-items: center; gap: 14px; text-align: left; } .lrow .tposter { width: 76px; flex: none; } .lt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+@media (max-width: 859px) { .last4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } } @media (max-width: 599px) { .tile.lrow { gap: 10px; } .lrow .tposter { width: 58px; } #meav { width: 64px; height: 64px; } .me { gap: 12px; } .me .btn.small { padding: 10px 13px; } } @media (max-width: 345px) { .last4 { grid-template-columns: 1fr; } }
 /* 5 sterren en top vier op Mijn smaak */
 .five .rollhead h3 { flex: 1; min-width: 0; } .five .rollhead { padding: 0; margin: 0; } .five .reel { background: none; border: 0; margin: 0; padding: 0; } .five .reel-in { padding: 0; } .five .frames { padding: 0 0 6px; } .five .tinfo { display: none; }
 .fav4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .tile.still { cursor: default; } .tile.still:hover .tposter { outline: none; }
@@ -585,6 +592,12 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 
 <div class="modal" id="acct" role="dialog" aria-modal="true" aria-label="Jouw account" hidden><div class="mwrap"><button class="close" id="aclose" type="button" aria-label="Sluiten">&times;</button><div class="acard">
   <h2>Jouw account</h2>
+  <section class="me" id="me" aria-label="Profielfoto" hidden>
+    <span id="meav"></span>
+    <div class="mein"><div class="pbtns"><button class="btn small" id="phpick" type="button">Kies een foto</button><button class="btn small" id="phdel" type="button" aria-label="Verwijder foto" hidden>Verwijder</button></div>
+    <p class="help" id="phmsg" role="status"></p></div>
+    <input type="file" id="phfile" accept="image/*" hidden>
+  </section>
   <section class="profile" aria-label="Jouw data">
     <p id="ptext">Catalogus laden…</p>
     <p id="ppub" hidden></p>
@@ -681,6 +694,22 @@ function buildProfile(raw, name) {
 }
 const dirAvg = d => { const a = P.dirR[d]; return a ? a.reduce((x, y) => x + y, 0) / a.length : null; };
 
+// Profielfoto: staat alleen in de opslag van deze browser en hoort bij het account waarvoor hij gekozen is.
+const PHOTO_HELP = "Je foto blijft op dit apparaat. Niemand anders ziet hem.";
+let ME = null, LETTER = "?", MYPH = null;
+function showMe(msg, err) {
+  let s = null; try { s = JSON.parse(localStorage.getItem("fk-photo") || "null"); } catch (e) {}
+  if (s) MYPH = s;
+  const img = ME && MYPH && MYPH.who === ME && /^data:image\/jpeg;base64,/.test(MYPH.img) ? MYPH.img : null;
+  const pic = () => { const i = new Image(); i.src = img; i.alt = ""; return i; };
+  $("abtn").replaceChildren(img ? pic() : LETTER); $("meav").replaceChildren(img ? pic() : LETTER);
+  $("me").hidden = !ME; $("phdel").hidden = !img; $("phpick").textContent = img ? "Andere foto" : "Kies een foto";
+  $("phmsg").textContent = msg || PHOTO_HELP; $("phmsg").classList.toggle("err", !!err);
+  return img;
+}
+const myPhoto = () => ME && MYPH && MYPH.who === ME ? MYPH.img : null;
+function dropPhoto() { MYPH = null; try { localStorage.removeItem("fk-photo"); } catch (e) {} }
+
 function setProfile(raw, name, custom, linked) {
   P = buildProfile(raw, name);
   state.custom = custom; state.sel = P.recent[0] ? P.recent[0].id : null; state.picked = null; state.hero = 0; state.shown = pageSize();
@@ -688,7 +717,8 @@ function setProfile(raw, name, custom, linked) {
   $("ptext").innerHTML = `<b>${esc(name)}</b> · ${nl(P.total)} films gezien` + (P.totalWl ? `, ${nl(P.totalWl)} op je watchlist` : "");
   $("pnote").textContent = P.miss + P.missWl ? `${nl(P.miss)} gekeken titels en ${nl(P.missWl)} watchlisttitels staan niet in de catalogus, meestal series. Die tellen niet mee voor aanbevelingen.` : "";
   if (!P.total) $("ptext").textContent = "Nog geen export geladen.";
-  $("abtn").textContent = P.total ? (custom || LOCAL ? name : "T").trim().charAt(0).toUpperCase() : "?";
+  LETTER = P.total ? (custom || LOCAL ? name : "T").trim().charAt(0).toUpperCase() : "?";
+  ME = !P.total ? null : linked ? "naam:" + name.toLowerCase() : custom ? "export" : "eigen"; showMe();
   // Alleen een gekoppeld profiel staat op de site; een eigen export blijft in de browser.
   $("ppub").hidden = !custom;
   $("ppub").textContent = linked ? "Alleen dit gekoppelde profiel is openbaar: wie deze naam invult, ziet de films, cijfers en watchlist. Voegt iemand anders een eigen export toe, dan blijft die op het eigen apparaat en ziet niemand anders die."
@@ -904,6 +934,7 @@ const unreleased = c => outDate(c) > today() && !isRerelease(c) && !c.pv && !inC
 const nowhere = c => { const d = outDate(c); return HAS_PROV && !!d && d <= today() && daysAgo(d) <= 365 && !isRerelease(c) && !c.pv && !inCinema(c); };
 const dateSoon = d => daysAgo(d) < -270 ? new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : dateNl(d);
 const inCinema = c => !!((c.np && AGE <= 21) || (c.up && c.up <= today() && daysAgo(c.up) <= 42));
+const dateDay = d => { const n = daysAgo(d); return n === 0 ? "Vandaag" : n === 1 ? "Gisteren" : n < 300 ? new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : dateFull(d); };
 const dateFull = d => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
 const dateNl = d => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
 const monthNl = d => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { month: "long", year: "numeric" });
@@ -1075,13 +1106,20 @@ function renderTaste() {
   const top = rated.filter(x => x.r === 5);
   // Top vier van je Letterboxd-profiel, in jouw volgorde. Zonder favorieten blijft het onderdeel weg.
   const favs = (P.raw.fav || []).slice(0, 4).map(([t, y]) => { const c = byId.get(match(t, y)), e = c && P.watched.get(c.id); return { t, y, c, r: e && e.r != null ? e.r : null }; });
-  favRes = [...favs.filter(f => f.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
+  // Laatst gekeken: alleen films met een echte kijkdatum uit het dagboek. Bij dezelfde dag telt de volgorde van Letterboxd.
+  const feed = RECENT && P.raw.user && P.raw.user.toLowerCase() === String(RECENT.user).toLowerCase() ? RECENT.items.map(x => x[0] + "|" + x[1]) : [];
+  const pos = x => { const i = feed.indexOf(x[0] + "|" + x[1]); return i < 0 ? 1e6 : i; };
+  const last = P.raw.w.filter(x => x[3] && x[4]).sort((a, b) => b[3].localeCompare(a[3]) || pos(a) - pos(b)).slice(0, 4).map(([t, y, r, d]) => ({ t, y, r, d: d.slice(0, 10), c: byId.get(match(t, y)) }));
+  const lastHtml = last.map(x => { const u = x.c && posterSrc(x.c), tag = x.c ? "button" : "div";
+    return `<${tag} class="${x.c ? "tile " : "tile still "}lrow"${x.c ? ` type="button" data-id="${x.c.id}"` : ""}><span class="tposter"${x.c ? ` data-id="${x.c.id}"` : ""}><span></span>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span><span class="lt"><span class="ttl">${esc(x.t)}</span><span class="tyr">${dateDay(x.d)}</span>${x.r != null ? `<span class="tyr">Jij gaf ${fmt1(x.r)}★</span>` : ""}</span></${tag}>`; }).join("");
+  favRes = [...favs.filter(f => f.c), ...last.filter(x => x.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
   const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y))
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
   // Posters eerst, cijfers eronder. Wie geen favorieten of 5-sterrenfilms heeft, begint gewoon bij de cijfers.
   $("taste").innerHTML = `
-    ${favs.length || top.length ? `<div class="tgrid">
+    ${favs.length || last.length || top.length ? `<div class="tgrid">
       ${favs.length ? `<section class="tcard wide"><h3>${favs.length === 4 ? "Je top vier" : "Je favorieten"}</h3><p class="tcap">De favoriete films op je Letterboxd-profiel.</p><div class="fav4">${favHtml}</div></section>` : ""}
+      ${last.length ? `<section class="tcard wide"><h3>Laatst gekeken</h3><div class="last4">${lastHtml}</div></section>` : ""}
       ${top.length ? `<section class="tcard wide five"><div class="rollhead"><h3>Alles wat je 5 sterren gaf <small>${top.length}</small></h3><span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="Terug">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="Verder">&rsaquo;</button></span></div><div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div></section>` : ""}
     </div>` : ""}
     <div class="tiles">${tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
@@ -1101,7 +1139,7 @@ function renderTaste() {
 
 // ---------- vrienden en streaming ----------
 function participants() {
-  return [{ id: "me", name: "Jij", photo: null, P }].concat(FRIENDS.map((f, i) => ({ id: "f" + i, name: f.name, photo: f.photo, P: f.P })));
+  return [{ id: "me", name: "Jij", photo: myPhoto(), P }].concat(FRIENDS.map((f, i) => ({ id: "f" + i, name: f.name, photo: f.photo, P: f.P })));
 }
 function avatar(p, size) {
   const st = `width:${size}px;height:${size}px`;
@@ -1144,12 +1182,13 @@ function renderSubs() {
   $("subsSum").textContent = `Mijn abonnementen (${SUBS.size})`;
   $("subsList").innerHTML = PROVIDERS.map(n => `<label class="subchip"><input type="checkbox" data-n="${esc(n)}" ${SUBS.has(n) ? "checked" : ""}>${LOGOS[n] ? `<img class="plg" src="${LOGOS[n]}" alt="">` : ""}${esc(pn(n))}</label>`).join("");
 }
-function resizePhoto(file) {
+function resizePhoto(file, s = 96) {
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
-    img.onload = () => { const s = 96, cv = document.createElement("canvas"); cv.width = cv.height = s; const m = Math.min(img.width, img.height);
-      cv.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); URL.revokeObjectURL(u); res(cv.toDataURL("image/jpeg", 0.8)); };
-    img.onerror = () => rej(new Error("Foto lezen mislukt.")); img.src = u;
+    img.onload = () => { const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = cv.height = s; const m = Math.min(img.width, img.height);
+      g.fillStyle = "#29292f"; g.fillRect(0, 0, s, s); g.imageSmoothingQuality = "high";
+      g.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); URL.revokeObjectURL(u); res(cv.toDataURL("image/jpeg", 0.8)); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Deze foto kan je browser niet lezen. Kies een JPG of PNG.")); }; img.src = u;
   });
 }
 
@@ -1369,6 +1408,7 @@ $("upload").addEventListener("change", async e => {
     }
     const raw = await readFiles(files);
     let kept = true; try { localStorage.setItem("fk-profile", JSON.stringify(raw)); localStorage.removeItem("fk-user"); } catch (er) { kept = false; }
+    if (ME !== "export") dropPhoto();   // ander account, dus niet de foto van het vorige
     setProfile(withRecent(raw), "Jouw export", true);
     st(kept ? "Gelukt. Je export is bewaard op dit apparaat." : "Gelukt, maar je browser kon de export niet bewaren. Na sluiten moet je hem opnieuw kiezen.");
   } catch (er) { st(er.message || "Lezen mislukt.", true); }
@@ -1380,6 +1420,16 @@ $("nform").addEventListener("submit", async e => {
   try { localStorage.setItem("fk-user", d.user); localStorage.removeItem("fk-profile"); } catch (er) {}
   $("lbname").blur(); setProfile(d, d.user, true, true); window.scrollTo(0, 0);
 });
+$("phpick").addEventListener("click", () => $("phfile").click());
+$("phfile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const who = ME, img = await resizePhoto(f, 256); if (who !== ME) return;
+    MYPH = { who, img }; let kept = true; try { localStorage.setItem("fk-photo", JSON.stringify(MYPH)); } catch (er) { kept = false; try { localStorage.removeItem("fk-photo"); } catch (e2) {} }
+    showMe(kept ? "" : "Je browser kon de foto niet bewaren. Na sluiten moet je hem opnieuw kiezen."); render();
+  } catch (er) { showMe(er.message, true); }
+});
+$("phdel").addEventListener("click", () => { dropPhoto(); showMe(); render(); $("phpick").focus(); });
 $("refresh").addEventListener("click", async () => {
   if (!$("acct").hidden) closeModal();
   say("Verversen start\u2026 Dit duurt meestal enkele minuten.");
@@ -1387,6 +1437,7 @@ $("refresh").addEventListener("click", async () => {
 });
 $("reset").addEventListener("click", () => {
   try { localStorage.removeItem("fk-profile"); localStorage.removeItem("fk-user"); } catch (e) {}
+  dropPhoto();
   if (!$("acct").hidden) closeModal(); $("pstat").hidden = true; setProfile(DEMO, DEMO_NAME, false);
 });
 
