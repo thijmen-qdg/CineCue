@@ -1078,7 +1078,12 @@ function renderTaste() {
   favRes = [...favs.filter(f => f.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
   const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y))
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
+  // Posters eerst, cijfers eronder. Wie geen favorieten of 5-sterrenfilms heeft, begint gewoon bij de cijfers.
   $("taste").innerHTML = `
+    ${favs.length || top.length ? `<div class="tgrid">
+      ${favs.length ? `<section class="tcard wide"><h3>${favs.length === 4 ? "Je top vier" : "Je favorieten"}</h3><p class="tcap">De favoriete films op je Letterboxd-profiel.</p><div class="fav4">${favHtml}</div></section>` : ""}
+      ${top.length ? `<section class="tcard wide five"><div class="rollhead"><h3>Alles wat je 5 sterren gaf <small>${top.length}</small></h3><span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="Terug">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="Verder">&rsaquo;</button></span></div><div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div></section>` : ""}
+    </div>` : ""}
     <div class="tiles">${tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <div class="tgrid">
       <section class="tcard wide"><h3>Hoe je cijfers geeft</h3>${hist}<p class="tcap">Het vaakst geef je ${String(mode.s).replace(".", ",")}★. ${avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden."}</p></section>
@@ -1089,8 +1094,6 @@ function renderTaste() {
       <section class="tcard"><h3>Per jaar gelogd</h3><p class="tcap">Aantal films naar het jaar waarin je ze het laatst zag of logde.</p>${cols(yrs)}</section>
       <section class="tcard wide"><h3>Jij tegenover IMDb</h3>${cmp.length ? `<p class="big">${Math.abs(dAvg) < 0.15 ? "Je zit gemiddeld gelijk met IMDb." : `Je geeft gemiddeld ${fmt1(Math.abs(dAvg))} punt ${dAvg > 0 ? "hoger" : "lager"} dan IMDb.`}</p><p class="tcap">Je cijfer omgerekend naar 10, bij ${cmp.length} films.</p><div class="lg"><span><i class="me"></i>Jij</span><span><i class="im"></i>IMDb</span></div>
         <div class="two"><div><h4>Vind jij beter dan IMDb</h4><ul class="vs">${li(hi)}</ul></div><div><h4>Vind jij minder dan IMDb</h4><ul class="vs">${li(lo)}</ul></div></div>` : `<p class="tcap">Van jouw films is nog geen IMDb-rating bekend.</p>`}</section>
-      ${favs.length ? `<section class="tcard wide"><h3>${favs.length === 4 ? "Je top vier" : "Je favorieten"}</h3><p class="tcap">De favoriete films op je Letterboxd-profiel.</p><div class="fav4">${favHtml}</div></section>` : ""}
-      <section class="tcard wide five"><div class="rollhead"><h3>Alles wat je 5 sterren gaf <small>${top.length}</small></h3>${top.length ? `<span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="Terug">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="Verder">&rsaquo;</button></span>` : ""}</div>${top.length ? `<div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div>` : `<p class="tcap">Nog geen films met 5 sterren.</p>`}</section>
     </div>
     <p class="tcap">Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.</p>`;
   loadPosters(favRes.map(r => r.c));
