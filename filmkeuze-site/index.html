@@ -13,6 +13,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CineCue">
 <script src="jszip.min.js"></script>
+<script>
+// Kleuren meteen zetten, zodat de pagina niet eerst in de andere kleur opflitst. Donker is de standaard.
+const themeNow = () => { let t = null; try { t = localStorage.getItem("fk-theme"); } catch (e) {} return t || "dark"; };
+const setTheme = () => { const t = themeNow(), light = t === "light" || (t === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark"; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? "#F5F3EF" : "#111113"; };
+setTheme(); matchMedia("(prefers-color-scheme: light)").addEventListener("change", setTheme);
+</script>
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
 <style>
@@ -36,7 +43,13 @@
   --font-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
   --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --edge: #4A4952;
   color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F5F3EF; --surface: #FFFFFF; --surface-2: #ECE9E3; --line: #D9D5CD; --edge: #A8A39A;
+  --fg: #1D1C20; --muted: #625F68; --accent: #BF323C; --accent-text: #A92A34; --mark: #A29EA8; --good: #27623B;
+  --accent-soft: #ECE9E3; --gold: #7A560A; color-scheme: light;
 }
 * { box-sizing: border-box; }
 body {
@@ -430,7 +443,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .tk-stub { background: var(--surface-2); color: var(--fg); padding: 20px; gap: 16px; border-top: 2px dashed var(--bg); }
 .tk-stub::before, .tk-stub::after { top: -13px; width: 24px; height: 24px; } .tk-stub::before { left: -13px; } .tk-stub::after { right: -13px; }
 .tk-small { color: var(--muted); } .tk-time { font-size: 40px; }
-.kb { border-color: #4a4952; color: var(--fg); } .kb.solid { background: var(--accent); border-color: var(--accent); color: #fff; font: 600 15px var(--font-body); order: 2; }
+.kb { border-color: var(--edge); color: var(--fg); } .kb.solid { background: var(--accent); border-color: var(--accent); color: #fff; font: 600 15px var(--font-body); order: 2; }
 /* filmkaart en detail */
 .card { grid-template-columns: 128px minmax(0, 1fr); gap: 24px; padding: 20px; } .card .poster { width: 128px; } .grid { gap: 16px; } .wall.grid { gap: 32px 20px; }
 .card.pick { border: 1px solid var(--accent); background: var(--surface); } .pick-label { border: 0; padding: 0; }
@@ -497,6 +510,12 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .qdots { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--muted); } .qdots span { display: flex; align-items: center; gap: 5px; } .qdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); } .qdots i.on { background: var(--fg); }
 .qfilm { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; } .qfilm .poster { width: min(210px, 34vh); aspect-ratio: 2 / 3; margin-bottom: 10px; } .qfilm b { font-family: var(--font-display); font-size: 21px; line-height: 1.2; min-height: 1.2em; } .qfilm span { color: var(--muted); font-size: 14.5px; }
 .qbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .qbtns .kb { padding-inline: 6px; } .qfoot { display: flex; justify-content: space-between; gap: 8px; } .qfoot .btn:disabled { visibility: hidden; }
+.logo { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; cursor: pointer; min-height: 44px; }
+/* Instellingen */
+.set { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .set h3 { font-size: 20px; }
+.srow { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.seg { display: flex; background: var(--surface-2); border-radius: 999px; padding: 3px; } .seg button { border: 0; background: none; color: var(--muted); border-radius: 999px; min-height: 44px; padding: 0 15px; font-size: 15px; font-weight: 600; cursor: pointer; } .seg button:hover { color: var(--fg); } .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.set .subs { padding: 12px 16px; } .set .subs summary { min-height: 28px; } .set .subs .help { padding-top: 8px; } .set .subchip { min-height: 44px; background: var(--surface); } .set .subchip:has(input:checked) { background: var(--surface); }
 /* Posterkeuze */
 .pkb { background: none; border: 0; color: var(--fg); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 4px; padding: 6px 0; cursor: pointer; } .pkb:hover { text-decoration-color: var(--accent); }
 .pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .pkeuze h4 { margin: 0; font-size: 17px; }
@@ -517,7 +536,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 <body>
 <div class="wrap">
   <header>
-    <h1>CineCue</h1>
+    <h1><button class="logo" id="home" type="button">CineCue</button></h1>
     <nav class="tabs" id="tabs" aria-label="Menu">
       <button class="tab" type="button" data-t="you"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.500a1.5 1.5 0 0 0 0-3z"/><path d="M14.500 7v10" stroke-dasharray="2 2"/></svg>Vanavond</button>
       <button class="tab" type="button" data-t="wl"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.500h12v17l-6-4-6 4z"/></svg>Watchlist</button>
@@ -527,7 +546,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
     <div class="hbtns">
       <button class="hb" id="fbtn" type="button" aria-expanded="false" aria-controls="fdet" aria-label="Filters"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="hl2">Filters</span><i id="fdot" hidden></i></button>
       <button class="hb" id="gbtn" type="button" aria-pressed="false" aria-label="Samen kijken"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c0-3.300 2.700-5 6-5s6 1.700 6 5"/><path d="M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14.300c2.100.6 3.500 2.200 3.500 4.700"/></svg><span class="hl2">Samen kijken</span></button>
-      <button class="acb" id="abtn" type="button" aria-haspopup="dialog" aria-label="Jouw account">?</button>
+      <button class="acb" id="abtn" type="button" aria-haspopup="dialog" aria-label="Instellingen">?</button>
     </div>
   </header>
   <p class="pstat" id="pstat" role="status">Films laden…</p>
@@ -604,8 +623,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   <p class="foot">Streaminggegevens: JustWatch via TMDB. Films en posters: TMDB. Ratings en awards: IMDb via OMDb. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </div>
 
-<div class="modal" id="acct" role="dialog" aria-modal="true" aria-label="Jouw account" hidden><div class="mwrap"><button class="close" id="aclose" type="button" aria-label="Sluiten">&times;</button><div class="acard">
-  <h2>Jouw account</h2>
+<div class="modal" id="acct" role="dialog" aria-modal="true" aria-label="Instellingen" hidden><div class="mwrap"><button class="close" id="aclose" type="button" aria-label="Sluiten">&times;</button><div class="acard">
+  <h2>Instellingen</h2>
   <section class="me" id="me" aria-label="Profielfoto" hidden>
     <span id="meav"></span>
     <div class="mein"><div class="pbtns"><button class="btn small" id="phpick" type="button">Kies een foto</button><button class="btn small" id="phdel" type="button" aria-label="Verwijder foto" hidden>Verwijder</button></div>
@@ -621,12 +640,25 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
       <button class="btn small" id="refresh" type="button" hidden>Ververs alles</button>
       <button class="btn small" id="reset" type="button" hidden>Terug naar voorbeeld</button>
     </div>
+    <p class="help" id="outnote" hidden></p>
     <details class="phd"><summary>Hoe update ik mijn data?</summary><p class="help" id="phelp">Exporteer op letterboxd.com via Instellingen, Data, Export your data. Kies het zip-bestand (of de losse CSV's). Een export die je hier uploadt, blijft alleen in deze browser.</p><p class="help" id="pnote"></p></details>
   </section>
-  <details class="subs" id="subsBox" hidden>
-    <summary id="subsSum">Mijn abonnementen</summary>
-    <div class="chips" id="subsList"></div>
-  </details>
+  <section class="set" aria-labelledby="setview"><h3 id="setview">Weergave</h3>
+    <div class="srow"><span id="slang">Taal</span><div class="seg" role="group" aria-labelledby="slang" id="langseg"><button type="button" data-v="nl" lang="nl">Nederlands</button><button type="button" data-v="en" lang="en">English</button></div></div>
+    <div class="srow"><span id="stheme">Kleuren</span><div class="seg" role="group" aria-labelledby="stheme" id="themeseg"><button type="button" data-v="dark">Donker</button><button type="button" data-v="light">Licht</button><button type="button" data-v="auto">Automatisch</button></div></div>
+  </section>
+  <section class="set" aria-labelledby="setfilm"><h3 id="setfilm">Films</h3>
+    <details class="subs" id="subsBox" hidden>
+      <summary id="subsSum">Mijn abonnementen</summary>
+      <label class="check"><input type="checkbox" id="onlySubs"> Toon standaard alleen films bij mijn abonnementen</label>
+      <div class="chips" id="subsList"></div>
+    </details>
+    <details class="subs">
+      <summary id="hideSum">Genres verbergen</summary>
+      <p class="help">Deze genres zie je niet meer bij Vanavond, Samen kijken en Ontdek. Je watchlist blijft compleet.</p>
+      <div class="chips" id="hideList"></div>
+    </details>
+  </section>
   <div class="sub" id="gen"></div>
 </div></div></div>
 
@@ -642,39 +674,327 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Filmdetails" hidden><div class="mwrap"><button class="close" id="mclose" type="button" aria-label="Sluiten">&times;</button><div id="mbody"></div></div></div>
 
 <script>
-document.documentElement.lang = "nl";
+// Taal: de Nederlandse tekst is de sleutel; ontbreekt een vertaling, dan blijft het Nederlands staan.
+// Een taal erbij: voeg hier een blok toe en een knop bij Taal in de instellingen.
+const STORE = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return v === undefined ? null : false; } };
+const LOCALES = { nl: "nl-NL", en: "en-GB" };
+const TEXT = { en: {
+  "Vanavond": "Tonight",
+  "Ontdek": "Discover",
+  "Mijn smaak": "My taste",
+  "Samen kijken": "Watch together",
+  "Films laden…": "Loading films…",
+  "Wie kijkt er?": "Who's watching?",
+  "Je Letterboxd-naam": "Your Letterboxd name",
+  "Openen": "Open",
+  "Dit werkt alleen als je naam aan deze site is gekoppeld. Anders gebruik je een export:": "This only works if your name is linked to this site. Otherwise, use an export:",
+  "Open letterboxd.com in je browser en ga naar Settings, Data, Export your data.": "Open letterboxd.com in your browser and go to Settings, Data, Export your data.",
+  "Kies hieronder het zip-bestand.": "Choose the zip file below.",
+  "Je export blijft op dit apparaat, wordt nergens heen gestuurd en is voor niemand anders zichtbaar. Zonder export zie je alleen hoog gewaardeerde films.": "Your export stays on this device, isn't sent anywhere and nobody else can see it. Without an export you only see highly rated films.",
+  "Geen Letterboxd?": "No Letterboxd?",
+  "Bèta": "Beta",
+  "Zeg van een paar bekende films of je ze goed vond. Daarna krijg je aanbevelingen die daarbij passen.": "Tell us whether you liked a few well-known films. You'll then get recommendations to match.",
+  "Doe de smaaktest": "Take the taste test",
+  "Verder op een film die je zag": "More like a film you watched",
+  "Speelduur": "Length",
+  "Maakt niet uit": "Any",
+  "Tot 100 min": "Up to 100 min",
+  "Tot 2 uur": "Up to 2 hours",
+  "Tot 2,5 uur": "Up to 2.5 hours",
+  "Alle": "All",
+  "Bij mijn abonnementen": "On my subscriptions",
+  "Inbegrepen bij een abonnement": "Included with a subscription",
+  "Ergens te kijken (ook huren/kopen)": "Available anywhere (including rent/buy)",
+  "Alleen met awards": "Award winners only",
+  "Verras me": "Surprise me",
+  "Wie kijkt er mee": "Who's joining",
+  "Vriend toevoegen": "Add a friend",
+  "Naam": "Name",
+  "Letterboxd-export (zip of CSV's)": "Letterboxd export (zip or CSVs)",
+  "Foto (optioneel)": "Photo (optional)",
+  "Toevoegen": "Add",
+  "De export en foto blijven alleen in jouw browser. Een vriend kan zijn export zelf sturen.": "The export and photo stay in your browser only. A friend can send you their export.",
+  "Sorteer op": "Sort by",
+  "Beste match": "Best match",
+  "Nieuwste": "Newest",
+  "Laatst toegevoegd aan watchlist": "Last added to watchlist",
+  "Toon meer": "Show more",
+  "Streaminggegevens: JustWatch via TMDB. Films en posters: TMDB. Ratings en awards: IMDb via OMDb. This product uses the TMDB API but is not endorsed or certified by TMDB.": "Streaming data: JustWatch via TMDB. Films and posters: TMDB. Ratings and awards: IMDb via OMDb. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  "Instellingen": "Settings",
+  "Kies een foto": "Choose a photo",
+  "Verwijder": "Remove",
+  "Catalogus laden…": "Loading catalogue…",
+  "Ververs alles": "Refresh everything",
+  "Terug naar voorbeeld": "Back to example",
+  "Hoe update ik mijn data?": "How do I update my data?",
+  "Exporteer op letterboxd.com via Instellingen, Data, Export your data. Kies het zip-bestand (of de losse CSV's). Een export die je hier uploadt, blijft alleen in deze browser.": "Export on letterboxd.com via Settings, Data, Export your data. Choose the zip file (or the separate CSVs). An export you upload here stays in this browser only.",
+  "Weergave": "Display",
+  "Taal": "Language",
+  "Kleuren": "Colours",
+  "Donker": "Dark",
+  "Licht": "Light",
+  "Automatisch": "Automatic",
+  "Mijn abonnementen": "My subscriptions",
+  "Toon standaard alleen films bij mijn abonnementen": "Only show films on my subscriptions by default",
+  "Genres verbergen": "Hide genres",
+  "Deze genres zie je niet meer bij Vanavond, Samen kijken en Ontdek. Je watchlist blijft compleet.": "You won't see these genres in Tonight, Watch together and Discover. Your watchlist stays complete.",
+  "Smaaktest": "Taste test",
+  "Niet goed": "Not good",
+  "Niet gezien": "Not seen",
+  "Goed": "Good",
+  "Vorige": "Previous",
+  "Klaar, laat films zien": "Done, show me films",
+  "Je antwoorden blijven op dit apparaat. Niemand anders ziet ze.": "Your answers stay on this device. Nobody else can see them.",
+  "Laatst gekeken": "Recently watched",
+  "Soort aanbeveling": "Type of recommendation",
+  "Sluiten": "Close",
+  "Profielfoto": "Profile photo",
+  "Verwijder foto": "Remove photo",
+  "Jouw data": "Your data",
+  "Filmdetails": "Film details",
+  "{0} films gezien": "{0} films watched",
+  ", {0} op je watchlist": ", {0} on your watchlist",
+  "{0} gekeken titels en {1} watchlisttitels staan niet in de catalogus, meestal series. Die tellen niet mee voor aanbevelingen.": "{0} watched titles and {1} watchlist titles aren't in the catalogue, mostly series. They don't count towards recommendations.",
+  "{0} films beoordeeld": "{0} films rated",
+  "Zelfde regisseur: {0}": "Same director: {0}",
+  "Vergelijkbaar met {0}": "Similar to {0}",
+  "Thema's: {0}": "Themes: {0}",
+  "Je gaf {0}★ gemiddeld aan {1}": "You gave {1} {0}★ on average",
+  "{0} stemmen": "{0} votes",
+  "Bij mijn abonnementen ({0})": "On my subscriptions ({0})",
+  "Populair in de week van {0}": "Popular in the week of {0}",
+  " met je huidige filters ({0}). Wis de filters om meer te zien.": " with your current filters ({0}). Clear the filters to see more.",
+  "Omdat je {0} goed vond": "Because you liked {0}",
+  "Omdat je {0} zag": "Because you watched {0}",
+  "Van dezelfde regisseur als {0}": "By the same director as {0}",
+  "Zelfde thema als {0}": "Same theme as {0}",
+  "Niets nieuws gevonden bij {0}, wel hoog gewaardeerd": "Nothing new found for {0}, but highly rated",
+  "Gezien {0}": "Watched {0}",
+  "Gelogd {0}": "Logged {0}",
+  "gelogd in {0}": "logged in {0}",
+  "tegen {0}": "vs {0}",
+  "gemiddeld {0} bij {1} films": "average {0} across {1} films",
+  "Jij gaf {0}★": "You gave {0}★",
+  "Het vaakst geef je {0}★.": "You most often give {0}★.",
+  "Aantal films en je gemiddelde. Van deze genres geef je {0} het hoogste cijfer.": "Number of films and your average. Of these genres, you rate {0} highest.",
+  "Je geeft gemiddeld {0} punt hoger dan IMDb.": "On average you rate {0} points higher than IMDb.",
+  "Je geeft gemiddeld {0} punt lager dan IMDb.": "On average you rate {0} points lower than IMDb.",
+  "Je cijfer omgerekend naar 10, bij {0} films.": "Your rating converted to a 10-point scale, across {0} films.",
+  "Gebaseerd op {0} herkende films van {1}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.": "Based on {0} recognised films out of {1}. Genres, directors and decades only count recognised films, ratings count everything.",
+  "Op de watchlist van {0}": "On the watchlist of {0}",
+  "Verwijder {0}": "Remove {0}",
+  "Mijn abonnementen ({0})": "My subscriptions ({0})",
+  "{0} Oscars gewonnen": "{0} Oscars won",
+  "{0} Oscar-nominaties": "{0} Oscar nominations",
+  "{0} gewonnen · {1} genomineerd": "{0} wins · {1} nominations",
+  "Critici {0}%": "Critics {0}%",
+  "voor het laatst gezien op {0}": "last watched on {0}",
+  "gelogd op {0}": "logged on {0}",
+  "Lijst: {0}": "List: {0}",
+  "Poster van {0}": "Poster of {0}",
+  "Genres verbergen ({0})": "Hide genres ({0})",
+  " · stand van {0}": " · as of {0}",
+  "Niet goed: {0} van {1}": "Not good: {0} of {1}",
+  "Goed: {0} van {1}": "Good: {0} of {1}",
+  "{0} is toegevoegd. Alles blijft alleen in jouw browser.": "{0} has been added. Everything stays in your browser only.",
+  "{0} is toegevoegd, maar kon niet bewaard worden. Na sluiten van de pagina is hij weg.": "{0} has been added but couldn't be saved. They'll be gone once you close the page.",
+  "{0} films · bijgewerkt {1}": "{0} films · updated {1}",
+  "De filmgegevens zijn {0} dagen oud. Streaming, populaire films en bioscoopfilms kunnen veranderd zijn.": "The film data is {0} days old. Streaming, popular films and films in cinemas may have changed.",
+  "Nog geen export": "No export yet",
+  "Voorbeeld": "Example",
+  "Populair": "Popular",
+  "In de bioscoop": "In cinemas",
+  "Binnenkort": "Coming soon",
+  "Alles": "All",
+  "Combineert regisseur, thema, genre en tips bij je geselecteerde film.": "Combines director, theme, genre and tips for your selected film.",
+  "Zelfde regisseur": "Same director",
+  "Films van dezelfde regisseur als je geselecteerde film.": "Films by the same director as your selected film.",
+  "Zelfde thema": "Same theme",
+  "Films met overlappende thema's en genres.": "Films with overlapping themes and genres.",
+  "Vergelijkbaar": "Similar",
+  "Films die TMDB als vergelijkbaar aanwijst, aangevuld met sterke overeenkomst.": "Films TMDB marks as similar, plus other strong matches.",
+  "Je foto blijft op dit apparaat. Niemand anders ziet hem.": "Your photo stays on this device. Nobody else can see it.",
+  "Andere foto": "Different photo",
+  "Wis mijn antwoorden": "Clear my answers",
+  "Uitloggen": "Log out",
+  "Uitloggen haalt je profiel en foto van dit apparaat. Met je naam log je weer in.": "Logging out removes your profile and photo from this device. Use your name to log back in.",
+  "Hiermee begin je opnieuw. Je antwoorden verdwijnen van dit apparaat.": "This lets you start over. Your answers will be removed from this device.",
+  "Uitloggen haalt je export en foto van dit apparaat. Daarna moet je je export opnieuw kiezen.": "Logging out removes your export and photo from this device. You'll then have to choose your export again.",
+  "Nog geen export geladen.": "No export loaded yet.",
+  "Alleen dit gekoppelde profiel is openbaar: wie deze naam invult, ziet de films, cijfers en watchlist. Voegt iemand anders een eigen export toe, dan blijft die op het eigen apparaat en ziet niemand anders die.": "Only this linked profile is public: anyone who enters this name can see the films, ratings and watchlist. If someone else adds their own export, it stays on their own device and nobody else can see it.",
+  "Alleen jij ziet dit. Je antwoorden blijven op dit apparaat en zijn voor niemand anders zichtbaar.": "Only you can see this. Your answers stay on this device and nobody else can see them.",
+  "Alleen jij ziet dit. Je export blijft op dit apparaat en is voor niemand anders zichtbaar.": "Only you can see this. Your export stays on this device and nobody else can see it.",
+  "Zip lezen lukt hier niet. Pak de zip uit en kies de CSV-bestanden.": "Zip files can't be read here. Unzip the file and choose the CSV files.",
+  "Geen watched.csv, ratings.csv of diary.csv gevonden in je bestanden.": "No watched.csv, ratings.csv or diary.csv found in your files.",
+  "Bezig…": "Working…",
+  "De verbinding met CineCue op je Mac is weg. Open CineCue opnieuw.": "The connection to CineCue on your Mac was lost. Open CineCue again.",
+  "Bezig met verversen…": "Refreshing…",
+  "Alles is bijgewerkt.": "Everything is up to date.",
+  "Verversen mislukt.": "Refresh failed.",
+  "Deze film staat niet in de catalogus, dus er zijn geen details of streaminginfo.": "This film isn't in the catalogue, so there are no details or streaming info.",
+  "Vandaag": "Today",
+  "Gisteren": "Yesterday",
+  "Op je watchlist": "On your watchlist",
+  "Populair deze week": "Popular this week",
+  "TMDB-rating, IMDb volgt": "TMDB rating, IMDb to follow",
+  "Begin je nu, dan ben je klaar om": "Start now and you'll finish at",
+  "Andere": "Another",
+  "Waar kijken": "Where to watch",
+  "Geen aanbevelingen gevonden": "No recommendations found",
+  "Geen films van je watchlist die je nu kunt streamen": "No films from your watchlist that you can stream right now",
+  "Geen populaire films van deze week": "No popular films this week",
+  "Geen favorieten (4 sterren of hoger) om opnieuw te kijken": "No favourites (4 stars or higher) to rewatch",
+  "Ergens te kijken": "Available anywhere",
+  "Terug": "Back",
+  "Verder": "Next",
+  "Filters actief": "Active filters",
+  "Wis filters": "Clear filters",
+  "Geen enkele film past bij al deze filters samen. Hieronder zie je daarom films zonder filters.": "No film matches all of these filters together. So below you see films without filters.",
+  "Geen films gevonden": "No films found",
+  "je laatste films": "your recent films",
+  "Past bij je smaaktest": "Matches your taste test",
+  "Omdat je dit de laatste tijd keek": "Because of what you watched recently",
+  "Hoog gewaardeerd": "Highly rated",
+  "Van je watchlist": "From your watchlist",
+  "Op je watchlist, bij jouw abonnementen": "On your watchlist and your subscriptions",
+  "Op je watchlist en nu te streamen": "On your watchlist and streaming now",
+  "Kijk opnieuw, favorieten die je al even niet zag": "Watch again: favourites you haven't seen in a while",
+  "Dit vond je goed": "You liked these",
+  "Dit vond je niet goed": "You didn't like these",
+  "Je aanbevelingen komen uit deze antwoorden. Met een Letterboxd-export worden ze preciezer en zie je hier ook je cijfers en grafieken.": "Your recommendations are based on these answers. With a Letterboxd export they get more precise, and you'll see your ratings and charts here too.",
+  "Doe de test opnieuw": "Take the test again",
+  "Er staan geen cijfers in deze data. Upload een export met ratings.csv om je smaak te zien.": "There are no ratings in this data. Upload an export with ratings.csv to see your taste.",
+  "films gekeken": "films watched",
+  "met een cijfer": "with a rating",
+  "gemiddeld cijfer": "average rating",
+  "uur film (herkende films)": "hours of film (recognised films)",
+  "jij": "you",
+  "Je top vier": "Your top four",
+  "Je favorieten": "Your favourites",
+  "De favoriete films op je Letterboxd-profiel.": "The favourite films on your Letterboxd profile.",
+  "Alles wat je 5 sterren gaf": "Everything you gave 5 stars",
+  "Hoe je cijfers geeft": "How you rate",
+  "Je geeft royaal.": "You're a generous rater.",
+  "Je bent streng.": "You're a tough critic.",
+  "Je zit lekker in het midden.": "You're comfortably in the middle.",
+  "Favoriete regisseurs": "Favourite directors",
+  "Hoogste gemiddelde, minstens 3 films met cijfer.": "Highest average, at least 3 rated films.",
+  "Nog te weinig data.": "Not enough data yet.",
+  "Meest gekeken regisseurs": "Most watched directors",
+  "Aantal films dat je van ze zag.": "Number of their films you've seen.",
+  "Aantal films.": "Number of films.",
+  "Uit welke tijd": "From which era",
+  "Aantal films per decennium.": "Number of films per decade.",
+  "Per jaar gelogd": "Logged per year",
+  "Aantal films naar het jaar waarin je ze het laatst zag of logde.": "Number of films by the year you last watched or logged them.",
+  "Jij tegenover IMDb": "You versus IMDb",
+  "Je zit gemiddeld gelijk met IMDb.": "On average you match IMDb.",
+  "Jij": "You",
+  "Vind jij beter dan IMDb": "You rate higher than IMDb",
+  "Vind jij minder dan IMDb": "You rate lower than IMDb",
+  "Van jouw films is nog geen IMDb-rating bekend.": "None of your films have an IMDb rating yet.",
+  "HBO Max via Amazon-kanaal (extra abonnement)": "HBO Max via Amazon Channel (extra subscription)",
+  "Apple TV (huur/koop)": "Apple TV (rent/buy)",
+  "Niet te streamen in Nederland": "Not streaming in the Netherlands",
+  "Inbegrepen:": "Included:",
+  "Gratis met reclame:": "Free with ads:",
+  "Huren:": "Rent:",
+  "Kopen:": "Buy:",
+  "Niemand heeft deze op de watchlist, maar niemand zag hem al.": "Nobody has this on their watchlist, but nobody has seen it either.",
+  "Deze foto kan je browser niet lezen. Kies een JPG of PNG.": "Your browser can't read this photo. Choose a JPG or PNG.",
+  "1 Oscar gewonnen": "1 Oscar won",
+  "1 Oscar-nominatie": "1 Oscar nomination",
+  "Rotten Tomatoes, score van critici": "Rotten Tomatoes, critics' score",
+  "Metascore (Metacritic), 0 tot 100": "Metascore (Metacritic), 0 to 100",
+  "Je vond deze goed": "You liked this one",
+  "Je vond deze niet goed": "You didn't like this one",
+  "Je zag deze al": "You've seen this",
+  "Opnieuw in de bioscoop vanaf": "Back in cinemas from",
+  "Verschijnt op": "Out on",
+  "Wereldwijd verwacht op": "Expected worldwide on",
+  "kijk vanavond": "watch tonight",
+  "Zoek op Letterboxd": "Search on Letterboxd",
+  "Andere poster": "Different poster",
+  "Voeg een vriend toe om samen te kiezen. Tot die tijd zie je alleen jouw eigen lijst.": "Add a friend to choose together. Until then you only see your own list.",
+  "met deze filters.": "with these filters.",
+  "Al je favorieten": "All your favourites",
+  "Laatste 6 samen": "Last 6 together",
+  "combineer": "combine",
+  "Geen recent gekeken films herkend. Upload een export met watched.csv of diary.csv.": "No recently watched films recognised. Upload an export with watched.csv or diary.csv.",
+  "Je kende geen van deze films. Probeer de smaaktest nog een keer.": "You didn't know any of these films. Try the taste test again.",
+  "Jouw smaaktest": "Your taste test",
+  "Klaar. Je antwoorden zijn bewaard op dit apparaat.": "Done. Your answers are saved on this device.",
+  "Klaar, maar je browser kon je antwoorden niet bewaren. Na sluiten zijn ze weg.": "Done, but your browser couldn't save your answers. They'll be gone once you close the page.",
+  "Bewaard. Je keuze geldt alleen op dit apparaat.": "Saved. Your choice only applies to this device.",
+  "Je browser kon de keuze niet bewaren. Na sluiten is hij weg.": "Your browser couldn't save your choice. It will be gone once you close the page.",
+  "Posters laden…": "Loading posters…",
+  "De andere posters konden niet geladen worden. Probeer het later opnieuw.": "The other posters couldn't be loaded. Try again later.",
+  "Kies een poster": "Choose a poster",
+  "Standaardposter": "Default poster",
+  "Standaard": "Default",
+  "Je keuze geldt alleen op dit apparaat.": "Your choice only applies to this device.",
+  "Vul een naam in.": "Enter a name.",
+  "Kies de Letterboxd-export van je vriend.": "Choose your friend's Letterboxd export.",
+  "Toevoegen mislukt.": "Couldn't add this friend.",
+  "Bezig met lezen…": "Reading…",
+  "Bewaren van de export is mislukt.": "Saving the export failed.",
+  "Jouw export": "Your export",
+  "Gelukt. Je export is bewaard op dit apparaat.": "Done. Your export is saved on this device.",
+  "Gelukt, maar je browser kon de export niet bewaren. Na sluiten moet je hem opnieuw kiezen.": "Done, but your browser couldn't save the export. You'll have to choose it again after closing the page.",
+  "Lezen mislukt.": "Reading failed.",
+  "Laden mislukt. Controleer je verbinding.": "Loading failed. Check your connection.",
+  "Deze naam is niet gekoppeld. Gebruik hieronder je export.": "This name isn't linked. Use your export below.",
+  "Je browser kon de foto niet bewaren. Na sluiten moet je hem opnieuw kiezen.": "Your browser couldn't save the photo. You'll have to choose it again after closing the page.",
+  "Verversen start… Dit duurt meestal enkele minuten.": "Starting refresh… This usually takes a few minutes.",
+  "Verversen kon niet starten. Open CineCue opnieuw.": "Refresh couldn't start. Open CineCue again.",
+  "Zeker weten? Ja, wissen": "Are you sure? Yes, clear",
+  "Jouw films": "Your films",
+  "Alle genres": "All genres",
+  "Deze pagina werkt alleen via een webadres, niet door het bestand te openen.": "This page only works through a web address, not by opening the file.",
+  "De filmgegevens konden niet geladen worden. Controleer je verbinding en probeer het opnieuw.": "The film data couldn't be loaded. Check your connection and try again.",
+} };
+const LANG = LOCALES[STORE("fk-lang")] ? STORE("fk-lang") : "nl", LOC = LOCALES[LANG], TR = TEXT[LANG] || {};
+const L = (s, ...v) => { const k = typeof s === "string" ? s : s.reduce((a, x, i) => a + "{" + (i - 1) + "}" + x); return (TR[k] || k).replace(/\{(\d)\}/g, (m, i) => i < v.length ? v[i] : m); };
+document.documentElement.lang = LANG;
+if (LANG !== "nl") {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), tr = s => s.replace(/\S[\s\S]*\S|\S/, x => L(x));
+  while (w.nextNode()) if (w.currentNode.parentNode.nodeName !== "SCRIPT") w.currentNode.data = tr(w.currentNode.data);
+  document.querySelectorAll("#imdb option").forEach(o => { o.textContent = o.textContent.replace(",", "."); });
+  document.querySelectorAll("[aria-label]").forEach(e => e.setAttribute("aria-label", L(e.getAttribute("aria-label"))));
+}
 const SITE = !!document.querySelector('meta[name="fk-build"][content="site"]');
 const NL_GENRE = {Action:"Actie",Adventure:"Avontuur",Animation:"Animatie",Comedy:"Komedie",Crime:"Misdaad",Documentary:"Documentaire",Drama:"Drama",Family:"Familie",Fantasy:"Fantasy",History:"Geschiedenis",Horror:"Horror",Music:"Muziek",Mystery:"Mysterie",Romance:"Romantiek","Science Fiction":"Sciencefiction","TV Movie":"TV-film",Thriller:"Thriller",War:"Oorlog",Western:"Western"};
-const nlg = g => NL_GENRE[g] || g;
+const nlg = g => LANG === "nl" && NL_GENRE[g] || g;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt1 = n => String(n.toFixed(1)).replace(".", ",");
+const dec = s => LANG === "nl" ? String(s).replace(".", ",") : String(s);
+const fmt1 = n => dec(n.toFixed(1));
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
 const GENERIC = new Set(["based on novel or book","based on true story","based on a true story","woman director","biography","duringcreditsstinger","aftercreditsstinger","sequel","remake","based on comic","based on young adult novel","friendship","family","love","murder","new york city","los angeles, california","london, england","father son relationship","father daughter relationship","husband wife relationship","mother daughter relationship","mother son relationship","based on play or musical","independent film","coming of age","violence","revenge"]);
 
 let CAT = [], byId = new Map(), byKey = new Map(), byTitle = new Map();
-let DEMO_NAME = SITE ? "Nog geen export" : "Voorbeeld";
+let DEMO_NAME = L(SITE ? "Nog geen export" : "Voorbeeld");
 let DEMO = null, POSTERS = {}, chunkState = {};
 let P = null;   // verwerkt profiel
 const state = { off: new Set(), view: "you", sel: null, mode: "all", picked: null, shown: 25, custom: false, hero: 0 };
 let LOGOS = {}, FRIENDS = [], SUBS = new Set(), PROVIDERS = [];
 const VIEWS = {
-  you: { name: "Vanavond" },
-  wl: { name: "Watchlist" },
-  tr: { name: "Populair" },
-  np: { name: "In de bioscoop" },
-  soon: { name: "Binnenkort" },
-  grp: { name: "Samen kijken" },
-  taste: { name: "Mijn smaak" }
+  you: { name: L("Vanavond") },
+  wl: { name: L("Watchlist") },
+  tr: { name: L("Populair") },
+  np: { name: L("In de bioscoop") },
+  soon: { name: L("Binnenkort") },
+  grp: { name: L("Samen kijken") },
+  taste: { name: L("Mijn smaak") }
 };
 // Onder elk menu-item hangen een of meer weergaven; Samen kijken hoort bij Vanavond.
 const TABS = { you: ["you", "grp"], wl: ["wl"], disc: ["tr", "np", "soon"], taste: ["taste"] };
 let lastDisc = "tr", filtersOpen = false;
 const MODES = {
-  all:  { name: "Alles", hint: "Combineert regisseur, thema, genre en tips bij je geselecteerde film." },
-  dir:  { name: "Zelfde regisseur", hint: "Films van dezelfde regisseur als je geselecteerde film." },
-  theme:{ name: "Zelfde thema", hint: "Films met overlappende thema's en genres." },
-  sim:  { name: "Vergelijkbaar", hint: "Films die TMDB als vergelijkbaar aanwijst, aangevuld met sterke overeenkomst." }
+  all:  { name: L("Alles"), hint: L("Combineert regisseur, thema, genre en tips bij je geselecteerde film.") },
+  dir:  { name: L("Zelfde regisseur"), hint: L("Films van dezelfde regisseur als je geselecteerde film.") },
+  theme:{ name: L("Zelfde thema"), hint: L("Films met overlappende thema's en genres.") },
+  sim:  { name: L("Vergelijkbaar"), hint: L("Films die TMDB als vergelijkbaar aanwijst, aangevuld met sterke overeenkomst.") }
 };
 try { const m = localStorage.getItem("fk-mode"); if (m && MODES[m]) state.mode = m; } catch (e) {}
 
@@ -721,7 +1041,7 @@ function buildProfile(raw, name) {
 const dirAvg = d => { const a = P.dirR[d]; return a ? a.reduce((x, y) => x + y, 0) / a.length : null; };
 
 // Profielfoto: staat alleen in de opslag van deze browser en hoort bij het account waarvoor hij gekozen is.
-const PHOTO_HELP = "Je foto blijft op dit apparaat. Niemand anders ziet hem.";
+const PHOTO_HELP = L("Je foto blijft op dit apparaat. Niemand anders ziet hem.");
 let ME = null, LETTER = "?", MYPH = null;
 function showMe(msg, err) {
   let s = null; try { s = JSON.parse(localStorage.getItem("fk-photo") || "null"); } catch (e) {}
@@ -729,29 +1049,37 @@ function showMe(msg, err) {
   const img = ME && MYPH && MYPH.who === ME && /^data:image\/jpeg;base64,/.test(MYPH.img) ? MYPH.img : null;
   const pic = () => { const i = new Image(); i.src = img; i.alt = ""; return i; };
   $("abtn").replaceChildren(img ? pic() : LETTER); $("meav").replaceChildren(img ? pic() : LETTER);
-  $("me").hidden = !ME; $("phdel").hidden = !img; $("phpick").textContent = img ? "Andere foto" : "Kies een foto";
+  $("me").hidden = !ME; $("phdel").hidden = !img; $("phpick").textContent = L(img ? "Andere foto" : "Kies een foto");
   $("phmsg").textContent = msg || PHOTO_HELP; $("phmsg").classList.toggle("err", !!err);
   return img;
 }
 const myPhoto = () => ME && MYPH && MYPH.who === ME ? MYPH.img : null;
 function dropPhoto() { MYPH = null; try { localStorage.removeItem("fk-photo"); } catch (e) {} }
 
+// Uitloggen haalt je profiel en foto van dit apparaat. Een export of smaaktest is dan echt weg, dus daar vragen we het nog een keer.
+let sure = false;
+function resetLabel() {
+  sure = false; const quiz = P && P.quiz, linked = ME && ME.startsWith("naam:");
+  $("reset").textContent = L(!SITE ? "Terug naar voorbeeld" : quiz ? "Wis mijn antwoorden" : "Uitloggen");
+  $("outnote").hidden = !SITE || !state.custom;
+  $("outnote").textContent = L(linked ? "Uitloggen haalt je profiel en foto van dit apparaat. Met je naam log je weer in." : quiz ? "Hiermee begin je opnieuw. Je antwoorden verdwijnen van dit apparaat." : "Uitloggen haalt je export en foto van dit apparaat. Daarna moet je je export opnieuw kiezen.");
+}
 function setProfile(raw, name, custom, linked) {
   P = buildProfile(raw, name);
   state.custom = custom; state.sel = P.quiz ? "all" : P.recent[0] ? P.recent[0].id : null; state.picked = null; state.hero = 0; state.shown = pageSize();
-  const nl = n => n.toLocaleString("nl-NL");
-  $("ptext").innerHTML = `<b>${esc(name)}</b> · ${nl(P.total)} films gezien` + (P.totalWl ? `, ${nl(P.totalWl)} op je watchlist` : "");
-  $("pnote").textContent = P.miss + P.missWl ? `${nl(P.miss)} gekeken titels en ${nl(P.missWl)} watchlisttitels staan niet in de catalogus, meestal series. Die tellen niet mee voor aanbevelingen.` : "";
-  if (P.quiz) $("ptext").innerHTML = `<b>${esc(name)}</b> · ${nl(P.total)} films beoordeeld`;
-  if (!P.total) $("ptext").textContent = "Nog geen export geladen.";
+  const nl = n => n.toLocaleString(LOC);
+  $("ptext").innerHTML = `<b>${esc(name)}</b> · ${L`${nl(P.total)} films gezien`}` + (P.totalWl ? L`, ${nl(P.totalWl)} op je watchlist` : "");
+  $("pnote").textContent = P.miss + P.missWl ? L`${nl(P.miss)} gekeken titels en ${nl(P.missWl)} watchlisttitels staan niet in de catalogus, meestal series. Die tellen niet mee voor aanbevelingen.` : "";
+  if (P.quiz) $("ptext").innerHTML = `<b>${esc(name)}</b> · ${L`${nl(P.total)} films beoordeeld`}`;
+  if (!P.total) $("ptext").textContent = L("Nog geen export geladen.");
   LETTER = P.total ? (custom || LOCAL ? name : "T").trim().charAt(0).toUpperCase() : "?";
   ME = !P.total ? null : linked ? "naam:" + name.toLowerCase() : custom ? "export" : "eigen"; showMe();
   // Alleen een gekoppeld profiel staat op de site; een eigen export blijft in de browser.
   $("ppub").hidden = !custom;
-  $("ppub").textContent = linked ? "Alleen dit gekoppelde profiel is openbaar: wie deze naam invult, ziet de films, cijfers en watchlist. Voegt iemand anders een eigen export toe, dan blijft die op het eigen apparaat en ziet niemand anders die."
+  $("ppub").textContent = L(linked ? "Alleen dit gekoppelde profiel is openbaar: wie deze naam invult, ziet de films, cijfers en watchlist. Voegt iemand anders een eigen export toe, dan blijft die op het eigen apparaat en ziet niemand anders die."
     : P.quiz ? "Alleen jij ziet dit. Je antwoorden blijven op dit apparaat en zijn voor niemand anders zichtbaar."
-    : "Alleen jij ziet dit. Je export blijft op dit apparaat en is voor niemand anders zichtbaar.";
-  $("reset").hidden = !custom; $("welcome").hidden = !!P.total;
+    : "Alleen jij ziet dit. Je export blijft op dit apparaat en is voor niemand anders zichtbaar.");
+  $("reset").hidden = !custom; resetLabel(); $("welcome").hidden = !!P.total;
   renderStrip(); render();
 }
 
@@ -775,7 +1103,7 @@ async function readTexts(files) {
   const texts = {};
   for (const f of files) {
     if (/\.zip$/i.test(f.name)) {
-      if (!window.JSZip) throw new Error("Zip lezen lukt hier niet. Pak de zip uit en kies de CSV-bestanden.");
+      if (!window.JSZip) throw new Error(L("Zip lezen lukt hier niet. Pak de zip uit en kies de CSV-bestanden."));
       const z = await JSZip.loadAsync(f);
       for (const name of Object.keys(z.files)) {
         if (/(^|\/)(deleted|orphaned|likes|lists)\//.test(name)) continue;
@@ -784,7 +1112,7 @@ async function readTexts(files) {
       }
     } else if (/^(watched|ratings|watchlist|diary|profile)\.csv$/i.test(f.name)) texts[f.name.toLowerCase()] = await f.text();
   }
-  if (!texts["watched.csv"] && !texts["ratings.csv"] && !texts["diary.csv"]) throw new Error("Geen watched.csv, ratings.csv of diary.csv gevonden in je bestanden.");
+  if (!texts["watched.csv"] && !texts["ratings.csv"] && !texts["diary.csv"]) throw new Error(L("Geen watched.csv, ratings.csv of diary.csv gevonden in je bestanden."));
   return texts;
 }
 async function readFiles(files) {
@@ -832,16 +1160,16 @@ async function loadNamed(name) {
 // Alleen in de Mac-versie: de knop start het bijwerkscript op deze computer.
 const say = (t, err) => { $("pstat").hidden = false; $("pstat").classList.toggle("err", !!err); $("pstat").textContent = t; };
 async function watchRefresh() {
-  $("refresh").disabled = true; $("refresh").textContent = "Bezig\u2026";
+  $("refresh").disabled = true; $("refresh").textContent = L("Bezig…");
   let missed = 0;
   for (;;) {
     await new Promise(r => setTimeout(r, 1000));
-    let s; try { s = await (await fetch("api/status", { cache: "no-store" })).json(); missed = 0; } catch (e) { if (++missed > 5) { say("De verbinding met CineCue op je Mac is weg. Open CineCue opnieuw.", true); break; } continue; }
-    if (s.running) { say(s.line || "Bezig met verversen\u2026"); continue; }
-    if (s.ok) { try { sessionStorage.setItem("fk-msg", s.letterboxd || "Alles is bijgewerkt."); } catch (e) {} location.reload(); return; }
-    say("Verversen mislukt. " + (s.line || ""), true); break;
+    let s; try { s = await (await fetch("api/status", { cache: "no-store" })).json(); missed = 0; } catch (e) { if (++missed > 5) { say(L("De verbinding met CineCue op je Mac is weg. Open CineCue opnieuw."), true); break; } continue; }
+    if (s.running) { say(s.line || L("Bezig met verversen…")); continue; }
+    if (s.ok) { try { sessionStorage.setItem("fk-msg", s.letterboxd || L("Alles is bijgewerkt.")); } catch (e) {} location.reload(); return; }
+    say(L("Verversen mislukt.") + " " + (s.line || ""), true); break;
   }
-  $("refresh").disabled = false; $("refresh").textContent = "Ververs alles";
+  $("refresh").disabled = false; $("refresh").textContent = L("Ververs alles");
 }
 
 // ---------- aanbevelen ----------
@@ -906,7 +1234,7 @@ function groupResults() {
   const F = readFilters(), S = participants().filter(p => !state.off.has(p.id)), out = [];
   if (!S.length) return out;
   for (const c of CAT) {
-    if (S.some(p => p.P.watched.has(c.id)) || unreleased(c)) continue;
+    if (S.some(p => p.P.watched.has(c.id)) || unreleased(c) || hidden(c, F)) continue;
     if (!passFilters(c, F)) continue;
     const who = S.filter(p => p.P.wl.has(c.id));
     let aff = 0;
@@ -928,6 +1256,7 @@ function results() {
     if (state.view === "soon" && !(c.up && c.up > today())) continue;
     if (state.view !== "soon" && state.view !== "wl" && unreleased(c)) continue;
     if (state.view === "np" && !inCinema(c)) continue;
+    if (state.view !== "wl" && hidden(c, F)) continue;
     if (!passFilters(c, state.view === "soon" ? { genre: F.genre, stream: "any" } : F)) continue;
     const f = fitFor(c);
     if (modeOn && f.s <= 0) continue;
@@ -935,7 +1264,7 @@ function results() {
     out.push({ c, f, taste, aw, q, total: fit * 0.6 + q * 0.3 + aw * 0.1 });
   }
   if (state.view === "wl" && !F.genre && !F.dur && !F.minI && !F.onlyAw && F.stream === "any")
-    P.missList.forEach(([t, y, d], i) => out.push({ c: { id: -1 - i, t, y, d: [], g: [], k: [], stub: true, added: d, ov: "Deze film staat niet in de catalogus, dus er zijn geen details of streaminginfo." }, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: -1 }));
+    P.missList.forEach(([t, y, d], i) => out.push({ c: { id: -1 - i, t, y, d: [], g: [], k: [], stub: true, added: d, ov: L("Deze film staat niet in de catalogus, dus er zijn geen details of streaminginfo.") }, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: -1 }));
   const dnum = r => { const d = r.c.stub ? r.c.added : P.wlDate.get(r.c.id); return d ? Date.parse(d) || 0 : 0; };
   const keys = { fit: r => r.total, imdb: r => fairRating(r.c), awards: r => r.aw, new: r => r.c.y || 0, added: dnum };
   out.sort((a, b) => keys[sort](b) - keys[sort](a) || b.total - a.total);
@@ -964,19 +1293,19 @@ const outDate = c => c.up || c.rd || "";
 const unreleased = c => outDate(c) > today() && !isRerelease(c) && !c.pv && !inCinema(c);
 // Elders het afgelopen jaar uitgekomen, maar hier niet in de bioscoop en niet te streamen, huren of kopen: niet in Vanavond.
 const nowhere = c => { const d = outDate(c); return HAS_PROV && !!d && d <= today() && daysAgo(d) <= 365 && !isRerelease(c) && !c.pv && !inCinema(c); };
-const dateSoon = d => daysAgo(d) < -270 ? new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : dateNl(d);
+const dateSoon = d => daysAgo(d) < -270 ? new Date(d + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }) : dateNl(d);
 const inCinema = c => !!((c.np && AGE <= 21) || (c.up && c.up <= today() && daysAgo(c.up) <= 42));
-const dateDay = d => { const n = daysAgo(d); return n === 0 ? "Vandaag" : n === 1 ? "Gisteren" : n < 300 ? new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : dateFull(d); };
-const dateFull = d => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
-const dateNl = d => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
-const monthNl = d => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { month: "long", year: "numeric" });
+const dateDay = d => { const n = daysAgo(d); return n === 0 ? L("Vandaag") : n === 1 ? L("Gisteren") : n < 300 ? new Date(d + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "short" }) : dateFull(d); };
+const dateFull = d => new Date(d + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" });
+const dateNl = d => new Date(d + "T12:00:00").toLocaleDateString(LOC, { day: "numeric", month: "long" });
+const monthNl = d => new Date(d + "T12:00:00").toLocaleDateString(LOC, { month: "long", year: "numeric" });
 const isFlat = c => !!(c.pv && c.pv.f && c.pv.f.length);
 const isMine = c => !!(c.pv && c.pv.f && c.pv.f.some(n => SUBS.has(n)));
 const NOFILTER = { genre: "", dur: 0, minI: 0, onlyAw: false, stream: "any" };
 function tonightPool(F) {
   const out = [];
   for (const c of CAT) {
-    if (P.watched.has(c.id) || unreleased(c) || nowhere(c) || !passFilters(c, F)) continue;
+    if (P.watched.has(c.id) || unreleased(c) || nowhere(c) || hidden(c, F) || !passFilters(c, F)) continue;
     const f = fitFor(c), taste = tasteBoost(c), aw = awardScore(c), q = quality(c), fit = f.s + (taste ? taste.v : 0);
     out.push({ c, f, taste, aw, q, total: fit * 0.6 + q * 0.3 + aw * 0.1 });
   }
@@ -984,14 +1313,14 @@ function tonightPool(F) {
 }
 function heroHtml(r, many) {
   const c = r.c, x = r.f.x, rs = [];
-  if (x.dirs.length) rs.push(`Zelfde regisseur: ${x.dirs.join(", ")}`);
-  if (x.rec && r.f.b) rs.push(`Vergelijkbaar met ${r.f.b.t}`);
-  if (x.kws.length) rs.push(`Thema's: ${x.kws.slice(0, 2).join(", ")}`);
-  if (r.taste) rs.push(`Je gaf ${fmt1(r.taste.avg)}★ gemiddeld aan ${r.taste.who}`);
-  if (!rs.length && x.gs && x.gs.length) rs.push(`Genre: ${x.gs.slice(0, 2).map(nlg).join(", ")}`);
-  if (P.wl.has(c.id)) rs.splice(1, 0, "Op je watchlist");
-  if (c.tr && AGE <= 10) rs.push("Populair deze week");
-  const badge = c.im ? `<span class="imdbc" title="${esc(c.iv || "")} stemmen">${fmt1(c.im)} IMDb</span>` : c.tm ? `<span class="imdbc alt" title="TMDB-rating, IMDb volgt">${fmt1(c.tm)} TMDB</span>` : "";
+  if (x.dirs.length) rs.push(L`Zelfde regisseur: ${x.dirs.join(", ")}`);
+  if (x.rec && r.f.b) rs.push(L`Vergelijkbaar met ${r.f.b.t}`);
+  if (x.kws.length) rs.push(L`Thema's: ${x.kws.slice(0, 2).join(", ")}`);
+  if (r.taste) rs.push(L`Je gaf ${fmt1(r.taste.avg)}★ gemiddeld aan ${r.taste.who}`);
+  if (!rs.length && x.gs && x.gs.length) rs.push(L`Genre: ${x.gs.slice(0, 2).map(nlg).join(", ")}`);
+  if (P.wl.has(c.id)) rs.splice(1, 0, L("Op je watchlist"));
+  if (c.tr && AGE <= 10) rs.push(L("Populair deze week"));
+  const badge = c.im ? `<span class="imdbc" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)} IMDb</span>` : c.tm ? `<span class="imdbc alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)} TMDB</span>` : "";
   const meta = [c.y, c.d.slice(0, 2).join(", "), c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
   return `<article class="ticket">
     <div class="tk-poster">
@@ -1003,8 +1332,8 @@ function heroHtml(r, many) {
       <div class="tk-meta">${badge}<span>${esc(meta)}</span></div>
     </div>
     <div class="tk-stub">
-      ${c.rt ? `<div class="tk-end"><span class="tk-small">Begin je nu, dan ben je klaar om</span><span class="tk-time" data-end="${c.rt}">${endAt(c.rt)}</span></div>` : ""}
-      <div class="tk-btns">${many ? `<button class="kb" type="button" data-act="next">Andere</button>` : ""}<button class="kb solid" type="button" data-act="info">Waar kijken</button></div>
+      ${c.rt ? `<div class="tk-end"><span class="tk-small">${L("Begin je nu, dan ben je klaar om")}</span><span class="tk-time" data-end="${c.rt}">${endAt(c.rt)}</span></div>` : ""}
+      <div class="tk-btns">${many ? `<button class="kb" type="button" data-act="next">${L("Andere")}</button>` : ""}<button class="kb solid" type="button" data-act="info">${L("Waar kijken")}</button></div>
     </div>
     <div class="tk-rest">
       ${rs.length ? `<div class="tk-chips">${rs.slice(0, 2).map(t => `<span class="tag hit">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -1013,27 +1342,27 @@ function heroHtml(r, many) {
     </div>
   </article>`;
 }
-const EMPTYMSG = { 1: "Geen aanbevelingen gevonden", 2: "Geen films van je watchlist die je nu kunt streamen", 3: "Geen populaire films van deze week", 4: "Geen favorieten (4 sterren of hoger) om opnieuw te kijken" };
+const EMPTYMSG = { 1: L("Geen aanbevelingen gevonden"), 2: L("Geen films van je watchlist die je nu kunt streamen"), 3: L("Geen populaire films van deze week"), 4: L("Geen favorieten (4 sterren of hoger) om opnieuw te kijken") };
 function activeFilters() {
   const a = [], F = readFilters();
   if (state.mode !== "all") a.push(MODES[state.mode].name);
-  if (F.genre) a.push("Genre: " + nlg(F.genre));
-  if (F.minI) a.push("Rating " + String(F.minI).replace(".", ",") + "+");
-  if (F.onlyAw) a.push("Alleen met awards");
-  if (F.stream === "mine" && SUBS.size) a.push(`Bij mijn abonnementen (${SUBS.size})`);
-  else if (F.stream === "flat") a.push("Inbegrepen bij een abonnement");
-  else if (F.stream === "avail") a.push("Ergens te kijken");
+  if (F.genre) a.push(L`Genre: ${nlg(F.genre)}`);
+  if (F.minI) a.push("Rating " + dec(F.minI) + "+");
+  if (F.onlyAw) a.push(L("Alleen met awards"));
+  if (F.stream === "mine" && SUBS.size) a.push(L`Bij mijn abonnementen (${SUBS.size})`);
+  else if (F.stream === "flat") a.push(L("Inbegrepen bij een abonnement"));
+  else if (F.stream === "avail") a.push(L("Ergens te kijken"));
   return a;
 }
-const popTitle = () => AGE > 10 ? `Populair in de week van ${dateNl(GEN)}` : "Populair deze week";
+const popTitle = () => AGE > 10 ? L`Populair in de week van ${dateNl(GEN)}` : L("Populair deze week");
 function clearFilters() { $("genre").value = ""; $("imdb").value = "0"; $("dur").value = "0"; $("onlyAw").checked = false; $("stream").value = "any"; state.mode = "all"; try { localStorage.setItem("fk-mode", "all"); } catch (e) {} state.hero = 0; state.shown = pageSize(); renderModes(); render(); }
 function rollHtml(n, title, items, sub) {
   if (!items.length) {
     const af = activeFilters();
-    return `<section class="roll"><div class="rollhead"><h2>${esc(title)}</h2></div><p class="rollempty">${EMPTYMSG[n]}${af.length ? " met je huidige filters (" + esc(af.join(", ")) + "). Wis de filters om meer te zien." : "."}</p></section>`;
+    return `<section class="roll"><div class="rollhead"><h2>${esc(title)}</h2></div><p class="rollempty">${EMPTYMSG[n]}${af.length ? L` met je huidige filters (${esc(af.join(", "))}). Wis de filters om meer te zien.` : "."}</p></section>`;
   }
   return `<section class="roll"><div class="rollhead"><h2>${esc(title)}</h2>
-    <span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="Terug">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="Verder">&rsaquo;</button></span></div>
+    <span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span></div>
     <div class="reel"><div class="reel-in"><div class="holes"></div><div class="frames">${items.map((r, i) =>
       `<div class="frame">${tileHtml(r, sub ? sub(r) : null)}</div>`).join("")}</div><div class="holes"></div></div></div></section>`;
 }
@@ -1043,36 +1372,36 @@ function renderTonight() {
   if (!pool.length) { F = NOFILTER; pool = tonightPool(F); relaxed = true; }   // altijd films tonen, zonder je filters te wissen
   const wl = r => P.wl.has(r.c.id), byT = (a, b) => b.total - a.total;
   const af = activeFilters();
-  $("active").innerHTML = af.length ? `<div class="activef"><span class="label">Filters actief</span>${af.map(t => `<span class="tag hit">${esc(t)}</span>`).join("")}<button class="btn ghost small clearf" type="button">Wis filters</button></div>${relaxed ? `<p class="mode-hint">Geen enkele film past bij al deze filters samen. Hieronder zie je daarom films zonder filters.</p>` : ""}` : "";
+  $("active").innerHTML = af.length ? `<div class="activef"><span class="label">${L("Filters actief")}</span>${af.map(t => `<span class="tag hit">${esc(t)}</span>`).join("")}<button class="btn ghost small clearf" type="button">${L("Wis filters")}</button></div>${relaxed ? `<p class="mode-hint">${L("Geen enkele film past bij al deze filters samen. Hieronder zie je daarom films zonder filters.")}</p>` : ""}` : "";
   // De soort aanbeveling stuurt het kaartje en rol 1, niet de andere rollen.
   const fits = pool.filter(r => r.f.s > 0), picks = fits.length ? fits : pool;
   const hs = r => r.total + (HAS_PROV && isFlat(r.c) ? 0.12 : 0) + (isMine(r.c) ? 0.08 : 0) + (wl(r) ? 0.1 : 0);
   const cands = picks.slice().sort((a, b) => hs(b) - hs(a)).slice(0, 15);
   const hero = cands.length ? cands[state.hero % cands.length] : null;
   lastHero = hero; heroCount = cands.length;
-  if (!hero) { $("hero").innerHTML = `<div class="empty">Geen films gevonden.</div>`; $("rolls").innerHTML = $("rollA").innerHTML = ""; lastRes = []; return; }
+  if (!hero) { $("hero").innerHTML = `<div class="empty">${L("Geen films gevonden")}.</div>`; $("rolls").innerHTML = $("rollA").innerHTML = ""; lastRes = []; return; }
   $("hero").innerHTML = heroHtml(hero, cands.length > 1);
   const rest = pool.filter(r => r !== hero);
-  const base = typeof state.sel === "number" ? byId.get(state.sel) : null, b = base ? base.t : "je laatste films";
+  const base = typeof state.sel === "number" ? byId.get(state.sel) : null, b = base ? base.t : L("je laatste films");
   let r1 = fits.filter(r => r !== hero).sort(byT).slice(0, 12), t1;
-  if (r1.length) t1 = { all: base ? `Omdat je ${b} ${P.quiz ? "goed vond" : "zag"}` : P.quiz ? "Past bij je smaaktest" : "Omdat je dit de laatste tijd keek", dir: `Van dezelfde regisseur als ${b}`, theme: `Zelfde thema als ${b}`, sim: `Vergelijkbaar met ${b}` }[state.mode];
-  else { r1 = rest.slice().sort(byT).slice(0, 12); t1 = P.recent.length && state.mode !== "all" ? `Niets nieuws gevonden bij ${b}, wel hoog gewaardeerd` : "Hoog gewaardeerd"; }
+  if (r1.length) t1 = { all: base ? P.quiz ? L`Omdat je ${b} goed vond` : L`Omdat je ${b} zag` : L(P.quiz ? "Past bij je smaaktest" : "Omdat je dit de laatste tijd keek"), dir: L`Van dezelfde regisseur als ${b}`, theme: L`Zelfde thema als ${b}`, sim: L`Vergelijkbaar met ${b}` }[state.mode];
+  else { r1 = rest.slice().sort(byT).slice(0, 12); t1 = P.recent.length && state.mode !== "all" ? L`Niets nieuws gevonden bij ${b}, wel hoog gewaardeerd` : L("Hoog gewaardeerd"); }
   const seen = new Set(r1.map(r => r.c.id));
   const fresh = list => { const a = list.filter(r => !seen.has(r.c.id)); return a.length >= 6 ? a : list; };   // geen dubbele films in rol 1 en 2
   let r2, t2;
-  if (!HAS_PROV) { r2 = rest.filter(wl); t2 = "Van je watchlist"; }
-  else if (SUBS.size && rest.some(r => wl(r) && isMine(r.c))) { r2 = rest.filter(r => wl(r) && isMine(r.c)); t2 = "Op je watchlist, bij jouw abonnementen"; }
-  else { r2 = rest.filter(r => wl(r) && isFlat(r.c)); t2 = "Op je watchlist en nu te streamen"; }
+  if (!HAS_PROV) { r2 = rest.filter(wl); t2 = L("Van je watchlist"); }
+  else if (SUBS.size && rest.some(r => wl(r) && isMine(r.c))) { r2 = rest.filter(r => wl(r) && isMine(r.c)); t2 = L("Op je watchlist, bij jouw abonnementen"); }
+  else { r2 = rest.filter(r => wl(r) && isFlat(r.c)); t2 = L("Op je watchlist en nu te streamen"); }
   r2 = fresh(r2).sort(byT).slice(0, 12);
   const r3 = rest.filter(r => r.c.tr).sort(byT).slice(0, 12);
   $("rollA").innerHTML = P.wl.size ? rollHtml(2, t2, r2) : "";
   $("rolls").innerHTML = rollHtml(1, t1, r1) + rollHtml(3, popTitle(), r3);
   const now = Date.now();
   const r4 = [...P.watched.entries()].filter(([id, e]) => e.r != null && e.r >= 4 && e.lw).map(([id, e]) => ({ c: byId.get(id), e }))
-    .filter(x => x.c && !unreleased(x.c) && !nowhere(x.c) && passFilters(x.c, F))
+    .filter(x => x.c && !unreleased(x.c) && !nowhere(x.c) && !hidden(x.c, F) && passFilters(x.c, F))
     .map(x => { const yrs = Math.min(6, (now - Date.parse(x.e.lw)) / 31557600000); return { c: x.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: x.e.r / 5 * 0.6 + Math.max(0, yrs) / 6 * 0.4, lw: x.e.lw.slice(0, 10), exact: x.e.exact }; })
     .sort((a, b) => b.total - a.total).slice(0, 12);
-  if (P.total && !P.quiz) $("rolls").innerHTML += rollHtml(4, "Kijk opnieuw, favorieten die je al even niet zag", r4, r => (r.exact ? "Gezien " : "Gelogd ") + dateFull(r.lw));
+  if (P.total && !P.quiz) $("rolls").innerHTML += rollHtml(4, L("Kijk opnieuw, favorieten die je al even niet zag"), r4, r => r.exact ? L`Gezien ${dateFull(r.lw)}` : L`Gelogd ${dateFull(r.lw)}`);
   const all = [hero, ...r1, ...r2, ...r3, ...r4];
   lastRes = all;
   loadPosters(all.map(r => r.c));
@@ -1094,8 +1423,8 @@ $("taste").addEventListener("click", e => { const a = e.target.closest(".ra"); i
 function renderQuizTaste() {
   const row = (title, films) => films.length ? `<section class="tcard wide five"><div class="rollhead"><h3>${title} <small>${films.length}</small></h3></div><div class="reel"><div class="reel-in"><div class="frames">${films.map(c => `<div class="frame">${tileHtml({ c }, String(c.y || ""))}</div>`).join("")}</div></div></div></section>` : "";
   favRes = [...P.recent, ...P.hate].map(c => ({ c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
-  $("taste").innerHTML = `<div class="tgrid">${row("Dit vond je goed", P.recent)}${row("Dit vond je niet goed", P.hate)}
-    <section class="tcard wide"><h3>Smaaktest <span class="beta">Bèta</span></h3><p class="tcap">Je aanbevelingen komen uit deze antwoorden. Met een Letterboxd-export worden ze preciezer en zie je hier ook je cijfers en grafieken.</p><div class="pbtns"><button class="btn small" id="qagain" type="button">Doe de test opnieuw</button></div></section></div>`;
+  $("taste").innerHTML = `<div class="tgrid">${row(L("Dit vond je goed"), P.recent)}${row(L("Dit vond je niet goed"), P.hate)}
+    <section class="tcard wide"><h3>${L("Smaaktest")} <span class="beta">${L("Bèta")}</span></h3><p class="tcap">${L("Je aanbevelingen komen uit deze antwoorden. Met een Letterboxd-export worden ze preciezer en zie je hier ook je cijfers en grafieken.")}</p><div class="pbtns"><button class="btn small" id="qagain" type="button">${L("Doe de test opnieuw")}</button></div></section></div>`;
   $("qagain").addEventListener("click", () => openQuiz(true)); loadPosters(favRes.map(r => r.c));
 }
 function renderTaste() {
@@ -1103,10 +1432,10 @@ function renderTaste() {
   const W = [...P.watched.entries()].map(([id, e]) => ({ c: byId.get(id), r: e.r, lw: e.lw })).filter(x => x.c);
   const rated = W.filter(x => x.r != null), R = P.allR;
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  if (!R.length) { $("taste").innerHTML = `<div class="empty">Er staan geen cijfers in deze data. Upload een export met ratings.csv om je smaak te zien.</div>`; return; }
+  if (!R.length) { $("taste").innerHTML = `<div class="empty">${L("Er staan geen cijfers in deze data. Upload een export met ratings.csv om je smaak te zien.")}</div>`; return; }
   const hours = Math.round(W.reduce((n, x) => n + (x.c.rt || 0), 0) / 60);
   const yr = new Date().getFullYear(), thisYear = W.filter(x => x.lw && x.lw.slice(0, 4) === String(yr)).length;
-  const tiles = [[P.total, "films gekeken"], [R.length, "met een cijfer"], [fmt1(avg(R)) + "★", "gemiddeld cijfer"], [hours.toLocaleString("nl-NL"), "uur film (herkende films)"], [thisYear, `gelogd in ${yr}`]];
+  const tiles = [[P.total, L("films gekeken")], [R.length, L("met een cijfer")], [fmt1(avg(R)) + "★", L("gemiddeld cijfer")], [hours.toLocaleString(LOC), L("uur film (herkende films)")], [thisYear, L`gelogd in ${yr}`]];
   // In elke grafiek krijgt alleen het hoogste punt de accentkleur; de rest is neutraal.
   const topOf = items => Math.max(...items.map(i => i.v));
   const nf = n => n === 1 ? "1 film" : `${n} films`;
@@ -1115,7 +1444,7 @@ function renderTaste() {
   // histogram
   const bins = Array.from({ length: 10 }, (_, i) => ({ s: (i + 1) / 2, n: 0 }));
   R.forEach(r => { const b = bins[Math.min(9, Math.max(0, Math.round(r * 2) - 1))]; b.n++; });
-  const hist = cols(bins.map(b => ({ l: String(b.s).replace(".", ","), v: b.n })));
+  const hist = cols(bins.map(b => ({ l: dec(b.s), v: b.n })));
   const mode = bins.reduce((a, b) => b.n > a.n ? b : a);
   // regisseurs
   const dm = new Map();
@@ -1137,10 +1466,10 @@ function renderTaste() {
   const cmp = rated.filter(x => x.c.im).map(x => ({ t: x.c.t, r: x.r, im: x.c.im, d: x.r * 2 - x.c.im }));
   const dAvg = cmp.length ? avg(cmp.map(x => x.d)) : 0;
   const hi = cmp.slice().sort((a, b) => b.d - a.d).slice(0, 5), lo = cmp.slice().sort((a, b) => a.d - b.d).slice(0, 5);
-  const li = a => a.map(x => `<li title="${esc(x.t)}: jij ${fmt1(x.r * 2)}, IMDb ${fmt1(x.im)}"><b>${esc(x.t)}</b><span class="db"><i style="left:${Math.min(x.r * 2, x.im) * 10}%;width:${Math.abs(x.d) * 10}%"></i><em class="im" style="left:${x.im * 10}%"></em><em class="me" style="left:${x.r * 20}%"></em></span><span class="dv">${fmt1(x.r * 2)} <small>tegen ${fmt1(x.im)}</small></span></li>`).join("");
+  const li = a => a.map(x => `<li title="${esc(x.t)}: ${L("jij")} ${fmt1(x.r * 2)}, IMDb ${fmt1(x.im)}"><b>${esc(x.t)}</b><span class="db"><i style="left:${Math.min(x.r * 2, x.im) * 10}%;width:${Math.abs(x.d) * 10}%"></i><em class="im" style="left:${x.im * 10}%"></em><em class="me" style="left:${x.r * 20}%"></em></span><span class="dv">${fmt1(x.r * 2)} <small>${L`tegen ${fmt1(x.im)}`}</small></span></li>`).join("");
   // Stippen op een ingezoomde schaal: gemiddeldes liggen zo dicht bij elkaar dat staven vanaf nul allemaal even lang lijken.
   const lo5 = dirFav.length ? Math.max(0, Math.floor((Math.min(...dirFav.map(d => d.a)) - 0.05) * 2) / 2) : 0;
-  const dots = dirFav.map((d, i) => `<div class="brow" title="${esc(d.l)}: gemiddeld ${fmt1(d.a)} bij ${d.k} films"><span class="bl">${esc(d.l)}</span><span class="dt"><em class="${d.a === dirFav[0].a ? "me" : "im"}" style="left:${(d.a - lo5) / (5 - lo5) * 100}%"></em></span><span class="bv">${fmt1(d.a)}★</span><span class="bx">${d.k} films</span></div>`).join("")
+  const dots = dirFav.map((d, i) => `<div class="brow" title="${esc(d.l)}: ${L`gemiddeld ${fmt1(d.a)} bij ${d.k} films`}"><span class="bl">${esc(d.l)}</span><span class="dt"><em class="${d.a === dirFav[0].a ? "me" : "im"}" style="left:${(d.a - lo5) / (5 - lo5) * 100}%"></em></span><span class="bv">${fmt1(d.a)}★</span><span class="bx">${d.k} films</span></div>`).join("")
     + `<div class="brow ax" aria-hidden="true"><span></span><span class="axl"><span>${fmt1(lo5)}★</span><span>5★</span></span><span></span><span></span></div>`;
   const loved = gens.filter(g => g.a != null).reduce((a, b) => !a || b.a > a.a ? b : a, null);
   const top = rated.filter(x => x.r === 5);
@@ -1151,35 +1480,35 @@ function renderTaste() {
   const pos = x => { const i = feed.indexOf(x[0] + "|" + x[1]); return i < 0 ? 1e6 : i; };
   const last = P.raw.w.filter(x => x[3] && x[4]).sort((a, b) => b[3].localeCompare(a[3]) || pos(a) - pos(b)).slice(0, 4).map(([t, y, r, d]) => ({ t, y, r, d: d.slice(0, 10), c: byId.get(match(t, y)) }));
   const lastHtml = last.map(x => { const u = x.c && posterSrc(x.c), tag = x.c ? "button" : "div";
-    return `<${tag} class="${x.c ? "tile " : "tile still "}lrow"${x.c ? ` type="button" data-id="${x.c.id}"` : ""}><span class="tposter"${x.c ? ` data-id="${x.c.id}"` : ""}><span></span>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span><span class="lt"><span class="ttl">${esc(x.t)}</span><span class="tyr">${dateDay(x.d)}</span>${x.r != null ? `<span class="tyr">Jij gaf ${fmt1(x.r)}★</span>` : ""}</span></${tag}>`; }).join("");
+    return `<${tag} class="${x.c ? "tile " : "tile still "}lrow"${x.c ? ` type="button" data-id="${x.c.id}"` : ""}><span class="tposter"${x.c ? ` data-id="${x.c.id}"` : ""}><span></span>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span><span class="lt"><span class="ttl">${esc(x.t)}</span><span class="tyr">${dateDay(x.d)}</span>${x.r != null ? `<span class="tyr">${L`Jij gaf ${fmt1(x.r)}★`}</span>` : ""}</span></${tag}>`; }).join("");
   favRes = [...favs.filter(f => f.c), ...last.filter(x => x.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
-  const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y), "(min-width: 860px) 295px, (min-width: 600px) 24vw, 42vw")
+  const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? L`Jij gaf ${fmt1(f.r)}★` : String(f.y), "(min-width: 860px) 295px, (min-width: 600px) 24vw, 42vw")
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
   // Posters eerst, cijfers eronder. Wie geen favorieten of 5-sterrenfilms heeft, begint gewoon bij de cijfers.
   $("taste").innerHTML = `
     ${favs.length || last.length || top.length ? `<div class="tgrid">
-      ${favs.length ? `<section class="tcard wide"><h3>${favs.length === 4 ? "Je top vier" : "Je favorieten"}</h3><p class="tcap">De favoriete films op je Letterboxd-profiel.</p><div class="fav4">${favHtml}</div></section>` : ""}
-      ${last.length ? `<section class="tcard wide"><h3>Laatst gekeken</h3><div class="last4">${lastHtml}</div></section>` : ""}
-      ${top.length ? `<section class="tcard wide five"><div class="rollhead"><h3>Alles wat je 5 sterren gaf <small>${top.length}</small></h3><span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="Terug">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="Verder">&rsaquo;</button></span></div><div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div></section>` : ""}
+      ${favs.length ? `<section class="tcard wide"><h3>${favs.length === 4 ? L("Je top vier") : L("Je favorieten")}</h3><p class="tcap">${L("De favoriete films op je Letterboxd-profiel.")}</p><div class="fav4">${favHtml}</div></section>` : ""}
+      ${last.length ? `<section class="tcard wide"><h3>${L("Laatst gekeken")}</h3><div class="last4">${lastHtml}</div></section>` : ""}
+      ${top.length ? `<section class="tcard wide five"><div class="rollhead"><h3>${L("Alles wat je 5 sterren gaf")} <small>${top.length}</small></h3><span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span></div><div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div></section>` : ""}
     </div>` : ""}
     <div class="tiles">${tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <div class="tgrid">
-      <section class="tcard wide"><h3>Hoe je cijfers geeft</h3>${hist}<p class="tcap">Het vaakst geef je ${String(mode.s).replace(".", ",")}★. ${avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden."}</p></section>
-      <section class="tcard"><h3>Favoriete regisseurs</h3><p class="tcap">Hoogste gemiddelde, minstens 3 films met cijfer.</p>${dirFav.length ? `<div class="bars x">${dots}</div>` : `<p class="tcap">Nog te weinig data.</p>`}</section>
-      <section class="tcard"><h3>Meest gekeken regisseurs</h3><p class="tcap">Aantal films dat je van ze zag.</p>${bars(dirMost.map(d => ({ l: d.l, v: d.n })))}</section>
-      <section class="tcard tall"><h3>Genres</h3><p class="tcap">${loved ? `Aantal films en je gemiddelde. Van deze genres geef je ${esc(loved.l)} het hoogste cijfer.` : "Aantal films."}</p>${bars(gens, it => it.a != null ? `<span${it === loved ? ` class="best"` : ""}>${fmt1(it.a)}★</span>` : "")}</section>
-      <section class="tcard"><h3>Uit welke tijd</h3><p class="tcap">Aantal films per decennium.</p>${cols(decs)}</section>
-      <section class="tcard"><h3>Per jaar gelogd</h3><p class="tcap">Aantal films naar het jaar waarin je ze het laatst zag of logde.</p>${cols(yrs)}</section>
-      <section class="tcard wide"><h3>Jij tegenover IMDb</h3>${cmp.length ? `<p class="big">${Math.abs(dAvg) < 0.15 ? "Je zit gemiddeld gelijk met IMDb." : `Je geeft gemiddeld ${fmt1(Math.abs(dAvg))} punt ${dAvg > 0 ? "hoger" : "lager"} dan IMDb.`}</p><p class="tcap">Je cijfer omgerekend naar 10, bij ${cmp.length} films.</p><div class="lg"><span><i class="me"></i>Jij</span><span><i class="im"></i>IMDb</span></div>
-        <div class="two"><div><h4>Vind jij beter dan IMDb</h4><ul class="vs">${li(hi)}</ul></div><div><h4>Vind jij minder dan IMDb</h4><ul class="vs">${li(lo)}</ul></div></div>` : `<p class="tcap">Van jouw films is nog geen IMDb-rating bekend.</p>`}</section>
+      <section class="tcard wide"><h3>${L("Hoe je cijfers geeft")}</h3>${hist}<p class="tcap">${L`Het vaakst geef je ${dec(mode.s)}★.`} ${L(avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden.")}</p></section>
+      <section class="tcard"><h3>${L("Favoriete regisseurs")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p>${dirFav.length ? `<div class="bars x">${dots}</div>` : `<p class="tcap">${L("Nog te weinig data.")}</p>`}</section>
+      <section class="tcard"><h3>${L("Meest gekeken regisseurs")}</h3><p class="tcap">${L("Aantal films dat je van ze zag.")}</p>${bars(dirMost.map(d => ({ l: d.l, v: d.n })))}</section>
+      <section class="tcard tall"><h3>Genres</h3><p class="tcap">${loved ? L`Aantal films en je gemiddelde. Van deze genres geef je ${esc(loved.l)} het hoogste cijfer.` : L("Aantal films.")}</p>${bars(gens, it => it.a != null ? `<span${it === loved ? ` class="best"` : ""}>${fmt1(it.a)}★</span>` : "")}</section>
+      <section class="tcard"><h3>${L("Uit welke tijd")}</h3><p class="tcap">${L("Aantal films per decennium.")}</p>${cols(decs)}</section>
+      <section class="tcard"><h3>${L("Per jaar gelogd")}</h3><p class="tcap">${L("Aantal films naar het jaar waarin je ze het laatst zag of logde.")}</p>${cols(yrs)}</section>
+      <section class="tcard wide"><h3>${L("Jij tegenover IMDb")}</h3>${cmp.length ? `<p class="big">${Math.abs(dAvg) < 0.15 ? L("Je zit gemiddeld gelijk met IMDb.") : dAvg > 0 ? L`Je geeft gemiddeld ${fmt1(dAvg)} punt hoger dan IMDb.` : L`Je geeft gemiddeld ${fmt1(-dAvg)} punt lager dan IMDb.`}</p><p class="tcap">${L`Je cijfer omgerekend naar 10, bij ${cmp.length} films.`}</p><div class="lg"><span><i class="me"></i>${L("Jij")}</span><span><i class="im"></i>IMDb</span></div>
+        <div class="two"><div><h4>${L("Vind jij beter dan IMDb")}</h4><ul class="vs">${li(hi)}</ul></div><div><h4>${L("Vind jij minder dan IMDb")}</h4><ul class="vs">${li(lo)}</ul></div></div>` : `<p class="tcap">${L("Van jouw films is nog geen IMDb-rating bekend.")}</p>`}</section>
     </div>
-    <p class="tcap">Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.</p>`;
+    <p class="tcap">${L`Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.`}</p>`;
   loadPosters(favRes.map(r => r.c));
 }
 
 // ---------- vrienden en streaming ----------
 function participants() {
-  return [{ id: "me", name: "Jij", photo: myPhoto(), P }].concat(FRIENDS.map((f, i) => ({ id: "f" + i, name: f.name, photo: f.photo, P: f.P })));
+  return [{ id: "me", name: L("Jij"), photo: myPhoto(), P }].concat(FRIENDS.map((f, i) => ({ id: "f" + i, name: f.name, photo: f.photo, P: f.P })));
 }
 function avatar(p, size) {
   const st = `width:${size}px;height:${size}px`;
@@ -1188,26 +1517,26 @@ function avatar(p, size) {
   const ini = p.name.trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "?";
   return `<span class="av" style="${st};background:hsl(${h} 28% 34%)" title="${esc(p.name)}">${esc(ini)}</span>`;
 }
-const PN = { "Amazon Prime Video": "Prime Video", "Disney Plus": "Disney+", "Apple TV Plus": "Apple TV+", "Amazon Video": "Amazon Video", "HBO Max Amazon Channel": "HBO Max via Amazon-kanaal (extra abonnement)", "Apple TV Store": "Apple TV (huur/koop)" };
+const PN = { "Amazon Prime Video": "Prime Video", "Disney Plus": "Disney+", "Apple TV Plus": "Apple TV+", "Amazon Video": "Amazon Video", "HBO Max Amazon Channel": L("HBO Max via Amazon-kanaal (extra abonnement)"), "Apple TV Store": L("Apple TV (huur/koop)") };
 const pn = n => PN[n] || n;
 function provHtml(c) {
   if (!HAS_PROV) return "";
-  const pv = c.pv; if (!pv) return `<div class="prov"><span class="p-none">Niet te streamen in Nederland</span></div>`;
+  const pv = c.pv; if (!pv) return `<div class="prov"><span class="p-none">${L("Niet te streamen in Nederland")}</span></div>`;
   const out = [];
   const lg = n => LOGOS[n] ? `<img class="plg" src="${LOGOS[n]}" alt="${esc(pn(n))}" title="${esc(pn(n))}">` : "";
   const small = list => `<span class="pls">${list.map(n => lg(n) || esc(pn(n))).join(" ")}</span>`;
-  if (pv.f) out.push(`<span class="p-in">Inbegrepen: ${pv.f.map(n => `<span class="pchip${SUBS.has(n) ? " mine" : ""}">${lg(n)}${esc(pn(n))}</span>`).join(" ")}</span>`);
-  if (pv.a) out.push(`<span class="p-pay">Gratis met reclame: ${small(pv.a)}</span>`);
-  if (pv.r) out.push(`<span class="p-pay">Huren: ${small(pv.r)}</span>`);
-  if (pv.b) out.push(`<span class="p-pay">Kopen: ${small(pv.b)}</span>`);
+  if (pv.f) out.push(`<span class="p-in">${L("Inbegrepen:")} ${pv.f.map(n => `<span class="pchip${SUBS.has(n) ? " mine" : ""}">${lg(n)}${esc(pn(n))}</span>`).join(" ")}</span>`);
+  if (pv.a) out.push(`<span class="p-pay">${L("Gratis met reclame:")} ${small(pv.a)}</span>`);
+  if (pv.r) out.push(`<span class="p-pay">${L("Huren:")} ${small(pv.r)}</span>`);
+  if (pv.b) out.push(`<span class="p-pay">${L("Kopen:")} ${small(pv.b)}</span>`);
   return `<div class="prov">${out.join("")}</div>`;
 }
 let HAS_PROV = false;
 function whoHtml(r) {
   if (!r.who) return "";
   return r.who.length
-    ? `<div class="avs"><span class="stack">${r.who.map(p => avatar(p, 26)).join("")}</span><span>Op de watchlist van ${r.who.map(p => esc(p.name)).join(", ")}</span></div>`
-    : `<div class="avs"><span>Niemand heeft deze op de watchlist, maar niemand zag hem al.</span></div>`;
+    ? `<div class="avs"><span class="stack">${r.who.map(p => avatar(p, 26)).join("")}</span><span>${L`Op de watchlist van ${r.who.map(p => esc(p.name)).join(", ")}`}</span></div>`
+    : `<div class="avs"><span>${L("Niemand heeft deze op de watchlist, maar niemand zag hem al.")}</span></div>`;
 }
 function saveFriends() {
   try { localStorage.setItem("fk-friends", JSON.stringify(FRIENDS.map(f => ({ name: f.name, photo: f.photo, raw: f.raw })))); return true; } catch (e) { return false; }
@@ -1215,11 +1544,11 @@ function saveFriends() {
 function renderGroup() {
   $("people").innerHTML = participants().map(p => {
     const idx = p.id === "me" ? -1 : +p.id.slice(1);
-    return `<span class="person" data-id="${p.id}" role="button" tabindex="0" aria-pressed="${!state.off.has(p.id)}">${avatar(p, 30)}<b>${esc(p.name)}</b>${idx >= 0 ? `<button class="x" type="button" data-rm="${idx}" aria-label="Verwijder ${esc(p.name)}">×</button>` : ""}</span>`;
+    return `<span class="person" data-id="${p.id}" role="button" tabindex="0" aria-pressed="${!state.off.has(p.id)}">${avatar(p, 30)}<b>${esc(p.name)}</b>${idx >= 0 ? `<button class="x" type="button" data-rm="${idx}" aria-label="${L`Verwijder ${esc(p.name)}`}">×</button>` : ""}</span>`;
   }).join("");
 }
 function renderSubs() {
-  $("subsSum").textContent = `Mijn abonnementen (${SUBS.size})`;
+  $("subsSum").textContent = L`Mijn abonnementen (${SUBS.size})`;
   $("subsList").innerHTML = PROVIDERS.map(n => `<label class="subchip"><input type="checkbox" data-n="${esc(n)}" ${SUBS.has(n) ? "checked" : ""}>${LOGOS[n] ? `<img class="plg" src="${LOGOS[n]}" alt="">` : ""}${esc(pn(n))}</label>`).join("");
 }
 function resizePhoto(file, s = 96) {
@@ -1228,47 +1557,47 @@ function resizePhoto(file, s = 96) {
     img.onload = () => { const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = cv.height = s; const m = Math.min(img.width, img.height);
       g.fillStyle = "#29292f"; g.fillRect(0, 0, s, s); g.imageSmoothingQuality = "high";
       g.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); URL.revokeObjectURL(u); res(cv.toDataURL("image/jpeg", 0.8)); };
-    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Deze foto kan je browser niet lezen. Kies een JPG of PNG.")); }; img.src = u;
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error(L("Deze foto kan je browser niet lezen. Kies een JPG of PNG."))); }; img.src = u;
   });
 }
 
 // ---------- weergave ----------
 function awardsHtml(c) {
   const p = [];
-  if (c.os) p.push(`<span class="award">${c.os} Oscar${c.os > 1 ? "s" : ""} gewonnen</span>`);
-  else if (c.on) p.push(`<span class="award dim">${c.on} Oscar-nominatie${c.on > 1 ? "s" : ""}</span>`);
-  if (c.wn || c.nm) p.push(`<span class="award dim">${c.wn || 0} gewonnen · ${c.nm || 0} genomineerd</span>`);
-  if (c.rtm != null) p.push(`<span class="award dim" title="Rotten Tomatoes, score van critici">Critici ${c.rtm}%</span>`);
-  if (c.mc != null) p.push(`<span class="award dim" title="Metascore (Metacritic), 0 tot 100">Metascore ${c.mc}</span>`);
+  if (c.os) p.push(`<span class="award">${c.os > 1 ? L`${c.os} Oscars gewonnen` : L("1 Oscar gewonnen")}</span>`);
+  else if (c.on) p.push(`<span class="award dim">${c.on > 1 ? L`${c.on} Oscar-nominaties` : L("1 Oscar-nominatie")}</span>`);
+  if (c.wn || c.nm) p.push(`<span class="award dim">${L`${c.wn || 0} gewonnen · ${c.nm || 0} genomineerd`}</span>`);
+  if (c.rtm != null) p.push(`<span class="award dim" title="${L("Rotten Tomatoes, score van critici")}">${L`Critici ${c.rtm}%`}</span>`);
+  if (c.mc != null) p.push(`<span class="award dim" title="${L("Metascore (Metacritic), 0 tot 100")}">Metascore ${c.mc}</span>`);
   return p.length ? `<div class="awards">${p.join("")}</div>` : "";
 }
 function cardHtml(r, pick) {
   const c = r.c, x = r.f.x, b = r.f.b, tags = [];
-  if (x.dirs.length) tags.push(`<span class="tag hit">Zelfde regisseur: ${esc(x.dirs.join(", "))}</span>`);
-  if (x.rec && b) tags.push(`<span class="tag hit">Vergelijkbaar met ${esc(b.t)}</span>`);
-  if (x.kws.length) tags.push(`<span class="tag hit">Thema's: ${esc(x.kws.slice(0, 3).join(", "))}</span>`);
-  if (r.taste) tags.push(`<span class="tag hit">Je gaf ${fmt1(r.taste.avg)}★ gemiddeld aan ${esc(r.taste.who)}</span>`);
-  if (P.quiz && P.watched.has(c.id)) tags.push(`<span class="tag">Je vond deze ${P.watched.get(c.id).r === 5 ? "goed" : "niet goed"}</span>`);
-  else if (P.watched.has(c.id)) tags.push(`<span class="tag">Je zag deze al${P.watched.get(c.id).r != null ? " · " + fmt1(P.watched.get(c.id).r) + "★" : ""}${P.watched.get(c.id).lw ? " · " + (P.watched.get(c.id).exact ? "voor het laatst gezien op " : "gelogd op ") + dateFull(P.watched.get(c.id).lw.slice(0, 10)) : ""}</span>`);
-  if (c.up ? c.up > today() : unreleased(c)) tags.push(`<span class="tag hit">${isRerelease(c) ? "Opnieuw in de bioscoop vanaf" : c.up ? "Verschijnt op" : "Wereldwijd verwacht op"} ${dateSoon(outDate(c))}</span>`);
-  if (inCinema(c)) tags.push(`<span class="tag">In de bioscoop</span>`);
-  if (c.tr && AGE <= 10) tags.push(`<span class="tag">Populair deze week</span>`);
-  if (P.wl.has(c.id)) tags.push(`<span class="tag">Op je watchlist</span>`);
-  (c.ls || []).slice(0, 2).forEach(l => tags.push(`<span class="tag">Lijst: ${esc(l)}</span>`));
-  const badge = c.im ? `<div class="imdb" title="${esc(c.iv || "")} stemmen">${fmt1(c.im)}<i>IMDB</i></div>`
-    : c.tm ? `<div class="imdb alt" title="TMDB-rating, IMDb volgt">${fmt1(c.tm)}<i>TMDB</i></div>` : `<div class="imdb none">–<i>IMDB</i></div>`;
+  if (x.dirs.length) tags.push(`<span class="tag hit">${L`Zelfde regisseur: ${esc(x.dirs.join(", "))}`}</span>`);
+  if (x.rec && b) tags.push(`<span class="tag hit">${L`Vergelijkbaar met ${esc(b.t)}`}</span>`);
+  if (x.kws.length) tags.push(`<span class="tag hit">${L`Thema's: ${esc(x.kws.slice(0, 3).join(", "))}`}</span>`);
+  if (r.taste) tags.push(`<span class="tag hit">${L`Je gaf ${fmt1(r.taste.avg)}★ gemiddeld aan ${esc(r.taste.who)}`}</span>`);
+  if (P.quiz && P.watched.has(c.id)) tags.push(`<span class="tag">${L(P.watched.get(c.id).r === 5 ? "Je vond deze goed" : "Je vond deze niet goed")}</span>`);
+  else if (P.watched.has(c.id)) tags.push(`<span class="tag">${L("Je zag deze al")}${P.watched.get(c.id).r != null ? " · " + fmt1(P.watched.get(c.id).r) + "★" : ""}${P.watched.get(c.id).lw ? " · " + (d => P.watched.get(c.id).exact ? L`voor het laatst gezien op ${d}` : L`gelogd op ${d}`)(dateFull(P.watched.get(c.id).lw.slice(0, 10))) : ""}</span>`);
+  if (c.up ? c.up > today() : unreleased(c)) tags.push(`<span class="tag hit">${L(isRerelease(c) ? "Opnieuw in de bioscoop vanaf" : c.up ? "Verschijnt op" : "Wereldwijd verwacht op")} ${dateSoon(outDate(c))}</span>`);
+  if (inCinema(c)) tags.push(`<span class="tag">${L("In de bioscoop")}</span>`);
+  if (c.tr && AGE <= 10) tags.push(`<span class="tag">${L("Populair deze week")}</span>`);
+  if (P.wl.has(c.id)) tags.push(`<span class="tag">${L("Op je watchlist")}</span>`);
+  (c.ls || []).slice(0, 2).forEach(l => tags.push(`<span class="tag">${L`Lijst: ${esc(l)}`}</span>`));
+  const badge = c.im ? `<div class="imdb" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)}<i>IMDB</i></div>`
+    : c.tm ? `<div class="imdb alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)}<i>TMDB</i></div>` : `<div class="imdb none">–<i>IMDB</i></div>`;
   const meta = [c.d.join(", "), c.rt ? c.rt + " min" : "", c.g.slice(0, 3).map(nlg).join(", ")].filter(Boolean).join(" · ");
   return `<article class="card${pick ? " pick" : ""}">
     <div class="poster" data-id="${c.id}">${posterImg(c)}</div>
     <div class="body">
-      ${pick ? `<div class="label pick-label">Admit one · kijk vanavond</div>` : ""}
+      ${pick ? `<div class="label pick-label">Admit one · ${L("kijk vanavond")}</div>` : ""}
       <div class="top"><div><h3>${esc(c.t)}<small>${c.y || ""}</small></h3><div class="meta">${esc(meta)}</div></div>${badge}</div>
       ${awardsHtml(c)}
       ${c.stub ? "" : provHtml(c)}
       ${whoHtml(r)}
       ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
       ${c.ov ? `<p class="ov">${esc(c.ov.length >= 195 ? c.ov.replace(/\s+\S*$/, "") + "…" : c.ov)}</p>` : ""}
-      <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">Zoek op Letterboxd</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a>${SITE && c.pp && c.pn ? `<button class="pkb" type="button" data-id="${c.id}" aria-expanded="false">Andere poster</button>` : ""}</div>
+      <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">${L("Zoek op Letterboxd")}</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a>${SITE && c.pp && c.pn ? `<button class="pkb" type="button" data-id="${c.id}" aria-expanded="false">${L("Andere poster")}</button>` : ""}</div>
     </div>
     <div class="pkeuze" hidden></div>
   </article>`;
@@ -1282,7 +1611,7 @@ const posterPath = c => PPATH.test(PICK[c.id] || "") ? PICK[c.id] : c.pp;
 const posterSrc = c => SITE && c.pp ? TMDB + "342" + posterPath(c) : POSTERS[c.id] || "";
 // sizes is hoe breed de poster in beeld staat; daarmee kiest de browser de maat die op dit scherm scherp is.
 const posterSet = (c, sizes = "(min-width: 860px) 200px, 165px") => SITE && c.pp ? ` srcset="${[342, 500, 780].map(w => esc(TMDB + w + posterPath(c)) + " " + w + "w").join(", ")}" sizes="${sizes}"` : "";
-const posterImg = (c, sizes = "(min-width: 860px) 260px, 180px") => { const u = posterSrc(c); return u ? `<img${posterSet(c, sizes)} src="${esc(u)}" alt="Poster van ${esc(c.t)}" loading="lazy">` : esc(c.t); };
+const posterImg = (c, sizes = "(min-width: 860px) 260px, 180px") => { const u = posterSrc(c); return u ? `<img${posterSet(c, sizes)} src="${esc(u)}" alt="${L`Poster van ${esc(c.t)}`}" loading="lazy">` : esc(c.t); };
 document.addEventListener("error", e => { if (e.target.tagName === "IMG" && e.target.closest(".poster, .tposter") && !e.target.classList.contains("plg")) e.target.remove(); }, true);
 
 function paintPosters() {
@@ -1318,8 +1647,24 @@ function openModal(r) {
   if (SITE) history.pushState({ modal: 1 }, "");       // terugknop op Android sluit het venster in plaats van de app
 }
 function hideModal() { $("modal").hidden = $("acct").hidden = $("quiz").hidden = true; document.body.style.overflow = ""; if (backTo && backTo.isConnected) backTo.focus(); }
-function openAcct() { backTo = document.activeElement; $("acct").hidden = false; document.body.style.overflow = "hidden"; $("aclose").focus(); if (SITE) history.pushState({ modal: 1 }, ""); }
+function openAcct() { if (P) resetLabel(); backTo = document.activeElement; $("acct").hidden = false; document.body.style.overflow = "hidden"; $("aclose").focus(); if (SITE) history.pushState({ modal: 1 }, ""); }
 $("abtn").addEventListener("click", openAcct);
+// ---------- instellingen: alles blijft in deze browser ----------
+let HIDE = new Set(); try { HIDE = new Set(JSON.parse(STORE("fk-hide") || "[]")); } catch (e) {}
+const press = (id, v) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+press("langseg", LANG); press("themeseg", themeNow());
+$("themeseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (STORE("fk-theme", b.dataset.v)) { setTheme(); press("themeseg", b.dataset.v); } });
+$("langseg").addEventListener("click", e => {      // opnieuw laden is het zekerst: dan staat echt alles in de nieuwe taal
+  const b = e.target.closest("button"); if (!b || b.dataset.v === LANG || !STORE("fk-lang", b.dataset.v)) return;
+  try { sessionStorage.setItem("fk-open", "1"); } catch (er) {} if (SITE) history.replaceState(null, ""); location.reload();
+});
+$("onlySubs").checked = !!STORE("fk-only"); if ($("onlySubs").checked) $("stream").value = "mine";
+$("onlySubs").addEventListener("change", e => { STORE("fk-only", e.target.checked ? "1" : null); $("stream").value = e.target.checked ? "mine" : "any"; state.hero = 0; state.shown = pageSize(); render(); });
+// Een verborgen genre dat je zelf in het filter kiest, zie je wel.
+const hidden = (c, F) => HIDE.size > 0 && c.g.some(g => HIDE.has(g) && g !== F.genre);
+const hideSum = () => { $("hideSum").textContent = HIDE.size ? L`Genres verbergen (${HIDE.size})` : L("Genres verbergen"); };
+function renderHide(genres) { hideSum(); $("hideList").innerHTML = genres.map(g => `<label class="subchip"><input type="checkbox" data-g="${esc(g)}" ${HIDE.has(g) ? "checked" : ""}>${esc(nlg(g))}</label>`).join(""); }
+$("hideList").addEventListener("change", e => { const g = e.target.dataset.g; if (!g) return; e.target.checked ? HIDE.add(g) : HIDE.delete(g); STORE("fk-hide", JSON.stringify([...HIDE])); hideSum(); state.hero = 0; state.shown = pageSize(); render(); });
 $("aclose").addEventListener("click", () => closeModal());
 $("acct").addEventListener("click", e => { if (e.target === $("acct")) closeModal(); });
 function closeModal() { if (SITE && history.state && history.state.modal) history.back(); else hideModal(); }
@@ -1334,8 +1679,8 @@ function render() {
   lastRes = results();
   const soon = state.view === "soon";
   if (state.view === "grp") renderGroup();
-  const old = AGE > 10 && ["tr", "np"].includes(state.view) ? ` · stand van ${dateFull(GEN)}` : "";
-  $("count").textContent = (state.view === "grp" && participants().length < 2 ? "Voeg een vriend toe om samen te kiezen. Tot die tijd zie je alleen jouw eigen lijst. " : "") + lastRes.length + (lastRes.length === 1 ? " film" : " films") + old;
+  const old = AGE > 10 && ["tr", "np"].includes(state.view) ? L` · stand van ${dateFull(GEN)}` : "";
+  $("count").textContent = (state.view === "grp" && participants().length < 2 ? L("Voeg een vriend toe om samen te kiezen. Tot die tijd zie je alleen jouw eigen lijst.") + " " : "") + lastRes.length + (lastRes.length === 1 ? " film" : " films") + old;
   const pick = state.picked && lastRes.find(r => r.c.id === state.picked);
   const list = lastRes.filter(r => r !== pick).slice(0, state.shown);
   const wall = state.view === "wl" || soon;
@@ -1344,16 +1689,16 @@ function render() {
   if (soon) { let cur = ""; list.forEach(r => { const m = monthNl(r.c.up); if (m !== cur) { cur = m; body += `<h2 class="mhead">${m}</h2>`; } body += tileHtml(r); }); }
   else body = list.map(r => wall ? tileHtml(r) : cardHtml(r, false)).join("");
   $("grid").innerHTML = (pick ? cardHtml(pick, true) : "") + body ||
-    `<div class="empty">Geen films gevonden${activeFilters().length || +$("dur").value ? ` met deze filters. <button class="btn ghost small clearf" type="button">Wis filters</button>` : "."}</div>`;
+    `<div class="empty">${L("Geen films gevonden")}${activeFilters().length || +$("dur").value ? ` ${L("met deze filters.")} <button class="btn ghost small clearf" type="button">${L("Wis filters")}</button>` : "."}</div>`;
   $("more").hidden = lastRes.length - (pick ? 1 : 0) <= state.shown;
   loadPosters([...(pick ? [pick.c] : []), ...list.map(r => r.c)]);
 }
 function renderStrip() {
   const star = f => { if (P.quiz) return ""; const e = P.watched.get(f.id); return e && e.r != null ? " · " + fmt1(e.r) + "★" : ""; };
   $("strip").innerHTML = P.recent.length
-    ? `<button class="chip all" type="button" data-id="all" aria-pressed="${state.sel === "all"}"><b>${P.quiz ? "Al je favorieten" : "Laatste 6 samen"}</b><span>combineer</span></button>` +
+    ? `<button class="chip all" type="button" data-id="all" aria-pressed="${state.sel === "all"}"><b>${L(P.quiz ? "Al je favorieten" : "Laatste 6 samen")}</b><span>${L("combineer")}</span></button>` +
       P.recent.map(f => `<button class="chip" type="button" data-id="${f.id}" aria-pressed="${state.sel === f.id}"><b>${esc(f.t)}</b><span>${f.y}${star(f)}</span></button>`).join("")
-    : `<div class="empty" style="padding:8px 0">Geen recent gekeken films herkend. Upload een export met watched.csv of diary.csv.</div>`;
+    : `<div class="empty" style="padding:8px 0">${L("Geen recent gekeken films herkend. Upload een export met watched.csv of diary.csv.")}</div>`;
 }
 function renderViews() {
   document.querySelectorAll("#tabs .tab").forEach(b => { if (TABS[b.dataset.t].includes(state.view)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -1389,6 +1734,7 @@ function setView(v) {
 }
 $("views").addEventListener("click", e => { const b = e.target.closest(".view"); if (b) setView(b.dataset.v); });
 $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setView(b.dataset.t === "disc" ? lastDisc : b.dataset.t); });
+$("home").addEventListener("click", () => setView("you"));
 $("gbtn").addEventListener("click", () => setView(state.view === "grp" ? "you" : "grp"));
 $("fbtn").addEventListener("click", () => { filtersOpen = !filtersOpen; renderViews(); if (filtersOpen) window.scrollTo({ top: 0, behavior: "smooth" }); });
 $("modes").addEventListener("click", e => {
@@ -1418,7 +1764,7 @@ function quizNext() {
 }
 function quizShow() {
   const n = v => Q.a.filter(x => x.v === v).length, dots = v => Array.from({ length: QN }, (_, i) => `<i class="${i < n(v) ? "on" : ""}"></i>`).join("");
-  $("qdots").innerHTML = `<span aria-label="Niet goed: ${n(1)} van ${QN}">Niet goed ${dots(1)}</span><span aria-label="Goed: ${n(5)} van ${QN}">Goed ${dots(5)}</span>`;
+  $("qdots").innerHTML = `<span aria-label="${L`Niet goed: ${n(1)} van ${QN}`}">${L("Niet goed")} ${dots(1)}</span><span aria-label="${L`Goed: ${n(5)} van ${QN}`}">${L("Goed")} ${dots(5)}</span>`;
   $("qback").disabled = !Q.a.length; $("qdone").disabled = n(5) < 1 || n(5) + n(1) < QN;
   if ((n(5) >= QN && n(1) >= QN) || Q.a.length >= QMAX) Q.c = null; else if (!Q.c) Q.c = quizNext();
   if (!Q.c) { quizDone(); return; }
@@ -1432,11 +1778,11 @@ function openQuiz(fresh) {
 function quizAnswer(v) { if (!Q || !Q.c) return; Q.a.push({ c: Q.c, v }); Q.c = null; quizShow(); }
 function quizDone() {
   const w = Q.a.filter(x => x.v).map(x => [x.c.t, x.c.y, x.v, null, 0]); Q = null; closeModal();
-  if (!w.length) { say("Je kende geen van deze films. Probeer de smaaktest nog een keer.", true); return; }
+  if (!w.length) { say(L("Je kende geen van deze films. Probeer de smaaktest nog een keer."), true); return; }
   const raw = { quiz: 1, w, wl: [] }; let kept = true;
   try { localStorage.setItem("fk-profile", JSON.stringify(raw)); localStorage.removeItem("fk-user"); } catch (e) { kept = false; }
-  state.view = "you"; renderViews(); setProfile(raw, "Jouw smaaktest", true); setTimeout(() => window.scrollTo(0, 0), 80);   // na het sluiten zet de browser anders de oude plek terug
-  say(kept ? "Klaar. Je antwoorden zijn bewaard op dit apparaat." : "Klaar, maar je browser kon je antwoorden niet bewaren. Na sluiten zijn ze weg.");
+  state.view = "you"; renderViews(); setProfile(raw, L("Jouw smaaktest"), true); setTimeout(() => window.scrollTo(0, 0), 80);   // na het sluiten zet de browser anders de oude plek terug
+  say(L(kept ? "Klaar. Je antwoorden zijn bewaard op dit apparaat." : "Klaar, maar je browser kon je antwoorden niet bewaren. Na sluiten zijn ze weg."));
 }
 $("qopen").addEventListener("click", () => openQuiz());
 $("quiz").addEventListener("click", e => {
@@ -1453,16 +1799,16 @@ $("mbody").addEventListener("click", async e => {
     const path = o.dataset.p; if (path === c.pp) delete PICK[c.id]; else PICK[c.id] = path;
     let kept = true; try { localStorage.setItem("fk-posters", JSON.stringify(PICK)); } catch (er) { kept = false; }
     box.querySelectorAll(".pko").forEach(x => x.setAttribute("aria-pressed", x === o));
-    box.querySelector(".help").textContent = kept ? "Bewaard. Je keuze geldt alleen op dit apparaat." : "Je browser kon de keuze niet bewaren. Na sluiten is hij weg.";
+    box.querySelector(".help").textContent = L(kept ? "Bewaard. Je keuze geldt alleen op dit apparaat." : "Je browser kon de keuze niet bewaren. Na sluiten is hij weg.");
     $("mbody").querySelector(".card .poster").innerHTML = posterImg(c); render(); return;
   }
   if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
-  box.hidden = false; b.setAttribute("aria-expanded", "true"); box.innerHTML = `<p class="help">Posters laden…</p>`;
+  box.hidden = false; b.setAttribute("aria-expanded", "true"); box.innerHTML = `<p class="help">${L("Posters laden…")}</p>`;
   let list = null; try { const r = await fetch(`posterkeuze-${c.id % 100}.json`); if (r.ok) list = (await r.json())[c.id]; } catch (er) {}
   if (!box.isConnected) return;
-  if (!list) { box.innerHTML = `<p class="help">De andere posters konden niet geladen worden. Probeer het later opnieuw.</p>`; return; }
+  if (!list) { box.innerHTML = `<p class="help">${L("De andere posters konden niet geladen worden. Probeer het later opnieuw.")}</p>`; return; }
   const cur = posterPath(c), all = [...new Set([c.pp, ...list, cur])].filter(x => PPATH.test(x));
-  box.innerHTML = `<h4>Kies een poster</h4><div class="pks">${all.map((x, i) => `<button class="pko" type="button" data-id="${c.id}" data-p="${esc(x)}" aria-pressed="${x === cur}" aria-label="${i ? "Poster " + (i + 1) : "Standaardposter"}"><img src="${esc(TMDB + "185" + x)}" alt="" loading="lazy">${i ? "" : "<span>Standaard</span>"}</button>`).join("")}</div><p class="help" role="status">Je keuze geldt alleen op dit apparaat.</p>`;
+  box.innerHTML = `<h4>${L("Kies een poster")}</h4><div class="pks">${all.map((x, i) => `<button class="pko" type="button" data-id="${c.id}" data-p="${esc(x)}" aria-pressed="${x === cur}" aria-label="${i ? "Poster " + (i + 1) : L("Standaardposter")}"><img src="${esc(TMDB + "185" + x)}" alt="" loading="lazy">${i ? "" : `<span>${L("Standaard")}</span>`}</button>`).join("")}</div><p class="help" role="status">${L("Je keuze geldt alleen op dit apparaat.")}</p>`;
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 $("modal").addEventListener("click", e => { if (e.target === $("modal") || e.target.id === "mclose") closeModal(); });
@@ -1471,7 +1817,7 @@ $("subsList").addEventListener("change", e => {
   const n = e.target.dataset.n; if (!n) return;
   e.target.checked ? SUBS.add(n) : SUBS.delete(n);
   try { localStorage.setItem("fk-subs", JSON.stringify([...SUBS])); } catch (er) {}
-  $("subsSum").textContent = `Mijn abonnementen (${SUBS.size})`;
+  $("subsSum").textContent = L`Mijn abonnementen (${SUBS.size})`;
   state.shown = pageSize(); render();
 });
 $("people").addEventListener("click", e => {
@@ -1484,18 +1830,18 @@ $("people").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key =
 $("fadd").addEventListener("click", async () => {
   const h = $("fhelp"); h.classList.remove("err");
   const name = $("fname").value.trim(), files = [...$("fexport").files], photo = $("fphoto").files[0];
-  if (!name) { h.classList.add("err"); h.textContent = "Vul een naam in."; return; }
-  if (!files.length) { h.classList.add("err"); h.textContent = "Kies de Letterboxd-export van je vriend."; return; }
-  h.textContent = "Bezig…";
+  if (!name) { h.classList.add("err"); h.textContent = L("Vul een naam in."); return; }
+  if (!files.length) { h.classList.add("err"); h.textContent = L("Kies de Letterboxd-export van je vriend."); return; }
+  h.textContent = L("Bezig…");
   try {
     const raw = await readFiles(files);
     const ph = photo ? await resizePhoto(photo) : null;
     FRIENDS.push({ name, photo: ph, raw, P: buildProfile(raw, name) });
     const ok = saveFriends();
     $("fname").value = ""; $("fexport").value = ""; $("fphoto").value = "";
-    h.textContent = ok ? `${name} is toegevoegd. Alles blijft alleen in jouw browser.` : `${name} is toegevoegd, maar kon niet bewaard worden. Na sluiten van de pagina is hij weg.`;
+    h.textContent = ok ? L`${name} is toegevoegd. Alles blijft alleen in jouw browser.` : L`${name} is toegevoegd, maar kon niet bewaard worden. Na sluiten van de pagina is hij weg.`;
     render();
-  } catch (er) { h.classList.add("err"); h.textContent = er.message || "Toevoegen mislukt."; }
+  } catch (er) { h.classList.add("err"); h.textContent = er.message || L("Toevoegen mislukt."); }
 });
 $("more").addEventListener("click", () => { state.shown += pageSize(); render(); });
 $("surprise").addEventListener("click", () => {
@@ -1509,23 +1855,23 @@ $("upload").addEventListener("change", async e => {
   if (!$("acct").hidden) closeModal();
   window.scrollTo(0, 0);
   const st = (t, err) => { $("pstat").hidden = false; $("pstat").classList.toggle("err", !!err); $("pstat").textContent = t; };
-  st("Bezig met lezen…");
+  st(L("Bezig met lezen…"));
   try {
     if (LOCAL) {      // op de Mac: export in de map zetten en meteen alles verversen
       const r = await fetch("api/export", { method: "POST", body: JSON.stringify(await readTexts(files)) });
-      if (!r.ok) throw new Error("Bewaren van de export is mislukt."); watchRefresh(); return;
+      if (!r.ok) throw new Error(L("Bewaren van de export is mislukt.")); watchRefresh(); return;
     }
     const raw = await readFiles(files);
     let kept = true; try { localStorage.setItem("fk-profile", JSON.stringify(raw)); localStorage.removeItem("fk-user"); } catch (er) { kept = false; }
     if (ME !== "export") dropPhoto();   // ander account, dus niet de foto van het vorige
-    setProfile(withRecent(raw), "Jouw export", true);
-    st(kept ? "Gelukt. Je export is bewaard op dit apparaat." : "Gelukt, maar je browser kon de export niet bewaren. Na sluiten moet je hem opnieuw kiezen.");
-  } catch (er) { st(er.message || "Lezen mislukt.", true); }
+    setProfile(withRecent(raw), L("Jouw export"), true);
+    st(L(kept ? "Gelukt. Je export is bewaard op dit apparaat." : "Gelukt, maar je browser kon de export niet bewaren. Na sluiten moet je hem opnieuw kiezen."));
+  } catch (er) { st(er.message || L("Lezen mislukt."), true); }
 });
 $("nform").addEventListener("submit", async e => {
   e.preventDefault(); const m = $("nmsg"), name = $("lbname").value; m.classList.remove("err");
-  let d = null; try { d = await loadNamed(name); } catch (er) { m.classList.add("err"); m.textContent = "Laden mislukt. Controleer je verbinding."; return; }
-  if (!d) { m.classList.add("err"); m.textContent = "Deze naam is niet gekoppeld. Gebruik hieronder je export."; return; }
+  let d = null; try { d = await loadNamed(name); } catch (er) { m.classList.add("err"); m.textContent = L("Laden mislukt. Controleer je verbinding."); return; }
+  if (!d) { m.classList.add("err"); m.textContent = L("Deze naam is niet gekoppeld. Gebruik hieronder je export."); return; }
   try { localStorage.setItem("fk-user", d.user); localStorage.removeItem("fk-profile"); } catch (er) {}
   $("lbname").blur(); setProfile(d, d.user, true, true); window.scrollTo(0, 0);
 });
@@ -1535,16 +1881,17 @@ $("phfile").addEventListener("change", async e => {
   try {
     const who = ME, img = await resizePhoto(f, 256); if (who !== ME) return;
     MYPH = { who, img }; let kept = true; try { localStorage.setItem("fk-photo", JSON.stringify(MYPH)); } catch (er) { kept = false; try { localStorage.removeItem("fk-photo"); } catch (e2) {} }
-    showMe(kept ? "" : "Je browser kon de foto niet bewaren. Na sluiten moet je hem opnieuw kiezen."); render();
+    showMe(kept ? "" : L("Je browser kon de foto niet bewaren. Na sluiten moet je hem opnieuw kiezen.")); render();
   } catch (er) { showMe(er.message, true); }
 });
 $("phdel").addEventListener("click", () => { dropPhoto(); showMe(); render(); $("phpick").focus(); });
 $("refresh").addEventListener("click", async () => {
   if (!$("acct").hidden) closeModal();
-  say("Verversen start\u2026 Dit duurt meestal enkele minuten.");
-  try { const r = await fetch("api/refresh", { method: "POST" }); if (!r.ok) throw 0; watchRefresh(); } catch (e) { say("Verversen kon niet starten. Open CineCue opnieuw.", true); }
+  say(L("Verversen start… Dit duurt meestal enkele minuten."));
+  try { const r = await fetch("api/refresh", { method: "POST" }); if (!r.ok) throw 0; watchRefresh(); } catch (e) { say(L("Verversen kon niet starten. Open CineCue opnieuw."), true); }
 });
 $("reset").addEventListener("click", () => {
+  if (SITE && !ME.startsWith("naam:") && !sure) { sure = true; $("reset").textContent = L("Zeker weten? Ja, wissen"); return; }
   try { localStorage.removeItem("fk-profile"); localStorage.removeItem("fk-user"); } catch (e) {}
   dropPhoto();
   if (!$("acct").hidden) closeModal(); $("pstat").hidden = true; setProfile(DEMO, DEMO_NAME, false);
@@ -1555,29 +1902,31 @@ async function init() {
     const [c, d] = await Promise.all([fetch("catalog.json").then(r => r.json()), SITE ? { w: [], wl: [] } : fetch("demo.json").then(r => r.json())]);
     if (SITE && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) try {
       const s = await fetch("api/status", { cache: "no-store" }); if (!s.ok) throw 0; const st = await s.json();
-      $("pstat").hidden = true; LOCAL = true; Object.assign(d, await (await fetch("api/profile", { cache: "no-store" })).json()); DEMO_NAME = d.user || "Jouw films";
+      $("pstat").hidden = true; LOCAL = true; Object.assign(d, await (await fetch("api/profile", { cache: "no-store" })).json()); DEMO_NAME = d.user || L("Jouw films");
       $("refresh").hidden = false; if (st.running) watchRefresh();
       const m = sessionStorage.getItem("fk-msg"); if (m) { sessionStorage.removeItem("fk-msg"); say(m); }
     } catch (e) {}
     RECENT = await fetch("letterboxd-recent.json").then(r => r.ok ? r.json() : null).catch(() => null);
     CAT = c.films; DEMO = d; GEN = c.gen; AGE = Math.max(0, daysAgo(GEN)); indexCatalog();
     PROVIDERS = c.providers || []; LOGOS = c.logos || {}; HAS_PROV = CAT.some(f => f.pv);
-    $("gen").textContent = `${CAT.length} films · bijgewerkt ${dateFull(GEN)}`;
-    if (AGE > 14) { $("stale").hidden = false; $("stale").textContent = `De filmgegevens zijn ${AGE} dagen oud. Streaming, populaire films en bioscoopfilms kunnen veranderd zijn.`; }
+    $("gen").textContent = L`${CAT.length} films · bijgewerkt ${dateFull(GEN)}`;
+    if (AGE > 14) { $("stale").hidden = false; $("stale").textContent = L`De filmgegevens zijn ${AGE} dagen oud. Streaming, populaire films en bioscoopfilms kunnen veranderd zijn.`; }
     const gset = new Set(); CAT.forEach(f => f.g.forEach(g => gset.add(g)));
-    $("genre").innerHTML = `<option value="">Alle genres</option>` + [...gset].sort((a, b) => nlg(a).localeCompare(nlg(b), "nl")).map(g => `<option value="${esc(g)}">${esc(nlg(g))}</option>`).join("");
+    const genres = [...gset].sort((a, b) => nlg(a).localeCompare(nlg(b), LANG)); renderHide(genres);
+    $("genre").innerHTML = `<option value="">${L("Alle genres")}</option>` + genres.map(g => `<option value="${esc(g)}">${esc(nlg(g))}</option>`).join("");
     renderModes(); renderViews(); updateClock();
     let saved = null; try { saved = JSON.parse(localStorage.getItem("fk-profile") || "null"); } catch (e) {}
     try { SUBS = new Set(JSON.parse(localStorage.getItem("fk-subs") || "[]")); } catch (e) {}
     let named = null; if (SITE && !LOCAL) try { const u = localStorage.getItem("fk-user"); if (u) named = await loadNamed(u); } catch (e) {}
     if (named) setProfile(named, named.user, true, true);
-    else if (saved && saved.w && !LOCAL) setProfile(withRecent(saved), saved.quiz ? "Jouw smaaktest" : "Jouw export", true); else setProfile(DEMO, DEMO_NAME, false);
+    else if (saved && saved.w && !LOCAL) setProfile(withRecent(saved), saved.quiz ? L("Jouw smaaktest") : L("Jouw export"), true); else setProfile(DEMO, DEMO_NAME, false);
     try { FRIENDS = (JSON.parse(localStorage.getItem("fk-friends") || "[]") || []).map(f => ({ ...f, P: buildProfile(f.raw, f.name) })); } catch (e) { FRIENDS = []; }
-    renderSubs(); render(); if ($("pstat").textContent.startsWith("Films laden")) $("pstat").hidden = true;
-  } catch (e) { console.error(e); say(location.protocol === "file:" ? "Deze pagina werkt alleen via een webadres, niet door het bestand te openen." : "De filmgegevens konden niet geladen worden. Controleer je verbinding en probeer het opnieuw.", true); }
+    renderSubs(); render(); if ($("pstat").textContent === L("Films laden…")) $("pstat").hidden = true;
+    let again = null; try { again = sessionStorage.getItem("fk-open"); sessionStorage.removeItem("fk-open"); } catch (e) {} if (again) openAcct();
+  } catch (e) { console.error(e); say(L(location.protocol === "file:" ? "Deze pagina werkt alleen via een webadres, niet door het bestand te openen." : "De filmgegevens konden niet geladen worden. Controleer je verbinding en probeer het opnieuw."), true); }
 }
 if (SITE) document.documentElement.classList.add("site");
-if (SITE) { $("reset").textContent = "Ander account"; if ("serviceWorker" in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {}); }
+if (SITE) { if ("serviceWorker" in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {}); }
 init();
 </script>
 
