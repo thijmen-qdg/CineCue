@@ -602,8 +602,8 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 .cntl{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.count{align-items:center}
 #acct .mwrap,#quiz .mwrap,#fdet .mwrap{width:min(560px,100%);margin:0 auto}#quiz .mwrap{width:min(440px,100%)}#acct,#fdet,#quiz{padding:16px}
 #fdet{background:rgba(8,8,9,.82);border-radius:0;border:0;display:flex;flex-direction:row}#fdet[hidden]{display:none}#fdet .acard{gap:24px;background:var(--surface)}#fdet .group{padding:0;background:none}#fdet .group[hidden]{display:none}#fdet .fend{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px}#fdet .filters{grid-template-columns:1fr 1fr;gap:16px}
-.speel{position:absolute;z-index:3;left:20px;bottom:20px;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 20px 0 8px;border:0;border-radius:99px;background:rgba(10,10,11,.72);color:#fff;font:600 15px var(--font-body);cursor:pointer;backdrop-filter:blur(14px)}.speel i{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}.speel i::after{content:"";margin-left:3px;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:#0b0b0c}.speel:hover{background:rgba(10,10,11,.9)}
-.tk-poster{position:relative}.speel.los{position:static;align-self:flex-start;justify-self:start;background:var(--surface-2);color:var(--fg)}
+.speel{position:absolute;z-index:3;left:20px;bottom:20px;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 20px 0 8px;border:0;border-radius:99px;background:rgba(10,10,11,.72);color:#fff;font:600 15px var(--font-body);cursor:pointer;backdrop-filter:blur(14px)}.speel i,.tvoor i{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}.speel i::after,.tvoor i::after{content:"";margin-left:3px;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:#0b0b0c}.speel:hover{background:rgba(10,10,11,.9)}
+.tk-poster{position:relative}.tvoor{align-self:flex-start;justify-self:start;display:flex;align-items:center;gap:18px;padding:0;border:0;background:none;color:var(--fg);font:600 16px var(--font-body);cursor:pointer;text-align:left}.tvoor span{position:relative;display:block;width:200px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--surface-2)}.tvoor img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;transition:transform .4s}.tvoor:hover img{transform:scale(1.04)}.tvoor i{position:absolute;inset:0;margin:auto}
 .speler{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;animation:doekaan .5s ease}.speler[hidden]{display:none}#tbox{width:min(100vw,(100vh - 130px)*1.7778);aspect-ratio:16/9;background:#000}#tbox iframe{width:100%;height:100%;border:0;display:block}.speler p{margin:0;padding:0 16px;color:#a5a2a8;font-size:14px;text-align:center}.speler a{color:#fff}.speler .close{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border:0;background:none;color:#fff;font-size:32px;cursor:pointer}
 @keyframes doekaan{from{opacity:0}}@media(prefers-reduced-motion:reduce){.speler{animation:none}}
 @media(min-width:860px){.ticket.still .wie{align-self:flex-end;text-align:right;margin-top:-12px;max-width:22em}.ticket:not(.still) .tk-stub{flex-wrap:wrap}.ticket:not(.still) .wie{flex-basis:100%;margin-top:-22px}.grid.wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 32px}}
@@ -1472,7 +1472,7 @@ function whyLine(r) {
 }
 // Filmbeeld zonder tekst (bd) voor op het doek. Zonder beeld, of als het niet laadt, staat de poster er.
 const still = c => SITE && PPATH.test(c.bd || "") ? c.bd : null;
-document.addEventListener("error", e => { if (e.target.classList && e.target.classList.contains("doek")) e.target.closest(".ticket").classList.remove("still"); }, true);
+document.addEventListener("error", e => { if (e.target.classList && e.target.classList.contains("doek")) e.target.closest(".ticket").classList.remove("still"); else if (e.target.closest && e.target.closest(".tvoor")) e.target.hidden = true; }, true);
 function heroHtml(r, many) {
   const c = r.c, bd = still(c), why = whyLine(r);
   const badge = c.im ? `<span class="imdbc" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)} IMDb</span>` : c.tm ? `<span class="imdbc alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)} TMDB</span>` : "";
@@ -1779,7 +1779,7 @@ function cardHtml(r, pick, film) {
       ${whoHtml(r)}
       ${c.ov ? `<p class="ov"${c.stub ? "" : ` data-id="${c.id}"`}>${ovText(c)}</p>` : ""}
       ${c.stub ? "" : provHtml(c, "in")}
-      ${film && hasTrailer(c) ? `<button class="speel los" type="button" data-yt="${c.id}"><i aria-hidden="true"></i>${L("Bekijk de trailer")}</button>` : ""}
+      ${film && hasTrailer(c) ? `<button class="tvoor" type="button" data-yt="${c.id}"><span><img src="${still(c) ? TMDB + "500" + still(c) : esc(posterSrc(c))}" alt="" loading="lazy"><i aria-hidden="true"></i></span>${L("Bekijk de trailer")}</button>` : ""}
       <details class="meer"><summary>${L("Meer over deze film")}</summary><div>
         ${awardsHtml(c)}
         ${c.stub || !c.pv ? "" : provHtml(c, "pay")}
