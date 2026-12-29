@@ -8,7 +8,7 @@ Gebruik: python3 diepte.py [minuten]
 Model: Depth Anything V2 Small (Apache-2.0), zoals meegeleverd in het npm-pakket img-auto-parallax.
 """
 import hashlib, io, json, os, re, sys, tarfile, tempfile, time, urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 try:
     import cv2, numpy as np, onnxruntime
 except ImportError:      # zonder deze pakketten werken we alleen de lijst bij
@@ -35,7 +35,26 @@ def model():
         if hashlib.sha256(inhoud).hexdigest() != SHA:
             sys.exit("Het dieptemodel is niet het verwachte bestand.")
         open(plek, "wb").write(inhoud)
-    return onnxruntime.InferenceSession(plek)
+    return plek
+
+
+def begin(plek):      # elk proces krijgt een eigen model op één kern; samen is dat veel sneller dan één model op alle kernen
+    global sessie
+    o = onnxruntime.SessionOptions()
+    o.intra_op_num_threads = 1
+    cv2.setNumThreads(1)
+    sessie = onnxruntime.InferenceSession(plek, o)
+
+
+def maak(p):
+    try:
+        d = diepte(sessie, haal("https://image.tmdb.org/t/p/w780" + p))
+    except Exception as e:
+        print("overgeslagen", p, e)
+        return False
+    if d:
+        open(doel(p), "wb").write(d)
+    return bool(d)
 
 
 def beelden():
@@ -75,6 +94,10 @@ def diepte(sessie, ruw):
     return cv2.imencode(".webp", (d * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 70])[1].tobytes()
 
 
+def doel(p):
+    return os.path.join(UIT, p[1:8] + ".webp")
+
+
 def lijst():
     namen = sorted(f[:7] for f in os.listdir(UIT) if f.endswith(".webp"))
     json.dump("".join(namen), open(os.path.join(UIT, "lijst.json"), "w"))
@@ -87,22 +110,16 @@ def main():
     print(lijst(), "dieptekaartjes")
     if not cv2:
         sys.exit("opencv, numpy of onnxruntime ontbreekt; geen nieuwe kaartjes.")
-    doel = lambda p: os.path.join(UIT, p[1:8] + ".webp")
     nodig = [p for p in beelden() if not os.path.exists(doel(p))]
     print(len(nodig), "filmbeelden zonder diepte")
     if nodig:
-        sessie, klaar, mis = model(), 0, 0
-        def pak(p):
-            try: return p, haal("https://image.tmdb.org/t/p/w780" + p)
-            except Exception: return p, None
-        with ThreadPoolExecutor(4) as ex:
-            for i in range(0, len(nodig), 16):
-                if time.time() > stop: break
-                for p, ruw in ex.map(pak, nodig[i:i + 16]):
-                    try: d = ruw and diepte(sessie, ruw)
-                    except Exception as e: d = None; print("overgeslagen", p, e)
-                    if not d: mis += 1; continue
-                    open(doel(p), "wb").write(d); klaar += 1
+        klaar = mis = 0
+        with ProcessPoolExecutor(os.cpu_count(), initializer=begin, initargs=(model(),)) as ex:
+            for i in range(0, len(nodig), 32):
+                if time.time() > stop:
+                    break
+                for ok in ex.map(maak, nodig[i:i + 32]):
+                    klaar, mis = klaar + ok, mis + (not ok)
         print(klaar, "gemaakt,", mis, "niet gelukt")
     print(lijst(), "dieptekaartjes in totaal")
 

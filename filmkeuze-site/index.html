@@ -1769,7 +1769,7 @@ gl_FragColor=vec4(texture2D(A,clamp(bron(q,max(d,0.)),.001,.999)).rgb,1.);}`;
   const zichtbaar = i => { const b = i.getBoundingClientRect(), h = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0), w = Math.min(b.right, innerWidth) - Math.max(b.left, 0); return h > 0 && w > 0 && getComputedStyle(i).visibility === "visible" ? h * w / (b.width * b.height) : 0; };
   function kies() {   // het best zichtbare filmbeeld; op de laptop alleen de film die aan de beurt is
     if (!namen || stuk || !wil() || document.hidden || $("tonight").hidden || document.body.style.overflow === "hidden") return null;
-    let beste = null, meest = .55; document.querySelectorAll(`#tonight .doek.diep, #tonight ${innerWidth >= 860 ? ".zf.aan" : ".zf"} .bb.diep`).forEach(i => { const z = i.naturalWidth ? zichtbaar(i) : 0; if (z > meest) { meest = z; beste = i; } });
+    let beste = null, meest = .55; document.querySelectorAll(`#tonight .doek.diep, #tonight ${innerWidth >= 860 ? ".zf.aan" : ".zf"} .bb.diep`).forEach(i => { const z = i.naturalWidth > 1 ? zichtbaar(i) : 0; if (z > meest) { meest = z; beste = i; } });
     return beste;
   }
   async function pak(i) {
