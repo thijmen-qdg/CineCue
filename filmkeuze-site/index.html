@@ -486,6 +486,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 }
 @media (min-width: 600px) and (max-width: 859px) { .tk-rest { grid-column: 1 / -1; } }
 @media (max-width: 340px) { .modal .card { grid-template-columns: 92px minmax(0, 1fr); } .modal .card .poster { width: 92px; } }
+/* Top vier op Mijn smaak */
+.fav4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .tile.still { cursor: default; } .tile.still:hover .tposter { outline: none; }
+@media (max-width: 599px) { .fav4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } }
 @media (min-width: 860px) and (max-width: 999px) { .tabs { gap: 18px; } .tiles { grid-template-columns: 1.3fr repeat(4, 1fr); } .stat { padding: 4px 14px; } }
 </style>
 
@@ -742,8 +745,11 @@ async function readFiles(files) {
     if (e[2] == null && r.Rating) e[2] = parseFloat(r.Rating);
   });
   const wl = texts["watchlist.csv"] ? parseCSV(texts["watchlist.csv"]).map(r => [r.Name, parseInt(r.Year, 10), r.Date]).filter(x => x[0] && x[1]) : [];
-  const user = texts["profile.csv"] ? (parseCSV(texts["profile.csv"])[0] || {}).Username || "" : "";
-  return { user, w: [...w.values()], wl };
+  // Uit profile.csv gaan alleen de gebruikersnaam en de top vier mee, nooit naam of e-mailadres.
+  const prof = texts["profile.csv"] ? parseCSV(texts["profile.csv"])[0] || {} : {}, uri = new Map();
+  ["watchlist.csv", "ratings.csv", "watched.csv"].forEach(n => { if (texts[n]) parseCSV(texts[n]).forEach(r => { const y = parseInt(r.Year, 10); if (r["Letterboxd URI"] && r.Name && y) uri.set(r["Letterboxd URI"].trim(), [r.Name, y]); }); });
+  const fav = (prof["Favorite Films"] || "").split(",").map(u => uri.get(u.trim())).filter(Boolean).slice(0, 4);
+  return { user: prof.Username || "", w: [...w.values()], wl, fav };
 }
 
 // Vult een export aan met later gelogde films uit de Letterboxd-feed van dezelfde gebruiker.
@@ -1019,6 +1025,8 @@ $("tonight").addEventListener("click", e => {
 
 
 // ---------- Mijn smaak ----------
+let favRes = [];
+$("taste").addEventListener("click", e => { const t = e.target.closest("button.tile"), r = t && favRes.find(x => String(x.c.id) === t.dataset.id); if (r) openModal(r); });
 function renderTaste() {
   const W = [...P.watched.entries()].map(([id, e]) => ({ c: byId.get(id), r: e.r, lw: e.lw })).filter(x => x.c);
   const rated = W.filter(x => x.r != null), R = P.allR;
@@ -1064,6 +1072,11 @@ function renderTaste() {
     + `<div class="brow ax" aria-hidden="true"><span></span><span class="axl"><span>${fmt1(lo5)}★</span><span>5★</span></span><span></span><span></span></div>`;
   const loved = gens.filter(g => g.a != null).reduce((a, b) => !a || b.a > a.a ? b : a, null);
   const top = rated.filter(x => x.r === 5).map(x => x.c.t);
+  // Top vier van je Letterboxd-profiel, in jouw volgorde. Zonder favorieten blijft het onderdeel weg.
+  const favs = (P.raw.fav || []).slice(0, 4).map(([t, y]) => { const c = byId.get(match(t, y)), e = c && P.watched.get(c.id); return { t, y, c, r: e && e.r != null ? e.r : null }; });
+  favRes = favs.filter(f => f.c).map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
+  const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y))
+    : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
   $("taste").innerHTML = `
     <div class="tiles">${tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <div class="tgrid">
@@ -1076,8 +1089,10 @@ function renderTaste() {
       <section class="tcard wide"><h3>Jij tegenover IMDb</h3>${cmp.length ? `<p class="big">${Math.abs(dAvg) < 0.15 ? "Je zit gemiddeld gelijk met IMDb." : `Je geeft gemiddeld ${fmt1(Math.abs(dAvg))} punt ${dAvg > 0 ? "hoger" : "lager"} dan IMDb.`}</p><p class="tcap">Je cijfer omgerekend naar 10, bij ${cmp.length} films.</p><div class="lg"><span><i class="me"></i>Jij</span><span><i class="im"></i>IMDb</span></div>
         <div class="two"><div><h4>Vind jij beter dan IMDb</h4><ul class="vs">${li(hi)}</ul></div><div><h4>Vind jij minder dan IMDb</h4><ul class="vs">${li(lo)}</ul></div></div>` : `<p class="tcap">Van jouw films is nog geen IMDb-rating bekend.</p>`}</section>
       <section class="tcard wide"><h3>Je 5-sterrenfilms <small>${top.length}</small></h3><div class="tags">${top.slice(0, 60).map(t => `<span class="tag">${esc(t)}</span>`).join("") || `<span class="tcap">Nog geen films met 5 sterren.</span>`}</div></section>
+      ${favs.length ? `<section class="tcard wide"><h3>${favs.length === 4 ? "Je top vier" : "Je favorieten"}</h3><p class="tcap">De favoriete films op je Letterboxd-profiel.</p><div class="fav4">${favHtml}</div></section>` : ""}
     </div>
     <p class="tcap">Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.</p>`;
+  loadPosters(favRes.map(r => r.c));
 }
 
 // ---------- vrienden en streaming ----------
