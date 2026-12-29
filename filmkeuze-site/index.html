@@ -661,7 +661,24 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 /* Vensters blijven onder de klok en het camera-eiland van de telefoon; het kruisje schuift mee en is altijd te bereiken */
 #modal .close{position:fixed;z-index:5;top:max(14px,calc(env(safe-area-inset-top,0px) + 6px));right:max(14px,env(safe-area-inset-right,0px));background:rgba(28,28,32,.82);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #acct,#quiz{padding-top:max(16px,calc(env(safe-area-inset-top,0px) + 8px))}#acct,#quiz,#fdet{padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
-@media(max-width:859px){#modal .card{padding-top:calc(64px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}#fdet{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 0}.speler .close{top:max(12px,calc(env(safe-area-inset-top,0px) + 6px))}}
+@media(max-width:859px){#fdet{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 0}.speler .close{top:max(12px,calc(env(safe-area-inset-top,0px) + 6px))}}
+/* De film als kaart: voorkant is het beeld, achterkant de filmpagina. Op de laptop is de kaart zo groot als het beeld op Vanavond. */
+.kaartm{padding:0!important;background:none!important;overflow:hidden!important;display:block;--kb:#0f0f11}.kaartm[hidden]{display:none}[data-theme=light] .kaartm{--kb:var(--bg)}
+.kdoof{position:absolute;inset:0;background:rgba(3,3,4,.92)}[data-theme=light] .kdoof{background:rgba(20,18,16,.72)}
+.kaartm .mwrap{position:fixed!important;width:auto!important;min-height:0!important;margin:0!important;display:block!important;inset:0;perspective:1900px}
+.kd,.kv,.ka,.kr{position:absolute;inset:0}.kv{display:none;overflow:hidden;background:#101012}.kv img{width:100%;height:100%;object-fit:cover;display:block}.ka{overflow:hidden;background:var(--kb)}.kr{overflow-y:auto;overscroll-behavior:contain;transform-origin:0 0;right:auto;bottom:auto;width:100%;height:100%}
+.draait .mwrap{pointer-events:none;will-change:left,top,width,height}.draait .kd{transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}.draait .kv{display:block}.draait .kv,.draait .ka{-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6)}.draait .ka{transform:rotateY(180deg)}.draait .kr{overflow:hidden}
+.kaartm .close{transition:opacity .25s ease}.draait .close{opacity:0}.kopie{pointer-events:none}.kaartm .card{background:var(--kb)!important}
+@media(min-width:860px){.fbeeld{display:none}.kaartm{--kh:clamp(480px,74vh,760px);--kx:max(40px,calc((100vw - 1400px)/2),12vw);--ky:calc((100vh - var(--kh))/2)}.kaartm .mwrap{inset:var(--ky) var(--kx);perspective:2800px}.ka,.kv{border-radius:12px}
+.kaartm .card{min-height:100%;padding:0!important;gap:0!important;grid-template-columns:min(46%,calc(var(--kh)*.6667)) minmax(0,1fr)!important;align-items:stretch}.kaartm .card>.poster{width:100%!important;height:var(--kh);border-radius:0;position:sticky;top:0}.kaartm .card>.poster img{width:100%;height:100%;object-fit:cover}
+.kaartm .card>.body{max-width:none!important;align-self:center!important;padding:48px clamp(36px,4.4vw,80px)}.kaartm .card>.body>*{max-width:660px}.kaartm .card>.pkeuze{padding:24px 40px 40px;background:var(--kb);position:relative;z-index:1}
+#modal .close{top:calc(var(--ky) + 16px);right:calc(var(--kx) + 16px)}.kaartm .top h3{font-size:clamp(34px,3.7vw,60px)!important}.kaartm .card>.body{gap:18px!important}}
+@media(max-width:859px){.kaartm .card{display:flex!important;flex-direction:column;min-height:100%;padding:0 0 calc(36px + env(safe-area-inset-bottom,0px))!important}
+.fbeeld{position:relative;order:-3;height:calc(84vw + env(safe-area-inset-top,0px));max-height:62vh;flex:none;overflow:hidden}.fbeeld img{width:100%;height:100%;object-fit:cover;display:block}.fbeeld::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.4),transparent 26%),linear-gradient(transparent 48%,color-mix(in srgb,var(--kb) 60%,transparent) 76%,var(--kb) 99.5%)}
+.kaartm .card .body>*{margin:22px 20px 0!important}.kaartm .card .body>.top{display:block!important;margin-top:-54px!important;padding:0!important;order:-2;position:relative}.kaartm .card .top>div:first-child{display:block;margin:0}.kaartm .card .top h3{font-size:35px;line-height:1.04;text-wrap:balance}.kaartm .card .top .regel{margin:10px 0 0;font-size:16px}
+.kaartm .card .top .imdb{display:block;font-size:23px!important;margin:12px 0 0}.kaartm .card .top .imdb i{display:inline;margin-left:6px;font-size:14px;color:var(--muted)}.kaartm .card .top .meta{font-size:15px;margin:4px 0 0}
+.kaartm .card .body>.tvoor{display:flex;align-self:stretch;width:auto!important;padding:0;order:-1;justify-content:center;gap:11px;min-height:52px;border-radius:8px;background:var(--fg);color:var(--bg)}.kaartm .tvoor>span{display:none}.kaartm .tvoor::before{content:"";border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}.kaartm .why{order:-1}
+.kaartm .card>.poster{order:5;width:112px!important;margin:26px 20px 0;flex:none}.kaartm .card.vast>.poster{display:none}.kaartm .card>.pkeuze{order:6!important;margin:18px 20px 0;border:0!important;padding:0!important}.kaartm .meer{border-bottom:1px solid var(--line)}}
 /* Zoeken */
 .zbalk input::-webkit-search-cancel-button{opacity:.55;transform:scale(.7)}
 .zoekb{display:grid;place-items:center;background:none;color:var(--fg)}.zoek{position:fixed;inset:0;z-index:48;overflow-y:auto;background:var(--bg);color:var(--fg);animation:doekaan .3s ease}.zoek[hidden]{display:none}[data-theme=dark] .zoek{background:#070708}.zoekin{width:min(820px,100% - 32px);margin:0 auto;padding:0 0 80px}
@@ -824,7 +841,7 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
   <p class="help">Je antwoorden blijven op dit apparaat. Niemand anders ziet ze.</p>
 </div></div></div>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Filmdetails" hidden><div class="mwrap"><button class="close" id="mclose" type="button" aria-label="Sluiten">&times;</button><div id="mbody"></div></div></div>
+<div class="modal kaartm" id="modal" role="dialog" aria-modal="true" aria-label="Filmdetails" hidden><div class="kdoof"></div><div class="mwrap"><div class="kd"><div class="kv" aria-hidden="true"></div><div class="ka"><div class="kr" id="mrol"><div id="mbody"></div></div></div></div></div><button class="close" id="mclose" type="button" aria-label="Sluiten">&times;</button></div>
 
 <script>
 // Taal: de Nederlandse tekst is de sleutel; ontbreekt een vertaling, dan blijft het Nederlands staan.
@@ -1888,6 +1905,8 @@ function ovText(c) {
 // Op de filmpagina is de poster zelf een knop als er andere posters zijn; in de lijsten niet.
 const PKHINT = `<span class="pkh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg><span>${L("Wijzig")}</span></span>`;
 const canPick = c => SITE && c.pp && c.pn;
+// Groot beeld boven aan de filmpagina op de telefoon; zonder filmbeeld de poster.
+const filmBeeld = c => beeld(c) ? beeldImg(c, "100vw").replace(' loading="lazy"', "") : posterSrc(c) ? `<img src="${esc(posterSrc(c))}"${posterSet(c, "100vw")} style="object-position:50% 20%" alt="">` : "";
 function cardHtml(r, pick, film) {
   const c = r.c, x = r.f.x, b = r.f.b, tags = [];
   if (x.dirs.length) tags.push(`<span class="tag hit">${L`Zelfde regisseur: ${esc(x.dirs.join(", "))}`}</span>`);
@@ -1904,7 +1923,8 @@ function cardHtml(r, pick, film) {
   const badge = c.im ? `<div class="imdb" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)}<i>IMDB</i></div>`
     : c.tm ? `<div class="imdb alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)}<i>TMDB</i></div>` : `<div class="imdb none">–<i>IMDB</i></div>`;
   const meta = [c.rt ? c.rt + " min" : "", ...c.g.slice(0, 3).map(nlg)].filter(Boolean).join(", ");
-  return `<article class="card${pick ? " pick" : ""}">
+  return `<article class="card${pick ? " pick" : ""}${film && !canPick(c) ? " vast" : ""}">
+    ${film ? `<div class="fbeeld">${filmBeeld(c)}</div>` : ""}
     ${film && canPick(c) ? `<button class="poster pkb" type="button" data-id="${c.id}" aria-expanded="false" aria-label="${L`Andere poster kiezen voor ${esc(c.t)}`}">${posterImg(c)}${PKHINT}</button>` : `<div class="poster" data-id="${c.id}">${posterImg(c)}</div>`}
     <div class="body">
       ${pick ? `<div class="label pick-label">Admit one · ${L("kijk vanavond")}</div>` : ""}
@@ -1961,12 +1981,47 @@ function tileHtml(r, sub, sizes) {
     <span class="ttl">${esc(c.t)}</span><span class="tyr">${esc(when)}${rate && sub == null ? `<span class="trate" title="${c.im ? "IMDb" : "TMDB"}">${fmt1(rate)}</span>` : ""}</span></button>`;
 }
 let backTo = null;
+// Een film is een kaart: het beeld waarop je tikt draait om en op de achterkant staan de gegevens. Sluiten draait hem terug.
+let klik = null, bron = null, loopt = [];
+document.addEventListener("click", e => { klik = e.target; }, true);
+const RUST = matchMedia("(prefers-reduced-motion: reduce)");
+function bronVan(el) {   // het beeld dat bij deze klik hoort, of niets (dan verschijnt de pagina gewoon)
+  const z = el && el.closest && el.closest(".zf, .tile, .zrij, .ticket"), v = z && z.querySelector(".zb .heel, .zb, .tposter, .zpos, .doek, .tk-poster"); if (!v) return null;
+  const i = v.tagName === "IMG" ? v : v.querySelector("img:not(.vaag)"); return i && i.naturalWidth ? { v, i, id: z.dataset.film || z.dataset.id || z.dataset.zf } : null;
+}
+const kader = e => { const b = e.getBoundingClientRect(); return { left: b.left, top: b.top, width: b.width, height: b.height }; };
+function draaiKaart(m, van, naar, open, ms) {
+  const q = x => m.querySelector(x), px = o => ({ left: o.left + "px", top: o.top + "px", width: o.width + "px", height: o.height + "px" });
+  const vol = open ? naar : van, klein = open ? van : naar, kr = q(".kr"), o = { duration: ms, easing: "cubic-bezier(.45,.05,.2,1)", fill: "both" };
+  const paar = (a, b) => open ? [a, b] : [b, a];
+  m.classList.add("draait"); kr.style.width = vol.width + "px"; kr.style.height = vol.height + "px";
+  const st = m === $("modal") ? kr.scrollTop : 0; if (st) kr.scrollTop = st;
+  const a = [q(".mwrap").animate(paar(px(klein), px(vol)), o), q(".kd").animate(paar({ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }), o),
+    kr.animate(paar({ transform: `scale(${klein.width / vol.width})` }, { transform: "none" }), o), q(".kdoof").animate(paar({ opacity: 0 }, { opacity: 1 }), { ...o, duration: ms * .75 })];
+  return { a, klaar: Promise.all(a.map(x => x.finished)).then(() => { a.forEach(x => x.cancel()); m.classList.remove("draait"); kr.style.width = kr.style.height = ""; return true; }, () => false) };
+}
+const voorkant = b => { const i = document.createElement("img"), c = getComputedStyle(b.i); i.src = b.i.currentSrc || b.i.src; i.alt = ""; i.style.objectPosition = c.objectPosition; return i; };
+function kaartOpen() {
+  bron = RUST.matches ? null : bronVan(klik); klik = null; if (!bron) return;
+  const m = $("modal"); m.querySelector(".kv").replaceChildren(voorkant(bron)); const d = draaiKaart(m, kader(bron.v), kader(m.querySelector(".mwrap")), true, 800);
+  bron.v.style.visibility = "hidden"; loopt = d.a;
+}
+function kaartDicht() {   // het venster zelf is meteen dicht; een kopie draait nog terug naar zijn plek
+  const m = $("modal"), b = bron; bron = null; if (!b) return;
+  const vol = kader(m.querySelector(".mwrap")), st = $("mrol").scrollTop; loopt.forEach(x => x.cancel()); loopt = []; m.classList.remove("draait"); $("mrol").style.width = $("mrol").style.height = "";
+  b.v.style.visibility = ""; if (!b.v.isConnected) { const z = [...document.querySelectorAll(`.tile[data-id="${b.id}"], .zf[data-film="${b.id}"]`)].find(x => x.offsetParent); const n = z && bronVan(z); if (!n) return; b.v = n.v; b.i = n.i; }
+  const naar = kader(b.v); if (!naar.width || naar.top > innerHeight || naar.top + naar.height < 0) return;
+  const k = m.cloneNode(true); k.removeAttribute("id"); k.removeAttribute("role"); k.setAttribute("aria-hidden", "true"); k.inert = true; k.classList.add("kopie"); k.querySelector(".close").remove(); k.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  k.querySelector(".kv").replaceChildren(voorkant(b)); document.body.append(k); k.querySelector(".kr").scrollTop = st; b.v.style.visibility = "hidden";
+  const weg = () => { k.remove(); if (bron?.v !== b.v) b.v.style.visibility = ""; }; draaiKaart(k, vol, naar, false, 620).klaar.then(weg, weg);
+}
 function openModal(r) {
-  backTo = document.activeElement; $("mbody").innerHTML = cardHtml(r, false, true); $("modal").hidden = false; document.body.style.overflow = "hidden"; $("modal").scrollTop = 0; $("mclose").focus();
+  backTo = document.activeElement; $("mbody").innerHTML = cardHtml(r, false, true); $("modal").hidden = false; document.body.style.overflow = "hidden"; $("mrol").scrollTop = 0; $("mclose").focus({ preventScroll: true }); kaartOpen();
   loadPosters([r.c]);
   if (SITE) history.pushState({ modal: 1 }, "");       // terugknop op Android sluit het venster in plaats van de app
 }
 function hideModal() { if (!$("trailer").hidden) { hideTrailer(); return; }
+  if (!$("modal").hidden) { kaartDicht(); }
   if (!$("zoek").hidden) {   // een film die je vanuit het zoeken opende, sluit terug naar je zoekresultaat
     if (!$("modal").hidden) { $("modal").hidden = true; if (backTo && backTo.isConnected) backTo.focus(); } else { $("zoek").hidden = true; document.body.style.overflow = ""; (vanNaam && vanNaam.isConnected ? vanNaam : $("zbtn")).focus(); vanNaam = null; }
     return;
@@ -2238,7 +2293,7 @@ $("mbody").addEventListener("click", async e => {
   box.innerHTML = `<div class="pkkop"><h4>${L("Kies een poster")}</h4><button class="kb solid pkok" type="button" hidden>${L("Bewaar deze poster")}</button></div><div class="pks">${all.map((x, i) => `<button class="pko${x === cur ? " nu" : ""}" type="button" data-id="${c.id}" data-p="${esc(x)}" aria-pressed="${x === cur}" aria-label="${i ? "Poster " + (i + 1) : L("Standaardposter")}"><img src="${esc(TMDB + "185" + x)}" alt="" loading="lazy">${i ? "" : `<span>${L("Standaard")}</span>`}</button>`).join("")}</div><p class="help" role="status">${L("Tik op een poster om hem te proberen. Tik ernaast en alles blijft zoals het was.")}</p>`;
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
-$("modal").addEventListener("click", e => { if (e.target === $("modal") || e.target.id === "mclose") closeModal(); });
+$("modal").addEventListener("click", e => { if (e.target.classList.contains("kdoof") || e.target.id === "mclose") closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (!$("trailer").hidden || !$("zoek").hidden || !$("fdet").hidden || !$("modal").hidden || !$("acct").hidden || !$("quiz").hidden)) closeModal(); });
 $("subsList").addEventListener("change", e => {
   const n = e.target.dataset.n; if (!n) return;
