@@ -490,6 +490,13 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .acb img, #meav img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; } .acb { overflow: hidden; }
 .me { display: flex; align-items: center; gap: 16px; } .me[hidden] { display: none; } .mein { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 #meav { width: 76px; height: 76px; flex: none; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 28px; overflow: hidden; }
+/* Smaaktest */
+.beta { display: inline-block; vertical-align: middle; font: 600 12px var(--font-body); color: var(--fg); border: 1px solid var(--muted); border-radius: 999px; padding: 2px 9px; }
+.qstart { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 18px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; } .qstart h3 { margin: 0; font-size: 20px; }
+#quiz .mwrap { width: min(440px, 100%); } .qcard { align-items: stretch; }
+.qdots { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--muted); } .qdots span { display: flex; align-items: center; gap: 5px; } .qdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); } .qdots i.on { background: var(--fg); }
+.qfilm { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; } .qfilm .poster { width: min(210px, 34vh); aspect-ratio: 2 / 3; margin-bottom: 10px; } .qfilm b { font-family: var(--font-display); font-size: 21px; line-height: 1.2; min-height: 1.2em; } .qfilm span { color: var(--muted); font-size: 14.5px; }
+.qbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .qbtns .kb { padding-inline: 6px; } .qfoot { display: flex; justify-content: space-between; gap: 8px; } .qfoot .btn:disabled { visibility: hidden; }
 /* Posterkeuze */
 .pkb { background: none; border: 0; color: var(--fg); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 4px; padding: 6px 0; cursor: pointer; } .pkb:hover { text-decoration-color: var(--accent); }
 .pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .pkeuze h4 { margin: 0; font-size: 17px; }
@@ -534,6 +541,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
     <ol><li>Open letterboxd.com in je browser en ga naar Settings, Data, Export your data.</li><li>Kies hieronder het zip-bestand.</li></ol>
     <label class="btn ghost" for="upload">Upload export</label>
     <p>Je export blijft op dit apparaat, wordt nergens heen gestuurd en is voor niemand anders zichtbaar. Zonder export zie je alleen hoog gewaardeerde films.</p>
+    <div class="qstart"><h3>Geen Letterboxd? <span class="beta">Bèta</span></h3><p>Zeg van een paar bekende films of je ze goed vond. Daarna krijg je aanbevelingen die daarbij passen.</p><button class="btn" id="qopen" type="button">Doe de smaaktest</button></div>
   </section>
   <p class="stale" id="stale" hidden></p>
 
@@ -622,6 +630,15 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   <div class="sub" id="gen"></div>
 </div></div></div>
 
+<div class="modal" id="quiz" role="dialog" aria-modal="true" aria-labelledby="qh" hidden><div class="mwrap"><button class="close" id="qclose" type="button" aria-label="Sluiten">&times;</button><div class="acard qcard">
+  <h2 id="qh" tabindex="-1">Smaaktest <span class="beta">Bèta</span></h2>
+  <div class="qdots" id="qdots"></div>
+  <div class="qfilm" id="qfilm" aria-live="polite"></div>
+  <div class="qbtns"><button class="kb" type="button" data-q="1">Niet goed</button><button class="kb" type="button" data-q="0">Niet gezien</button><button class="kb solid" type="button" data-q="5">Goed</button></div>
+  <div class="qfoot"><button class="btn small" id="qback" type="button">Vorige</button><button class="btn small" id="qdone" type="button">Klaar, laat films zien</button></div>
+  <p class="help">Je antwoorden blijven op dit apparaat. Niemand anders ziet ze.</p>
+</div></div></div>
+
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Filmdetails" hidden><div class="mwrap"><button class="close" id="mclose" type="button" aria-label="Sluiten">&times;</button><div id="mbody"></div></div></div>
 
 <script>
@@ -693,10 +710,13 @@ function buildProfile(raw, name) {
   }
   for (const [t, y, d] of raw.wl) { const id = match(t, y); if (id == null) { missWl++; missList.push([t, y, d]); } else { wl.add(id); if (d) wlDate.set(id, d); } }
   const recent = [...watched.entries()].filter(([, e]) => e.lw).sort((a, b) => b[1].lw.localeCompare(a[1].lw)).slice(0, 10).map(([id]) => byId.get(id));
+  // Smaaktest: geen kijkdatums, wel films die je goed (5) of niet goed (1) vond.
+  const quiz = !!raw.quiz, said = v => [...watched.entries()].filter(([, e]) => e.r === v).map(([id]) => byId.get(id));
+  if (quiz) recent.push(...said(5));
   const dirR = {};
   watched.forEach((e, id) => { if (e.r != null) byId.get(id).d.forEach(d => (dirR[d] = dirR[d] || []).push(e.r)); });
   const allR = raw.w.map(x => x[2]).filter(n => n != null);
-  return { name, allR, raw, watched, wl, wlDate, recent, dirR, miss, missWl, missList, total: raw.w.length, totalWl: raw.wl.length };
+  return { name, quiz, hate: quiz ? said(1) : [], allR, raw, watched, wl, wlDate, recent, dirR, miss, missWl, missList, total: raw.w.length, totalWl: raw.wl.length };
 }
 const dirAvg = d => { const a = P.dirR[d]; return a ? a.reduce((x, y) => x + y, 0) / a.length : null; };
 
@@ -718,16 +738,18 @@ function dropPhoto() { MYPH = null; try { localStorage.removeItem("fk-photo"); }
 
 function setProfile(raw, name, custom, linked) {
   P = buildProfile(raw, name);
-  state.custom = custom; state.sel = P.recent[0] ? P.recent[0].id : null; state.picked = null; state.hero = 0; state.shown = pageSize();
+  state.custom = custom; state.sel = P.quiz ? "all" : P.recent[0] ? P.recent[0].id : null; state.picked = null; state.hero = 0; state.shown = pageSize();
   const nl = n => n.toLocaleString("nl-NL");
   $("ptext").innerHTML = `<b>${esc(name)}</b> · ${nl(P.total)} films gezien` + (P.totalWl ? `, ${nl(P.totalWl)} op je watchlist` : "");
   $("pnote").textContent = P.miss + P.missWl ? `${nl(P.miss)} gekeken titels en ${nl(P.missWl)} watchlisttitels staan niet in de catalogus, meestal series. Die tellen niet mee voor aanbevelingen.` : "";
+  if (P.quiz) $("ptext").innerHTML = `<b>${esc(name)}</b> · ${nl(P.total)} films beoordeeld`;
   if (!P.total) $("ptext").textContent = "Nog geen export geladen.";
   LETTER = P.total ? (custom || LOCAL ? name : "T").trim().charAt(0).toUpperCase() : "?";
   ME = !P.total ? null : linked ? "naam:" + name.toLowerCase() : custom ? "export" : "eigen"; showMe();
   // Alleen een gekoppeld profiel staat op de site; een eigen export blijft in de browser.
   $("ppub").hidden = !custom;
   $("ppub").textContent = linked ? "Alleen dit gekoppelde profiel is openbaar: wie deze naam invult, ziet de films, cijfers en watchlist. Voegt iemand anders een eigen export toe, dan blijft die op het eigen apparaat en ziet niemand anders die."
+    : P.quiz ? "Alleen jij ziet dit. Je antwoorden blijven op dit apparaat en zijn voor niemand anders zichtbaar."
     : "Alleen jij ziet dit. Je export blijft op dit apparaat en is voor niemand anders zichtbaar.";
   $("reset").hidden = !custom; $("welcome").hidden = !!P.total;
   renderStrip(); render();
@@ -825,7 +847,7 @@ async function watchRefresh() {
 // ---------- aanbevelen ----------
 const MIN = f => f.im != null ? f.im : (f.tm || null);
 function bases() {
-  if (state.sel === "all") return P.recent.slice(0, 6);
+  if (state.sel === "all") return P.quiz ? P.recent : P.recent.slice(0, 6);
   const f = byId.get(state.sel); return f ? [f] : [];
 }
 function compare(c, b) {
@@ -835,7 +857,10 @@ function compare(c, b) {
   const gScore = gs.length / (new Set([...c.g, ...b.g]).size || 1);
   return { dirs, kws, gs, gScore, kScore: Math.min(kws.length, 6) / 6, rec: (b.rc || []).includes(c.id) };
 }
-function fitFor(c) { return fitWith(c, bases(), state.mode); }
+function fitFor(c) {
+  const f = fitWith(c, bases(), state.mode);
+  return P.hate.length ? { ...f, s: f.s - 0.5 * fitWith(c, P.hate, "all").s } : f;     // alleen bij de smaaktest: lijkt op iets wat je niet goed vond
+}
 function fitWith(c, baseList, mode) {
   let best = null;
   for (const b of baseList) {
@@ -854,6 +879,7 @@ const votes = c => c.im != null ? { n: parseInt(String(c.iv || "0").replace(/\D/
 const fairRating = c => { const r = MIN(c); if (!r) return 0; const v = votes(c); return v.n >= v.m ? r : (r * v.n + 6.5 * (v.m - v.n)) / v.m; };
 const quality = c => { const r = fairRating(c); return r ? Math.max(0, Math.min(1, (r - 5.5) / 3.5)) : 0.3; };
 function tasteBoost(c) {
+  if (P.quiz) return null;
   let t = 0, who = null;
   c.d.forEach(d => { const a = dirAvg(d); if (a != null && a >= 4 && a > t) { t = a; who = d; } });
   return who ? { v: 0.08, who, avg: t } : null;
@@ -1029,7 +1055,7 @@ function renderTonight() {
   const rest = pool.filter(r => r !== hero);
   const base = typeof state.sel === "number" ? byId.get(state.sel) : null, b = base ? base.t : "je laatste films";
   let r1 = fits.filter(r => r !== hero).sort(byT).slice(0, 12), t1;
-  if (r1.length) t1 = { all: base ? `Omdat je ${b} zag` : "Omdat je dit de laatste tijd keek", dir: `Van dezelfde regisseur als ${b}`, theme: `Zelfde thema als ${b}`, sim: `Vergelijkbaar met ${b}` }[state.mode];
+  if (r1.length) t1 = { all: base ? `Omdat je ${b} ${P.quiz ? "goed vond" : "zag"}` : P.quiz ? "Past bij je smaaktest" : "Omdat je dit de laatste tijd keek", dir: `Van dezelfde regisseur als ${b}`, theme: `Zelfde thema als ${b}`, sim: `Vergelijkbaar met ${b}` }[state.mode];
   else { r1 = rest.slice().sort(byT).slice(0, 12); t1 = P.recent.length && state.mode !== "all" ? `Niets nieuws gevonden bij ${b}, wel hoog gewaardeerd` : "Hoog gewaardeerd"; }
   const seen = new Set(r1.map(r => r.c.id));
   const fresh = list => { const a = list.filter(r => !seen.has(r.c.id)); return a.length >= 6 ? a : list; };   // geen dubbele films in rol 1 en 2
@@ -1046,7 +1072,7 @@ function renderTonight() {
     .filter(x => x.c && !unreleased(x.c) && !nowhere(x.c) && passFilters(x.c, F))
     .map(x => { const yrs = Math.min(6, (now - Date.parse(x.e.lw)) / 31557600000); return { c: x.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: x.e.r / 5 * 0.6 + Math.max(0, yrs) / 6 * 0.4, lw: x.e.lw.slice(0, 10), exact: x.e.exact }; })
     .sort((a, b) => b.total - a.total).slice(0, 12);
-  if (P.total) $("rolls").innerHTML += rollHtml(4, "Kijk opnieuw, favorieten die je al even niet zag", r4, r => (r.exact ? "Gezien " : "Gelogd ") + dateFull(r.lw));
+  if (P.total && !P.quiz) $("rolls").innerHTML += rollHtml(4, "Kijk opnieuw, favorieten die je al even niet zag", r4, r => (r.exact ? "Gezien " : "Gelogd ") + dateFull(r.lw));
   const all = [hero, ...r1, ...r2, ...r3, ...r4];
   lastRes = all;
   loadPosters(all.map(r => r.c));
@@ -1065,7 +1091,15 @@ $("tonight").addEventListener("click", e => {
 // ---------- Mijn smaak ----------
 let favRes = [];
 $("taste").addEventListener("click", e => { const a = e.target.closest(".ra"); if (a) { a.closest(".five").querySelector(".reel").scrollBy({ left: +a.dataset.dir * 560 }); return; } const t = e.target.closest("button.tile"), r = t && favRes.find(x => String(x.c.id) === t.dataset.id); if (r) openModal(r); });
+function renderQuizTaste() {
+  const row = (title, films) => films.length ? `<section class="tcard wide five"><div class="rollhead"><h3>${title} <small>${films.length}</small></h3></div><div class="reel"><div class="reel-in"><div class="frames">${films.map(c => `<div class="frame">${tileHtml({ c }, String(c.y || ""))}</div>`).join("")}</div></div></div></section>` : "";
+  favRes = [...P.recent, ...P.hate].map(c => ({ c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
+  $("taste").innerHTML = `<div class="tgrid">${row("Dit vond je goed", P.recent)}${row("Dit vond je niet goed", P.hate)}
+    <section class="tcard wide"><h3>Smaaktest <span class="beta">Bèta</span></h3><p class="tcap">Je aanbevelingen komen uit deze antwoorden. Met een Letterboxd-export worden ze preciezer en zie je hier ook je cijfers en grafieken.</p><div class="pbtns"><button class="btn small" id="qagain" type="button">Doe de test opnieuw</button></div></section></div>`;
+  $("qagain").addEventListener("click", () => openQuiz(true)); loadPosters(favRes.map(r => r.c));
+}
 function renderTaste() {
+  if (P.quiz) { renderQuizTaste(); return; }
   const W = [...P.watched.entries()].map(([id, e]) => ({ c: byId.get(id), r: e.r, lw: e.lw })).filter(x => x.c);
   const rated = W.filter(x => x.r != null), R = P.allR;
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -1214,7 +1248,8 @@ function cardHtml(r, pick) {
   if (x.rec && b) tags.push(`<span class="tag hit">Vergelijkbaar met ${esc(b.t)}</span>`);
   if (x.kws.length) tags.push(`<span class="tag hit">Thema's: ${esc(x.kws.slice(0, 3).join(", "))}</span>`);
   if (r.taste) tags.push(`<span class="tag hit">Je gaf ${fmt1(r.taste.avg)}★ gemiddeld aan ${esc(r.taste.who)}</span>`);
-  if (P.watched.has(c.id)) tags.push(`<span class="tag">Je zag deze al${P.watched.get(c.id).r != null ? " · " + fmt1(P.watched.get(c.id).r) + "★" : ""}${P.watched.get(c.id).lw ? " · " + (P.watched.get(c.id).exact ? "voor het laatst gezien op " : "gelogd op ") + dateFull(P.watched.get(c.id).lw.slice(0, 10)) : ""}</span>`);
+  if (P.quiz && P.watched.has(c.id)) tags.push(`<span class="tag">Je vond deze ${P.watched.get(c.id).r === 5 ? "goed" : "niet goed"}</span>`);
+  else if (P.watched.has(c.id)) tags.push(`<span class="tag">Je zag deze al${P.watched.get(c.id).r != null ? " · " + fmt1(P.watched.get(c.id).r) + "★" : ""}${P.watched.get(c.id).lw ? " · " + (P.watched.get(c.id).exact ? "voor het laatst gezien op " : "gelogd op ") + dateFull(P.watched.get(c.id).lw.slice(0, 10)) : ""}</span>`);
   if (c.up ? c.up > today() : unreleased(c)) tags.push(`<span class="tag hit">${isRerelease(c) ? "Opnieuw in de bioscoop vanaf" : c.up ? "Verschijnt op" : "Wereldwijd verwacht op"} ${dateSoon(outDate(c))}</span>`);
   if (inCinema(c)) tags.push(`<span class="tag">In de bioscoop</span>`);
   if (c.tr && AGE <= 10) tags.push(`<span class="tag">Populair deze week</span>`);
@@ -1282,13 +1317,13 @@ function openModal(r) {
   loadPosters([r.c]);
   if (SITE) history.pushState({ modal: 1 }, "");       // terugknop op Android sluit het venster in plaats van de app
 }
-function hideModal() { $("modal").hidden = $("acct").hidden = true; document.body.style.overflow = ""; if (backTo && backTo.isConnected) backTo.focus(); }
+function hideModal() { $("modal").hidden = $("acct").hidden = $("quiz").hidden = true; document.body.style.overflow = ""; if (backTo && backTo.isConnected) backTo.focus(); }
 function openAcct() { backTo = document.activeElement; $("acct").hidden = false; document.body.style.overflow = "hidden"; $("aclose").focus(); if (SITE) history.pushState({ modal: 1 }, ""); }
 $("abtn").addEventListener("click", openAcct);
 $("aclose").addEventListener("click", () => closeModal());
 $("acct").addEventListener("click", e => { if (e.target === $("acct")) closeModal(); });
 function closeModal() { if (SITE && history.state && history.state.modal) history.back(); else hideModal(); }
-if (SITE) addEventListener("popstate", () => { if (!$("modal").hidden || !$("acct").hidden) hideModal(); });
+if (SITE) addEventListener("popstate", () => { if (!$("modal").hidden || !$("acct").hidden || !$("quiz").hidden) hideModal(); });
 const pageSize = () => ["wl", "soon"].includes(state.view) ? 120 : 25;
 let lastRes = [];
 function render() {
@@ -1314,9 +1349,9 @@ function render() {
   loadPosters([...(pick ? [pick.c] : []), ...list.map(r => r.c)]);
 }
 function renderStrip() {
-  const star = f => { const e = P.watched.get(f.id); return e && e.r != null ? " · " + fmt1(e.r) + "★" : ""; };
+  const star = f => { if (P.quiz) return ""; const e = P.watched.get(f.id); return e && e.r != null ? " · " + fmt1(e.r) + "★" : ""; };
   $("strip").innerHTML = P.recent.length
-    ? `<button class="chip all" type="button" data-id="all" aria-pressed="${state.sel === "all"}"><b>Laatste 6 samen</b><span>combineer</span></button>` +
+    ? `<button class="chip all" type="button" data-id="all" aria-pressed="${state.sel === "all"}"><b>${P.quiz ? "Al je favorieten" : "Laatste 6 samen"}</b><span>combineer</span></button>` +
       P.recent.map(f => `<button class="chip" type="button" data-id="${f.id}" aria-pressed="${state.sel === f.id}"><b>${esc(f.t)}</b><span>${f.y}${star(f)}</span></button>`).join("")
     : `<div class="empty" style="padding:8px 0">Geen recent gekeken films herkend. Upload een export met watched.csv of diary.csv.</div>`;
 }
@@ -1368,6 +1403,48 @@ $("grid").addEventListener("click", e => {
   const t = e.target.closest(".tile"); if (!t) return;
   const r = lastRes.find(x => String(x.c.id) === t.dataset.id); if (r) openModal(r);
 });
+// ---------- smaaktest (bèta, voor wie geen Letterboxd heeft) ----------
+const QN = 5, QMAX = 40; let Q = null;
+// Bekende films: afwisselend geliefd en verdeeld ontvangen, en niet te veel van hetzelfde achter elkaar.
+function quizNext() {
+  const cnt = v => Q.a.filter(x => x.v === v).length, used = new Set(Q.a.map(x => x.c.id)), last = Q.a.slice(-6).map(x => x.c);
+  const need = cnt(5) >= QN ? "no" : cnt(1) >= QN ? "yes" : Q.a.length % 3 === 2 ? "no" : "yes";
+  const ok = c => c.pp && !used.has(c.id) && !unreleased(c) && !Q.a.some(x => x.c.d.some(d => c.d.includes(d)) || (x.c.rc || []).includes(c.id) || (c.rc || []).includes(x.c.id));
+  const known = CAT.filter(ok).sort((a, b) => (b.tv || 0) - (a.tv || 0));
+  let list = known.filter(c => need === "yes" ? c.tm >= 7.4 : c.tm < 6.8).slice(0, 25); if (!list.length) list = known.slice(0, 25);
+  const same = c => last.reduce((n, l) => n + c.g.filter(g => l.g.includes(g)).length, 0);
+  list = list.map(c => ({ c, n: same(c) + Math.random() * 2 })).sort((a, b) => a.n - b.n);
+  return list.length ? list[0].c : null;
+}
+function quizShow() {
+  const n = v => Q.a.filter(x => x.v === v).length, dots = v => Array.from({ length: QN }, (_, i) => `<i class="${i < n(v) ? "on" : ""}"></i>`).join("");
+  $("qdots").innerHTML = `<span aria-label="Niet goed: ${n(1)} van ${QN}">Niet goed ${dots(1)}</span><span aria-label="Goed: ${n(5)} van ${QN}">Goed ${dots(5)}</span>`;
+  $("qback").disabled = !Q.a.length; $("qdone").disabled = n(5) < 1 || n(5) + n(1) < QN;
+  if ((n(5) >= QN && n(1) >= QN) || Q.a.length >= QMAX) Q.c = null; else if (!Q.c) Q.c = quizNext();
+  if (!Q.c) { quizDone(); return; }
+  const c = Q.c; $("qfilm").innerHTML = `<div class="poster" data-id="${c.id}">${posterImg(c)}</div><b>${esc(c.t)}</b><span>${esc([c.y, c.d[0]].filter(Boolean).join(", "))}</span>`;
+}
+function openQuiz(fresh) {
+  if (fresh || !Q) Q = { a: [], c: null };
+  backTo = document.activeElement; $("quiz").hidden = false; document.body.style.overflow = "hidden"; $("quiz").scrollTop = 0; if (SITE) history.pushState({ modal: 1 }, "");
+  quizShow(); $("qh").focus();
+}
+function quizAnswer(v) { if (!Q || !Q.c) return; Q.a.push({ c: Q.c, v }); Q.c = null; quizShow(); }
+function quizDone() {
+  const w = Q.a.filter(x => x.v).map(x => [x.c.t, x.c.y, x.v, null, 0]); Q = null; closeModal();
+  if (!w.length) { say("Je kende geen van deze films. Probeer de smaaktest nog een keer.", true); return; }
+  const raw = { quiz: 1, w, wl: [] }; let kept = true;
+  try { localStorage.setItem("fk-profile", JSON.stringify(raw)); localStorage.removeItem("fk-user"); } catch (e) { kept = false; }
+  state.view = "you"; renderViews(); setProfile(raw, "Jouw smaaktest", true); setTimeout(() => window.scrollTo(0, 0), 80);   // na het sluiten zet de browser anders de oude plek terug
+  say(kept ? "Klaar. Je antwoorden zijn bewaard op dit apparaat." : "Klaar, maar je browser kon je antwoorden niet bewaren. Na sluiten zijn ze weg.");
+}
+$("qopen").addEventListener("click", () => openQuiz());
+$("quiz").addEventListener("click", e => {
+  const b = e.target.closest("[data-q]"); if (b) { quizAnswer(+b.dataset.q); return; }
+  if (e.target.id === "qback" && Q.a.length) { Q.c = Q.a.pop().c; quizShow(); } else if (e.target.id === "qdone") quizDone();
+  else if (e.target.id === "qclose" || e.target === $("quiz")) closeModal();
+});
+
 // Posterkeuze: de lijst met andere posters wordt pas geladen als je erom vraagt.
 $("mbody").addEventListener("click", async e => {
   const b = e.target.closest(".pkb"), o = e.target.closest(".pko"), box = $("mbody").querySelector(".pkeuze"); if (!b && !o) return;
@@ -1389,7 +1466,7 @@ $("mbody").addEventListener("click", async e => {
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 $("modal").addEventListener("click", e => { if (e.target === $("modal") || e.target.id === "mclose") closeModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && (!$("modal").hidden || !$("acct").hidden)) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && (!$("modal").hidden || !$("acct").hidden || !$("quiz").hidden)) closeModal(); });
 $("subsList").addEventListener("change", e => {
   const n = e.target.dataset.n; if (!n) return;
   e.target.checked ? SUBS.add(n) : SUBS.delete(n);
@@ -1494,7 +1571,7 @@ async function init() {
     try { SUBS = new Set(JSON.parse(localStorage.getItem("fk-subs") || "[]")); } catch (e) {}
     let named = null; if (SITE && !LOCAL) try { const u = localStorage.getItem("fk-user"); if (u) named = await loadNamed(u); } catch (e) {}
     if (named) setProfile(named, named.user, true, true);
-    else if (saved && saved.w && !LOCAL) setProfile(withRecent(saved), "Jouw export", true); else setProfile(DEMO, DEMO_NAME, false);
+    else if (saved && saved.w && !LOCAL) setProfile(withRecent(saved), saved.quiz ? "Jouw smaaktest" : "Jouw export", true); else setProfile(DEMO, DEMO_NAME, false);
     try { FRIENDS = (JSON.parse(localStorage.getItem("fk-friends") || "[]") || []).map(f => ({ ...f, P: buildProfile(f.raw, f.name) })); } catch (e) { FRIENDS = []; }
     renderSubs(); render(); if ($("pstat").textContent.startsWith("Films laden")) $("pstat").hidden = true;
   } catch (e) { console.error(e); say(location.protocol === "file:" ? "Deze pagina werkt alleen via een webadres, niet door het bestand te openen." : "De filmgegevens konden niet geladen worden. Controleer je verbinding en probeer het opnieuw.", true); }
