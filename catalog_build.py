@@ -38,6 +38,9 @@ def slim(d):
     # andere posters waaruit je op de filmpagina kunt kiezen: hoogstens 20, best beoordeelde eerst (volgorde van TMDB)
     if "posters" in d: o["posters"] = d["posters"]
     elif "images" in d: o["posters"] = [p["file_path"] for p in (d["images"] or {}).get("posters", []) if p.get("file_path") and p["file_path"] != d.get("poster_path")][:20]
+    # Nederlandse beschrijving, als TMDB die heeft; leeg betekent: opgezocht en er is er geen
+    if "nl" in d: o["nl"] = d["nl"]
+    elif "translations" in d: o["nl"] = next(((x.get("data") or {}).get("overview") or "" for x in (d["translations"] or {}).get("translations", []) if x.get("iso_639_1") == "nl"), "")[:200]
     o["genres"] = [{"name": g["name"]} for g in d.get("genres", [])]
     o["credits"] = {"crew": [{"job": "Director", "name": c["name"]} for c in (d.get("credits") or {}).get("crew", []) if c.get("job") == "Director"][:2]}
     o["keywords"] = {"keywords": [{"name": k["name"]} for k in (d.get("keywords") or {}).get("keywords", [])[:14]]}
@@ -238,7 +241,7 @@ print("Catalogus-grootte:", len(ids), "| populair deze week:", len(trending), "|
 
 # 2. Details
 def detail(i):
-    d = tmdb(f"movie/{i}", append_to_response="credits,keywords,recommendations,images", language="en-US", include_image_language="en,null")
+    d = tmdb(f"movie/{i}", append_to_response="credits,keywords,recommendations,images,translations", language="en-US", include_image_language="en,null")
     if d:
         old = cache["tmdb"].get(str(i)) or {}
         if old.get("poster_path") != d.get("poster_path"): p92.pop(str(i), None)
@@ -249,7 +252,7 @@ def is_recent(i):
     # films die nu of binnenkort draaien blijven ook vers als ze elders al langer uit zijn
     return i in upcoming or i in nowplaying or ((cache["tmdb"].get(str(i)) or {}).get("release_date") or "9999") >= YEAR_AGO
 # nieuwe films krijgen wekelijks verse gegevens: rating, speelduur en poster veranderen daar nog
-todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
+todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or "nl" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
 print("Details ophalen:", len(todo))
 with ThreadPoolExecutor(8) as ex:
     list(ex.map(detail, todo))
@@ -413,6 +416,7 @@ print(f"Klaar: {tot} films, {withim} met IMDb-rating, {len(chunks)} posterblokke
 site = os.path.join(HERE, "filmkeuze-site")
 if os.path.isdir(site):
     shutil.copy(os.path.join(HERE, "catalog.json"), os.path.join(site, "catalog.json"))
+    json.dump({i: cache["tmdb"][str(i)]["nl"] for i in order if cache["tmdb"][str(i)].get("nl")}, open(os.path.join(site, "beschrijvingen-nl.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     for k, o in enumerate(options): json.dump(o, open(os.path.join(site, f"posterkeuze-{k}.json"), "w"), separators=(",", ":"))
     if lb_user:
         slug = re.sub(r"[^a-z0-9_]", "", lb_user.lower())
