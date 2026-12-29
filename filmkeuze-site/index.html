@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CineCue">
 <script src="jszip.min.js"></script>
+<script src="smaak.js"></script>
 <script>
 // Kleuren meteen zetten, zodat de pagina niet eerst in de andere kleur opflitst. Donker is de standaard.
 const themeNow = () => { let t = null; try { t = localStorage.getItem("fk-theme"); } catch (e) {} return t || "dark"; };
@@ -21,7 +22,7 @@ const setTheme = () => { const t = themeNow(), light = t === "light" || (t === "
 setTheme(); matchMedia("(prefers-color-scheme: light)").addEventListener("change", setTheme);
 </script>
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=DM+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: filmstrip of recent films, mode pills, filters, then wide poster rows (max 2 per row). Committed to one look: black and red. */
 :root {
@@ -465,6 +466,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .hist { height: 200px; gap: 6px; border: 0; } .hcol { gap: 6px; } .hcol i { background: var(--mark); max-width: 56px; min-height: 0; } .hn { font: 500 14px var(--font-body); color: var(--fg); font-variant-numeric: tabular-nums; } .hl { font: 400 13px var(--font-body); border-top: 1px solid var(--line); width: calc(100% + 6px); text-align: center; padding-top: 6px; margin-top: -6px; }
 .big { font-size: 26px; } .lg { display: flex; gap: 20px; font-size: 14px; color: var(--muted); } .lg span { display: inline-flex; align-items: center; gap: 8px; }
 .two { gap: 24px 48px; } h4 { margin: 0; font: 600 16px var(--font-body); } .vs { gap: 14px; margin-top: 14px; } .vs li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 100px; gap: 14px; align-items: center; font-size: 15px; } .vs b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .db i { position: absolute; top: -1px; height: 3px; background: var(--mark); } .vs li span { font-family: var(--font-body); } .vs .dv { font-size: 14px; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; } .dv small { color: var(--muted); font-size: 13px; }
+.mk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; } .mk ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; font-size: 15px; } .mk li:first-child { font: 600 23px/1.15 var(--font-display); } .mk li small { color: var(--muted); font: 500 14px var(--font-body); white-space: nowrap; } .mk + .tcap { font-size: 13.5px; }
+@media (max-width: 859px) { .mk { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } .mk li:first-child { font-size: 20px; } }
 .foot { font-size: 13px; color: var(--muted); }
 @media (max-width: 859px) {
   .wrap { gap: 20px; } .tab { color: var(--muted); } .tabs { background: var(--surface); }
@@ -532,6 +535,141 @@ button.poster.pkb { position: relative; border: 0; font: inherit; cursor: pointe
 .fav4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .tile.still { cursor: default; } .tile.still:hover .tposter { outline: none; }
 @media (max-width: 599px) { .fav4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } }
 @media (min-width: 860px) and (max-width: 999px) { .tabs { gap: 18px; } .tiles { grid-template-columns: 1.3fr repeat(4, 1fr); } .stat { padding: 4px 14px; } }
+/* Privébioscoop: één beeld, één zin, de rest donker en stil. Wat minder belangrijk is, staat achter "Meer over deze film". */
+:root{--font-display:"Inter",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;--fw:600;--ls:-.03em;--big:64px}
+:root{--r:0px;--r-s:4px}
+h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight:var(--fw)!important;letter-spacing:var(--ls)}
+.holes{display:none}.sh,.rollhead h2,.tcard h3{font-size:34px!important;line-height:1.12}
+.hb,.acb{border:0;background:none}.hb{font-weight:500;font-size:15px}.acb{background:var(--surface)}.ra{border:0;font-size:26px;width:44px;height:44px;background:none}
+.tab{font-weight:500}.sub,.kb,.btn,.view{border-radius:6px}
+.ticket{background:none;overflow:visible;display:grid;border-radius:0}.tk-back{display:none!important}.tk-poster{background:none;overflow:visible;height:auto!important}.ticket .tk-front{box-shadow:none;border-radius:4px;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
+.tk-stub{background:none;border:0;padding:0}.tk-stub::before,.tk-stub::after{display:none}.tk-time{color:var(--fg)}.tk-small{font-size:15px}
+.kb{min-height:50px;font-size:16px!important}
+.imdbc,.tk-meta .imdbc{font:600 17px var(--font-body)!important;color:var(--gold)}.trate{font:600 15px var(--font-body)}
+.tag,.tag.hit,.pchip{background:none;padding:0;font-size:15px}.tags,.tk-chips{gap:4px 22px}.pchip{gap:9px}.ttl{font-size:17px;line-height:1.2}
+.card,.tcard{background:none!important;padding:0!important;border-radius:0}.big{font-size:32px!important;line-height:1.12}.mk li:first-child{font-weight:var(--fw)}
+.modal,.modal .card{background:var(--bg)}.modal .close{background:none;font-size:32px}.modal .ov{color:var(--fg);-webkit-line-clamp:12}.pkh{border-radius:4px}
+@media(min-width:860px){
+ .wrap{max-width:1200px;gap:44px}header{padding:18px 0;border-bottom:1px solid var(--line)}
+ .tonight{display:block}#hero{position:static}
+ .ticket{grid-template-columns:min(380px,calc((100vh - 250px)*.6667)) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:0 72px;padding:8px 0 0}
+ .tk-poster{grid-column:1;grid-row:1/5;display:block}.tk-body{grid-column:2;grid-row:1;align-self:end;padding:0;gap:18px}.tk-title{font-size:var(--big);line-height:1.02;max-width:12em}.tk-meta{font-size:17px;margin:0;gap:4px 18px}
+ .tk-stub{grid-column:2;grid-row:2;padding:38px 0 0;justify-content:flex-start;gap:40px;flex-wrap:nowrap;align-items:center}.tk-end{flex:none;gap:16px}.tk-small{max-width:128px}.tk-time{font-size:46px}.tk-btns{flex:none;gap:12px}.kb{padding:0 28px;flex:none}
+ .tk-rest{grid-column:2;grid-row:3;padding:34px 0 0;gap:12px;max-width:640px;font-size:15px}
+ #flow{padding:120px 0 60px;gap:120px}.because,#rolls{gap:120px!important}.because #stripSlot+#rolls{margin-top:-84px}.frame{width:200px}.frames{gap:28px}.roll{gap:22px}
+ .modal{padding:0}.modal .mwrap{width:min(1200px,100% - 80px);margin:0 auto;min-height:100vh;display:grid;align-items:center}.modal .card{grid-template-columns:min(420px,calc((100vh - 160px)*.6667)) minmax(0,1fr);gap:0 72px;padding:80px 0!important}.modal .card .poster{width:100%;align-self:start}
+ .modal .body{gap:22px;align-self:center;max-width:660px}.modal .top{flex-direction:column;gap:16px;padding:0!important}.modal .top h3{font-size:var(--big);line-height:1.02}.modal .top h3 small{font-size:17px;letter-spacing:0;font-weight:400}.modal .meta{font-size:17px}.modal .imdb{text-align:left;font-size:32px!important}.modal .imdb i{display:inline;margin-left:8px;font-size:15px}.modal .ov{font-size:17px}.modal .close{position:fixed;top:24px;right:32px}
+ .taste{gap:110px!important}.taste .tgrid{gap:110px 80px}.tcard{border-top:1px solid var(--line);padding-top:24px!important}.taste>.tgrid:first-child>.tcard:first-child{border:0;padding-top:0!important}.fav4{gap:28px!important}.stat:first-child b{font-size:84px;line-height:.9}.stat b,.stat:nth-child(3) b{font-size:38px}
+ #grid:not(.wall){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 56px}#grid:not(.wall) .card{grid-template-columns:200px minmax(0,1fr);gap:28px}#grid:not(.wall) .card .poster{width:200px}#grid .card .top{flex-direction:column;gap:10px}#grid .card .top h3{font-size:26px;line-height:1.1}#grid .card .imdb{text-align:left;font-size:22px}
+}
+@media(max-width:859px){
+ .wrap{gap:18px}.tabs{background:var(--bg);border-top:1px solid var(--line)}.tab[aria-current]{color:var(--accent-text)}
+ .ticket{grid-template-columns:auto minmax(0,1fr);gap:0 20px}.tk-poster{grid-column:1;grid-row:1;width:min(54vw,30svh)}.tk-stub{display:contents!important}.tk-end{grid-column:2;grid-row:1;align-self:end;flex-direction:column;align-items:flex-start;gap:2px;justify-content:flex-end}.tk-small{max-width:112px;line-height:1.35}.tk-time{font-size:min(40px,11vw)}
+ .tk-body{grid-column:1/-1;grid-row:2;padding:20px 0 0!important;gap:8px}.tk-title{font-size:34px;line-height:1.06}.tk-meta{margin:0}.tk-btns{grid-column:1/-1;grid-row:3;padding-top:18px}.tk-rest{grid-column:1/-1;grid-row:4;padding:28px 0 0}
+ .sh,.rollhead h2,.tcard h3{font-size:27px!important}.frame{width:150px}#flow,.because,#rolls,.tonight{gap:72px}.because #stripSlot+#rolls{margin-top:-44px}.taste{gap:52px!important}.taste .tgrid{gap:52px}.stat:first-child b{font-size:72px}
+ .modal{padding:0}.modal .mwrap{width:100%;margin:0}.modal .card{grid-template-columns:min(56vw,34svh) minmax(0,1fr);gap:0 20px;padding:56px 16px 40px!important}.modal .card .poster{width:100%;grid-column:1;grid-row:1}.modal .card .body{display:contents}.modal .card .body>*{grid-column:1/-1;margin-top:18px}.modal .card .body>.top{display:contents}
+ .modal .card .top>div:first-child{grid-column:1/-1;grid-row:2;margin-top:22px}.modal .card .top h3{font-size:34px;line-height:1.06;padding:0}.modal .card .top h3 small{font-weight:400;letter-spacing:0}.modal .card .imdb{grid-column:2;grid-row:1;align-self:end;font-size:44px!important;text-align:left}.modal .imdb i{font-size:15px;letter-spacing:0}.modal .close{position:fixed}.modal .ov{font-size:16.5px}.modal .card>.pkeuze{grid-column:1/-1}
+ #grid:not(.wall){gap:40px}
+}
+.why{margin:0;font-size:20px;line-height:1.4;color:var(--fg);max-width:28em;text-wrap:pretty}
+.ticket .tk-front{display:block}.gloed{display:none}.doek{display:block;width:100%;height:auto;object-fit:cover;position:relative;z-index:1}
+.ticket.still .tk-front{display:none}.ticket.still .tk-poster{position:relative}.ticket.still>*:not(.tk-poster){position:relative;z-index:2}.ticket:not(.still) .doek{display:none}
+[data-theme=dark] .ticket.still .gloed{display:block;position:absolute;z-index:0;left:4%;width:92%;top:18%;height:100%;object-fit:cover;filter:blur(70px) saturate(.8);opacity:.24}
+[data-theme=dark] body:has(#tonight:not([hidden]) .ticket.still){--bg:#070708;background:#070708}
+.strip{display:block;overflow:visible;padding:0;margin:0!important}.pickb{display:flex;min-width:0;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:16px;color:var(--muted)}
+.pickb select{max-width:100%;min-width:0;min-height:44px;padding:0 30px 0 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background-color:transparent;color:var(--fg);font:600 18px var(--font-body);cursor:pointer;text-overflow:ellipsis}.pickb option{background:var(--surface);color:var(--fg)}
+.kijk{margin:0;font-size:16px;color:var(--muted)}.kijk b{font-weight:600;color:var(--fg)}
+.meer{border-top:1px solid var(--line)}.meer>summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;cursor:pointer;font-weight:600;font-size:16px;list-style:none}.meer>summary::-webkit-details-marker{display:none}.meer>summary::after{content:"+";font-size:26px;font-weight:400;color:var(--muted)}.meer[open]>summary::after{content:"\2212"}
+.meer>div:not(.tgrid){display:flex;flex-direction:column;gap:20px;padding:8px 0 24px}.meer .prov{flex-direction:column;align-items:flex-start;gap:12px}.cijfers{border-bottom:1px solid var(--line)}.cijfers>summary{min-height:72px;font-size:20px}.cijfers>.tgrid{padding:32px 0 48px}
+.grid.wall .tyr,.frame .tyr{display:flex;gap:12px;font-size:15px}.trate{color:var(--gold);margin:0}.tile .ttl{font:600 16px/1.25 var(--font-body)!important;letter-spacing:-.01em}
+#makers{border-top:1px solid var(--line)}#makers h3{margin-bottom:6px}
+@media(min-width:860px){
+ [data-theme=dark] body:has(#tonight:not([hidden]) .ticket.still) header{border-color:transparent}
+ .ticket.still{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:0 48px;width:min(100%,(100vh - 360px)*1.9);min-width:780px;margin:0 auto;padding:0}
+ .ticket.still .tk-poster{grid-column:1/-1;grid-row:1;width:100%}.doek{aspect-ratio:1.9;border-radius:3px}
+ .ticket.still .tk-body{grid-column:1;grid-row:2;align-self:start;padding:30px 0 0;gap:10px}.ticket.still .tk-title{font-size:46px}.ticket.still .why{margin-top:8px}
+ .ticket.still .tk-stub{grid-column:2;grid-row:2;padding:34px 0 0;flex-direction:column;align-items:flex-end;gap:20px}.ticket.still .tk-small{max-width:none}.ticket.still .tk-time{font-size:32px}.ticket.still .tk-end{align-items:baseline;gap:12px}
+ .grid.wall{grid-template-columns:repeat(5,minmax(0,1fr));gap:44px 28px}.grid.wall>.card{grid-column:1/-1;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-bottom:28px!important}.grid.wall>.card .poster{width:200px}
+ .mk li:first-child{font-size:26px;line-height:1.15}.mk{gap:44px 36px}#makers h3{font-size:40px!important}
+}
+@media(min-width:1000px){.mk{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:859px){
+ .why{font-size:18px}.ticket.still{display:flex;flex-direction:column}.ticket.still .tk-poster{width:auto;margin:0 -16px}.doek{aspect-ratio:1.55}
+ .ticket.still .tk-body{padding:18px 0 0!important}.ticket.still .why{margin-top:6px}.ticket.still .tk-stub{display:flex!important;flex-direction:column;align-items:stretch;gap:12px;padding:14px 0 0!important}.ticket.still .tk-end{flex-direction:row;align-items:baseline;justify-content:space-between;width:100%;align-self:stretch}.ticket.still .tk-small{max-width:none}.ticket.still .tk-time{font-size:26px}.ticket.still .tk-btns{padding:0}
+ .grid.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}.grid.wall>.card{grid-column:1/-1}#makers h3{font-size:30px!important}
+}
+.wie{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--muted);font:400 15px/1.35 var(--font-body);text-align:left;cursor:pointer}.wie u{color:var(--fg);text-decoration-color:var(--muted);text-underline-offset:4px;white-space:nowrap}.wie span{margin-right:6px}.wie:hover u{text-decoration-color:var(--fg)}
+.cntl{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.count{align-items:center}
+#acct .mwrap,#quiz .mwrap,#fdet .mwrap{width:min(560px,100%);margin:0 auto}#quiz .mwrap{width:min(440px,100%)}#acct,#fdet,#quiz{padding:16px}
+#fdet{background:rgba(8,8,9,.82);border-radius:0;border:0;display:flex;flex-direction:row}#fdet[hidden]{display:none}#fdet .acard{gap:24px;background:var(--surface)}#fdet .group{padding:0;background:none}#fdet .group[hidden]{display:none}#fdet .fend{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px}#fdet .filters{grid-template-columns:1fr 1fr;gap:16px}
+.speel{position:absolute;z-index:3;left:20px;bottom:20px;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 20px 0 8px;border:0;border-radius:99px;background:rgba(10,10,11,.72);color:#fff;font:600 15px var(--font-body);cursor:pointer;backdrop-filter:blur(14px)}.speel i,.tvoor i{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}.speel i::after,.tvoor i::after{content:"";margin-left:3px;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:#0b0b0c}.speel:hover{background:rgba(10,10,11,.9)}
+.tk-poster{position:relative}.tvoor{align-self:flex-start;justify-self:start;display:flex;align-items:center;gap:18px;padding:0;border:0;background:none;color:var(--fg);font:600 16px var(--font-body);cursor:pointer;text-align:left}.tvoor span{position:relative;display:block;width:200px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--surface-2)}.tvoor img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;transition:transform .4s}.tvoor:hover img{transform:scale(1.04)}.tvoor i{position:absolute;inset:0;margin:auto}
+.speler{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;animation:doekaan .5s ease}.speler[hidden]{display:none}#tbox{width:min(100vw,(100vh - 130px)*1.7778);aspect-ratio:16/9;background:#000}#tbox iframe{width:100%;height:100%;border:0;display:block}.speler p{margin:0;padding:0 16px;color:#a5a2a8;font-size:14px;text-align:center}.speler a{color:#fff}.speler .close{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border:0;background:none;color:#fff;font-size:32px;cursor:pointer}
+@keyframes doekaan{from{opacity:0}}@media(prefers-reduced-motion:reduce){.speler{animation:none}}
+@media(min-width:860px){.ticket.still .wie{align-self:flex-end;text-align:right;margin-top:-12px;max-width:22em}.ticket:not(.still) .tk-stub{flex-wrap:wrap}.ticket:not(.still) .wie{flex-basis:100%;margin-top:-22px}.grid.wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 32px}}
+@media(max-width:859px){.doek{aspect-ratio:1.8}.ticket:not(.still) .wie{grid-column:1/-1;grid-row:4}.ticket .wie{margin:-6px 0 -8px}.speel{left:16px;bottom:14px}.ticket:not(.still) .speel{left:8px;bottom:8px}#fdet{align-items:flex-end;padding:0}#fdet .mwrap{width:100%}#fdet .acard{border-radius:20px 20px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+#fdet .mwrap,#acct .mwrap,#quiz .mwrap{position:relative;display:block;min-height:0}#fdet .close,#acct .close,#quiz .close{position:absolute;top:14px;right:14px}#fdet .mwrap{margin:auto}
+#fdet #surprise{grid-column:1/-1;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px}#fdet .check{align-self:center}
+.card.pick{border:0;outline:0;box-shadow:none}.grid.wall>.card{border-bottom:1px solid var(--line)}
+@media(min-width:860px){#tbox{width:min(100vw - 160px,(100vh - 150px)*1.7778)}}
+@media(max-width:859px){#fdet .mwrap{margin:auto 0 0}}
+@media(max-width:345px){.seg button{padding:0 9px;font-size:14px}.ticket .tk-title{font-size:28px}.ticket .why{font-size:16px}.doek{aspect-ratio:2.1}.ticket .tk-small{font-size:13px}}
+.regel{color:var(--muted);font-size:16px}.regel b{color:var(--fg);font-weight:600}.top .regel{margin:8px 0 2px}.modal .regel{font-size:17px;margin-top:12px}@media(min-width:860px){.ticket.still .tk-title{font-size:52px}}@media(max-width:859px){.regel{font-size:15px}}
+/* Eén film tegelijk: de scènes onder het beginscherm */
+.kort{display:none}body{overflow-x:clip}#tonight:has(.kies) #stripSlot{display:none}
+.kies{position:relative;display:inline}.kies u{text-decoration-thickness:1.5px;text-decoration-color:var(--accent);text-underline-offset:5px}.kies select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.kies select option{color:#111;background:#fff}.kies:focus-within{outline:2px solid var(--fg);outline-offset:5px}
+.zaal{min-width:0}.zs{position:relative;width:100vw;margin-left:calc(50% - 50vw);background:#000;color:#fff}.zs h2{margin:0}.zr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.zr::-webkit-scrollbar{display:none}.zf{position:relative;flex:none;scroll-snap-align:start;cursor:pointer}
+.zb{position:relative;display:block;overflow:hidden;background:#000}.zb img{display:block;width:100%;height:100%;object-fit:cover}.zb .vaag{filter:blur(34px) brightness(.5);transform:scale(1.25)}.zb .heel{position:absolute;inset:0;margin:auto;width:auto;height:88%;aspect-ratio:2/3;border-radius:4px}
+.zt{display:flex;flex-direction:column;align-items:flex-start}.zn{padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font:600 22px/1.15 var(--font-display);letter-spacing:-.03em;text-wrap:balance}.zs .regel{color:#b9b5bb}.zs .regel b,.zs .why{color:#fff}.regel em{font-style:normal;font-weight:600;color:#e2b84f;margin-left:10px}
+.zc{display:flex;align-items:center;gap:24px}.alles{min-height:44px;padding:0;border:0;background:none;color:#fff;font:600 15px var(--font-body);text-decoration:underline;text-decoration-color:#77737a;text-underline-offset:5px;cursor:pointer}.zp{display:flex;gap:8px}.zp button{width:48px;height:48px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font:400 24px/1 var(--font-body);cursor:pointer}.zp button:hover{border-color:#fff}
+.zaal>.wall{margin-top:32px}.zaal>.wall[hidden]{display:none}
+@media(min-width:860px){
+ header{box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+ #flow{padding:72px 0 60px;gap:0}.because,#rolls{gap:0!important}.because #stripSlot+#rolls{margin-top:0}.zaal>.wall{margin:48px 0 72px}.zaal{--rand:max(40px,calc(50vw - 600px))}.zaal+.zaal,.because .zaal:first-child{margin-top:28px}
+ .zs{height:clamp(480px,74vh,760px)}.zr{height:100%;overflow:hidden}.zf{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}.zf:not(.aan):not(.klaar){display:none}.zf.aan{opacity:1;visibility:visible;transition:opacity 1.3s ease .35s,visibility 0s}.zt{transition:opacity .4s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.zf:not(.aan) .zt{opacity:0;transform:translateY(10px)}.zf.aan .zt{transition-delay:.9s}.zb{position:absolute;inset:0 0 0 22%}.zb::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 78%,rgba(0,0,0,.7))}.zb{-webkit-mask-image:linear-gradient(90deg,transparent 1%,rgba(0,0,0,.14) 14%,rgba(0,0,0,.7) 34%,#000 52%);mask-image:linear-gradient(90deg,transparent 1%,rgba(0,0,0,.14) 14%,rgba(0,0,0,.7) 34%,#000 52%)}.zb .heel{right:14%;left:auto}
+ .zs h2{position:absolute;z-index:3;left:var(--rand);top:44px;max-width:300px;text-wrap:balance;font-size:20px;line-height:1.35;font-weight:600;letter-spacing:-.015em}
+ .zt{position:absolute;z-index:2;left:var(--rand);bottom:112px;width:min(400px,36vw);gap:12px}.zn{font-size:clamp(34px,3.4vw,50px);line-height:1.02;letter-spacing:-.04em}.zn.lang{font-size:clamp(28px,2.6vw,38px);line-height:1.06}.zs .why{font-size:18px}.zk{margin-top:10px;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:#fff;color:#0b0b0c}
+ .zc{position:absolute;z-index:3;left:var(--rand);right:var(--rand);bottom:36px;justify-content:space-between}
+}
+@media(max-width:859px){
+ .zs h2{padding:0 16px 14px;font-size:15px;line-height:1.35;font-weight:600;letter-spacing:-.01em}.zs{background:none;color:var(--fg)}.zs .regel{color:var(--muted)}.zs .regel b,.zs .why,.alles{color:var(--fg)}.regel em{color:var(--gold)}
+ .zr{gap:6px}.zf{width:calc(100vw - 30px)}.zb{aspect-ratio:1.55}.zt{padding:14px 16px 0;gap:4px}.zs .why{font-size:14.5px;line-height:1.45;margin-top:5px}.zk,.zp{display:none}.zc{padding:4px 16px 0}.alles{font-size:13.5px}.zaal>.wall{margin-top:16px}
+}
+/* telefoon: kleiner, meer lucht, minder tegelijk */
+@media(max-width:859px){
+.logo{font-size:20px!important}#abtn{width:44px;height:44px;font-size:13px;background:none;position:relative;z-index:0}#abtn::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--surface-2);z-index:-1}.tab{font-size:11px!important}.tab svg{width:21px;height:21px}
+#flow{padding-top:64px;gap:64px}.because,#rolls,.tonight{gap:64px!important}
+.regel{font-size:13.5px}.why{font-size:15.5px;line-height:1.45}
+.ticket.still .doek{aspect-ratio:1.25}.speel{min-height:44px;font-size:13px;padding:0 14px 0 6px;gap:9px;background:rgba(10,10,11,.5)}.speel i{width:28px;height:28px}
+.ticket .tk-title{font-size:27px;letter-spacing:-.03em}.ticket.still .tk-body{padding-top:20px!important;gap:6px}.ticket.still .why{margin-top:8px}
+.ticket.still .tk-stub{flex-direction:row!important;align-items:center;justify-content:space-between;padding-top:20px!important;flex-wrap:wrap}.ticket.still .tk-btns{display:flex;width:auto;justify-content:flex-end;flex-direction:row-reverse;align-items:center;gap:20px;order:0}.ticket .tk-btns .kb{min-height:44px;font-size:14.5px;padding:0 20px;flex:none}.ticket .tk-btns .kb:not(.solid){border:0;background:none;padding:0;color:var(--fg);text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:5px}
+.ticket.still .tk-end{width:auto;order:1;flex-direction:column;align-items:flex-end;gap:0;align-self:center}.ticket.still .tk-small{font-size:12px}.ticket.still .lang{display:none}.ticket.still .kort{display:inline}.ticket.still .tk-time{font-size:16px;letter-spacing:0}.ticket .wie{order:2;flex-basis:100%;margin:14px 0 0;font-size:13px}
+.grid.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}.grid.wall>.tile .ttl{display:none!important}.grid.wall .tyr{font-size:12.5px;margin-top:-2px}
+.modal .card{grid-template-columns:132px minmax(0,1fr);gap:0 16px}.modal .card .top h3{font-size:26px}.modal .card .imdb{font-size:27px!important}.modal .imdb i{font-size:12px}.modal .regel{font-size:14px;margin-top:8px}.modal .meta{font-size:13.5px}.modal .ov{font-size:15px;line-height:1.55}
+.sh,.rollhead h2,.tcard h3,#makers h3{font-size:21px!important}.fav4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}.fav4 .ttl,.fav4 .tyr{display:none!important}.stat:first-child b{font-size:52px}.stat b,.stat:nth-child(3) b{font-size:28px}
+}
+
+/* Sfeer: elke film gloeit zacht door in het donker. Lichtere koppen en een stille knop. */
+.zg{position:absolute;z-index:0;max-width:none;object-fit:cover;pointer-events:none;filter:blur(80px) saturate(1.35) brightness(.4);opacity:.62}
+.zb,.zt{z-index:1}.zn,.ticket .tk-title,.modal .card .top h3{font-weight:500}.zs h2{font-weight:500}
+.ticket .tk-btns .kb.solid,.modal .kb.solid{background:var(--fg);color:var(--bg);border-color:transparent}
+@media(min-width:860px){.zr{overflow:visible!important}[data-theme=dark] .zs{background:none}.zg{inset:-9% 0;width:100%;height:118%;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}[data-theme=light] .zs{overflow:hidden}.zb{background:none!important}.zaal+.zaal,.because .zaal:first-child{margin-top:84px!important}.zk{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.26)!important;backdrop-filter:blur(12px)}.zk:hover{background:rgba(255,255,255,.18)!important}}
+@media(max-width:859px){.zg{inset:0;width:100%;height:100%;filter:blur(34px) saturate(1.1) brightness(.5);opacity:.42;-webkit-mask-image:linear-gradient(#000 45%,transparent 96%);mask-image:linear-gradient(#000 45%,transparent 96%)}[data-theme=light] .zg{display:none}.zf{overflow:hidden}.zt{position:relative}}
+/* Zoeken */
+.zbalk input::-webkit-search-cancel-button{opacity:.55;transform:scale(.7)}
+.zoekb{display:grid;place-items:center;background:none;color:var(--fg)}.zoek{position:fixed;inset:0;z-index:48;overflow-y:auto;background:var(--bg);color:var(--fg);animation:doekaan .3s ease}.zoek[hidden]{display:none}[data-theme=dark] .zoek{background:#070708}.zoekin{width:min(820px,100% - 32px);margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 0 80px}
+.zbalk{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:20px;padding:12px 0;background:inherit;border-bottom:1px solid var(--line)}[data-theme=dark] .zbalk{background:#070708}[data-theme=light] .zbalk{background:var(--bg)}.zbalk input{flex:1;min-width:0;min-height:56px;padding:0;border:0;outline:0;background:none;color:var(--fg);font:500 clamp(22px,3.4vw,38px)/1.2 var(--font-display);letter-spacing:-.03em;-webkit-appearance:none;appearance:none}.zbalk input::placeholder{color:var(--muted);opacity:.7}.zbalk:focus-within{border-color:var(--fg)}.zsluit,.zterug{min-height:44px;padding:0;border:0;background:none;color:var(--muted);font:500 15px var(--font-body);cursor:pointer}.zsluit:hover,.zterug:hover{color:var(--fg)}
+.zsub{margin:20px 0 0;color:var(--muted);font-size:15px;line-height:1.5}.zsub a{color:var(--fg);text-underline-offset:4px}.zmeer{margin-top:28px}.zkopje{margin:34px 0 8px;font:500 14px var(--font-body);color:var(--muted);letter-spacing:0}.zkop{margin:10px 0 0;font:500 clamp(28px,4vw,44px)/1.1 var(--font-display);letter-spacing:-.035em}.zterug{margin-top:14px}.zkop+.zsub{margin:8px 0 22px}
+.zmens,.zrij{display:flex;width:100%;align-items:center;gap:18px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);text-align:left;cursor:pointer;font-family:var(--font-body)}.zmens{justify-content:space-between;min-height:52px}.zmens b,.ztxt b{font-size:17px;font-weight:600;letter-spacing:-.015em}.zmens span{color:var(--muted);font-size:14px;text-align:right}.zpos{flex:none;width:52px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;background:var(--surface-2)}.zpos img{display:block;width:100%;height:100%;object-fit:cover}.ztxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ztxt .regel{font-size:14px}.zst{font-size:13.5px;color:var(--muted)}.zrij em{font-style:normal;font-weight:600;color:var(--gold);font-size:15px}.zrij:hover b,.zmens:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+/* Beweging als in de zaal: het doek licht op en het beeld komt heel langzaam dichterbij. */
+.ticket.still .tk-poster{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.doek{animation:doekaan 1.2s ease both,dichterbij 16s ease-out both}.zs.zicht .bb{animation:dichterbij 16s ease-out both}@media(min-width:860px){.zs.zicht .zf:not(.aan) .bb{animation-play-state:paused}}@keyframes dichterbij{from{transform:scale(1)}to{transform:scale(1.07)}}}
+@media(prefers-reduced-motion:reduce){.zf,.zf.aan,.zt{transition:none!important}}
+/* Rijen komen zacht in beeld bij het scrollen; niet voor wie minder beweging wil. */
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+ .roll,.zs,.taste .tcard,.tiles{animation:opkomen linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+ @keyframes opkomen{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+} }
 </style>
 
 </head>
@@ -542,12 +680,11 @@ button.poster.pkb { position: relative; border: 0; font: inherit; cursor: pointe
     <nav class="tabs" id="tabs" aria-label="Menu">
       <button class="tab" type="button" data-t="you"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.500a1.5 1.5 0 0 0 0-3z"/><path d="M14.500 7v10" stroke-dasharray="2 2"/></svg>Vanavond</button>
       <button class="tab" type="button" data-t="wl"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.500h12v17l-6-4-6 4z"/></svg>Watchlist</button>
-      <button class="tab" type="button" data-t="disc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>Ontdek</button>
+      <button class="tab" type="button" data-t="disc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M15.600 8.400l-2.100 5.100-5.100 2.100 2.100-5.100z"/></svg>Ontdek</button>
       <button class="tab" type="button" data-t="taste"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Mijn smaak</button>
     </nav>
     <div class="hbtns">
-      <button class="hb" id="fbtn" type="button" aria-expanded="false" aria-controls="fdet" aria-label="Filters"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="hl2">Filters</span><i id="fdot" hidden></i></button>
-      <button class="hb" id="gbtn" type="button" aria-pressed="false" aria-label="Samen kijken"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c0-3.300 2.700-5 6-5s6 1.700 6 5"/><path d="M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14.300c2.100.6 3.500 2.200 3.500 4.700"/></svg><span class="hl2">Samen kijken</span></button>
+      <button class="acb zoekb" id="zbtn" type="button" aria-haspopup="dialog" aria-label="Zoeken"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button class="acb" id="abtn" type="button" aria-haspopup="dialog" aria-label="Instellingen">?</button>
     </div>
   </header>
@@ -569,11 +706,48 @@ button.poster.pkb { position: relative; border: 0; font: inherit; cursor: pointe
   <div class="views" id="views" role="group" aria-label="Weergave"></div>
 
   <section class="strip-wrap" aria-label="Laatst gekeken">
-    <h2 class="sh">Verder op een film die je zag</h2>
     <div class="strip" id="strip"></div>
   </section>
 
-  <section class="fdet" id="fdet" aria-label="Filters" hidden>
+
+
+
+  <section class="taste" id="taste" hidden></section>
+
+  <section class="tonight" id="tonight" hidden>
+    <div id="active"></div>
+    <div id="hero"></div>
+    <div id="flow"><div id="rollA"></div><div class="because"><div id="stripSlot"></div><div id="rolls"></div></div></div>
+  </section>
+
+  <div class="count"><div class="cntl"><div class="cnt" id="count"></div><button class="wie" type="button" aria-haspopup="dialog"></button></div>
+    <div class="field" id="sortField"><label for="sort">Sorteer op</label>
+      <select id="sort"><option value="fit">Beste match</option><option value="imdb">Rating</option><option value="awards">Awards</option><option value="new">Nieuwste</option><option value="added">Laatst toegevoegd aan watchlist</option></select></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <button class="btn ghost more" id="more" type="button" hidden>Toon meer</button>
+  <p class="foot">Streaminggegevens: JustWatch via TMDB. Films en posters: TMDB. Ratings en awards: IMDb via OMDb. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</div>
+
+<div class="zoek" id="zoek" role="dialog" aria-modal="true" aria-label="Zoeken" hidden><div class="zoekin">
+  <div class="zbalk"><input id="zq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Film, regisseur, acteur…" aria-label="Zoek een film of iemand die eraan meewerkte"><button class="zsluit" id="zclose" type="button">Sluiten</button></div>
+  <div id="zres" aria-live="polite"></div></div></div>
+<div class="modal" id="fdet" role="dialog" aria-modal="true" aria-labelledby="fh" hidden><div class="mwrap"><button class="close" id="fclose" type="button" aria-label="Sluiten">&times;</button><div class="acard">
+  <h2 id="fh">Filters</h2>
+  <div class="srow" id="whorow"><span id="swho">Kijken</span><div class="seg" role="group" aria-labelledby="swho" id="whoseg"><button type="button" data-v="you">Alleen</button><button type="button" data-v="grp">Samen</button></div></div>
+  <section class="group" id="group" hidden aria-label="Wie kijkt er mee">
+    <div class="people" id="people"></div>
+    <details class="addf">
+      <summary>Vriend toevoegen</summary>
+      <div class="addrow">
+        <div class="field"><label class="label" for="fname">Naam</label><input id="fname" type="text" maxlength="24" autocomplete="off"></div>
+        <div class="field"><label class="label" for="fexport">Letterboxd-export (zip of CSV's)</label><input id="fexport" type="file" accept=".zip,.csv" multiple></div>
+        <div class="field"><label class="label" for="fphoto">Foto (optioneel)</label><input id="fphoto" type="file" accept="image/*"></div>
+        <button class="btn" id="fadd" type="button">Toevoegen</button>
+      </div>
+      <p class="help" id="fhelp">De export en foto blijven alleen in jouw browser. Een vriend kan zijn export zelf sturen.</p>
+    </details>
+  </section>
   <section id="modesSec" style="display:flex;flex-direction:column;gap:10px">
     <div class="modes" id="modes" role="group" aria-label="Soort aanbeveling"></div>
     <p class="mode-hint" id="hint"></p>
@@ -590,40 +764,10 @@ button.poster.pkb { position: relative; border: 0; font: inherit; cursor: pointe
     <label class="check" id="awField"><input type="checkbox" id="onlyAw"> Alleen met awards</label>
     <button class="surprise" id="surprise" type="button">Verras me</button>
   </section>
-  </section>
+  <div class="pbtns fend"><button class="btn ghost" id="fclear" type="button">Wis filters</button><button class="btn" id="fdone" type="button">Klaar</button></div>
+</div></div></div>
 
-
-  <section class="group" id="group" hidden aria-label="Samen kijken">
-    <div class="label">Wie kijkt er mee</div>
-    <div class="people" id="people"></div>
-    <details class="addf">
-      <summary>Vriend toevoegen</summary>
-      <div class="addrow">
-        <div class="field"><label class="label" for="fname">Naam</label><input id="fname" type="text" maxlength="24" autocomplete="off"></div>
-        <div class="field"><label class="label" for="fexport">Letterboxd-export (zip of CSV's)</label><input id="fexport" type="file" accept=".zip,.csv" multiple></div>
-        <div class="field"><label class="label" for="fphoto">Foto (optioneel)</label><input id="fphoto" type="file" accept="image/*"></div>
-        <button class="btn" id="fadd" type="button">Toevoegen</button>
-      </div>
-      <p class="help" id="fhelp">De export en foto blijven alleen in jouw browser. Een vriend kan zijn export zelf sturen.</p>
-    </details>
-  </section>
-
-  <section class="taste" id="taste" hidden></section>
-
-  <section class="tonight" id="tonight" hidden>
-    <div id="active"></div>
-    <div id="hero"></div>
-    <div id="flow"><div id="rollA"></div><div class="because"><div id="stripSlot"></div><div id="rolls"></div></div></div>
-  </section>
-
-  <div class="count"><div class="cnt" id="count"></div>
-    <div class="field" id="sortField"><label for="sort">Sorteer op</label>
-      <select id="sort"><option value="fit">Beste match</option><option value="imdb">Rating</option><option value="awards">Awards</option><option value="new">Nieuwste</option><option value="added">Laatst toegevoegd aan watchlist</option></select></div>
-  </div>
-  <div class="grid" id="grid"></div>
-  <button class="btn ghost more" id="more" type="button" hidden>Toon meer</button>
-  <p class="foot">Streaminggegevens: JustWatch via TMDB. Films en posters: TMDB. Ratings en awards: IMDb via OMDb. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-</div>
+<div class="speler" id="trailer" role="dialog" aria-modal="true" aria-label="Trailer" hidden><div id="tbox"></div><p>De trailer speelt via YouTube. <a id="tlink" target="_blank" rel="noopener">Openen op YouTube</a></p><button class="close" id="tclose" type="button" aria-label="Sluiten">&times;</button></div>
 
 <div class="modal" id="acct" role="dialog" aria-modal="true" aria-label="Instellingen" hidden><div class="mwrap"><button class="close" id="aclose" type="button" aria-label="Sluiten">&times;</button><div class="acard">
   <h2>Instellingen</h2>
@@ -684,6 +828,47 @@ const TEXT = { en: {
   "Vanavond": "Tonight",
   "Ontdek": "Discover",
   "Mijn smaak": "My taste",
+  "Verder op": "More like",
+  "Kijken": "Watching",
+  "Alleen": "Alone",
+  "Samen": "Together",
+  "Klaar": "Done",
+  "Jouw avond": "Your evening",
+  "Je kijkt alleen": "Watching alone",
+  "Je kijkt samen": "Watching together",
+  "Je kijkt met {0}": "Watching with {0}",
+  "alle films": "all films",
+  "Aanpassen": "Change",
+  "Trailer van {0}": "Trailer for {0}",
+  "Bekijk de trailer": "Watch the trailer",
+  "De trailer speelt via YouTube.": "The trailer plays through YouTube.",
+  "Openen op YouTube": "Open on YouTube",
+  "Je vond {0} goed. Deze is ook van {1}.": "You liked {0}. This one is also by {1}.",
+  "Je gaf {0} {1} sterren. Deze is ook van {2}.": "You gave {0} {1} stars. This one is also by {2}.",
+  "Van {0}, net als {1}. Die gaf je {2} sterren.": "By {0}, who also made {1}. You gave that one {2} stars.",
+  "Je zag {0}. Deze is ook van {1}.": "You watched {0}. This one is also by {1}.",
+  "Films van {0} geef je gemiddeld {1} sterren. Deze wacht nog op je watchlist.": "You give films by {0} {1} stars on average. This one is still waiting on your watchlist.",
+  "Je geeft {0} gemiddeld {1} sterren, en deze heb je nog tegoed.": "You give {0} {1} stars on average, and you still have this one to look forward to.",
+  "Films van {0} geef je gemiddeld {1} sterren. Deze zag je nog niet.": "You give films by {0} {1} stars on average. You haven't seen this one yet.",
+  "Je geeft {0} gemiddeld {1} sterren, en deze ontbreekt nog.": "You give {0} {1} stars on average, and this is one you've missed.",
+  "Je vond {0} goed. Deze ligt daar dichtbij.": "You liked {0}. This one is close to it.",
+  "Je gaf {0} {1} sterren. Deze ligt daar dichtbij.": "You gave {0} {1} stars. This one is close to it.",
+  "Voor wie {0} {1} sterren gaf, zoals jij.": "For someone who gave {0} {1} stars, like you did.",
+  "Je zag {0}. Deze ligt daar dichtbij.": "You watched {0}. This one is close to it.",
+  "Je zette deze in {0} op je watchlist.": "You added this to your watchlist in {0}.",
+  "Deze wacht al sinds {0} op je watchlist.": "This one has been on your watchlist since {0}.",
+  "Deze staat nog op je watchlist.": "This one is still on your watchlist.",
+  "Te zien bij": "Watch on",
+  "Niet inbegrepen bij een abonnement": "Not included with a subscription",
+  "Meer over deze film": "More about this film",
+  "Alle cijfers en grafieken": "All numbers and charts",
+  "Regie": "Directing",
+  "Favoriete makers": "Favourite filmmakers",
+  "Camera": "Cinematography",
+  "Muziek": "Music",
+  "Acteurs": "Actors",
+  "Scenario": "Screenplay",
+  "Studio's": "Studios",
   "Samen kijken": "Watch together",
   "Films laden…": "Loading films…",
   "Wie kijkt er?": "Who's watching?",
@@ -841,6 +1026,32 @@ const TEXT = { en: {
   "Begin je nu, dan ben je klaar om": "Start now and you'll finish at",
   "Andere": "Another",
   "Waar kijken": "Where to watch",
+  "Alle {0} films": "All {0} films",
+  "Bekijk de film": "See the film",
+  "Zoeken": "Search",
+  "Film, regisseur, acteur…": "Film, director, actor…",
+  "Zoek een film of iemand die eraan meewerkte": "Search for a film or someone who worked on it",
+  "muziek": "music",
+  "camera": "cinematography",
+  "acteur": "actor",
+  "scenario": "screenplay",
+  "studio": "studio",
+  "regie": "director",
+  "Gezien, jij gaf {0}": "Seen, you gave it {0}",
+  "Gezien": "Seen",
+  "Je zag er {0} van de {1}, gemiddeld {2} sterren.": "You have seen {0} of {1}, {2} stars on average.",
+  "Je zag er {0} van de {1}.": "You have seen {0} of {1}.",
+  "{0} films in CineCue. Je zag er nog geen.": "{0} films in CineCue. You haven't seen any yet.",
+  "Zoek in {0} films, en op regisseurs, acteurs, componisten, camera, scenario en studio's.": "Search {0} films, plus directors, actors, composers, cinematographers, writers and studios.",
+  "Mensen en studio's": "People and studios",
+  "Films": "Films",
+  "Films waaraan {0} meewerkte": "Films {0} worked on",
+  "1 film": "1 film",
+  "{0} films": "{0} films",
+  "Niets gevonden in CineCue.": "Nothing found in CineCue.",
+  "Staat je film er niet bij?": "Can't find your film?",
+  "Lijst sluiten": "Close the list",
+  "Klaar om": "Ends at",
   "Geen aanbevelingen gevonden": "No recommendations found",
   "Geen films van je watchlist die je nu kunt streamen": "No films from your watchlist that you can stream right now",
   "Geen populaire films van deze week": "No popular films this week",
@@ -848,7 +1059,6 @@ const TEXT = { en: {
   "Ergens te kijken": "Available anywhere",
   "Terug": "Back",
   "Verder": "Next",
-  "Filters actief": "Active filters",
   "Wis filters": "Clear filters",
   "Geen enkele film past bij al deze filters samen. Hieronder zie je daarom films zonder filters.": "No film matches all of these filters together. So below you see films without filters.",
   "Geen films gevonden": "No films found",
@@ -991,7 +1201,7 @@ const VIEWS = {
 };
 // Onder elk menu-item hangen een of meer weergaven; Samen kijken hoort bij Vanavond.
 const TABS = { you: ["you", "grp"], wl: ["wl"], disc: ["tr", "np", "soon"], taste: ["taste"] };
-let lastDisc = "tr", filtersOpen = false;
+let lastDisc = "tr";
 const MODES = {
   all:  { name: L("Alles"), hint: L("Combineert regisseur, thema, genre en tips bij je geselecteerde film.") },
   dir:  { name: L("Zelfde regisseur"), hint: L("Films van dezelfde regisseur als je geselecteerde film.") },
@@ -1313,34 +1523,61 @@ function tonightPool(F) {
   }
   return out;
 }
+// De regel onder een titel: regisseur, land en jaar.
+let LANDEN = null; try { LANDEN = new Intl.DisplayNames([LANG], { type: "region", style: "short" }); } catch (e) {}
+const land = c => { try { return /^[A-Z]{2}$/.test(c.co || "") && LANDEN ? LANDEN.of(c.co) : ""; } catch (e) { return ""; } };
+const filmLine = c => { const p = [land(c), c.y].filter(Boolean).join(", "); return `${c.d.length ? `<b>${esc(c.d.slice(0, 2).join(", "))}</b> ` : ""}${esc(p)}`; };
+// Eén persoonlijke zin bij een film. Zegt alleen wat echt uit je eigen gegevens volgt; zonder goede reden staat er niets.
+function whyLine(r) {
+  const c = r.c, x = r.f.x, b = r.f.b, wl = P.wl.has(c.id), out = [], own = b && P.watched.get(b.id);
+  const liked = b && !P.quiz && own && own.r >= 4 ? dec(own.r) : null, dir = x.dirs[0];
+  if (dir && b) {
+    if (P.quiz) out.push(L`Je vond ${b.t} goed. Deze is ook van ${dir}.`);
+    else if (liked) out.push(L`Je gaf ${b.t} ${liked} sterren. Deze is ook van ${dir}.`, L`Van ${dir}, net als ${b.t}. Die gaf je ${liked} sterren.`);
+    else out.push(L`Je zag ${b.t}. Deze is ook van ${dir}.`);
+  } else if (r.taste) {
+    const w = r.taste.who, a = fmt1(r.taste.avg);
+    if (wl) out.push(L`Films van ${w} geef je gemiddeld ${a} sterren. Deze wacht nog op je watchlist.`, L`Je geeft ${w} gemiddeld ${a} sterren, en deze heb je nog tegoed.`);
+    else if (!P.watched.has(c.id)) out.push(L`Films van ${w} geef je gemiddeld ${a} sterren. Deze zag je nog niet.`, L`Je geeft ${w} gemiddeld ${a} sterren, en deze ontbreekt nog.`);
+  } else if (x.rec && b) {
+    if (P.quiz) out.push(L`Je vond ${b.t} goed. Deze ligt daar dichtbij.`);
+    else if (liked) out.push(L`Je gaf ${b.t} ${liked} sterren. Deze ligt daar dichtbij.`, L`Voor wie ${b.t} ${liked} sterren gaf, zoals jij.`);
+    else out.push(L`Je zag ${b.t}. Deze ligt daar dichtbij.`);
+  } else if (wl) {
+    const d = P.wlDate.get(c.id), t = d ? Date.parse(d) : NaN;
+    if (t) { const m = new Date(t).toLocaleDateString(LOC, { month: "long", year: "numeric", timeZone: "UTC" }); out.push(L`Je zette deze in ${m} op je watchlist.`, L`Deze wacht al sinds ${m} op je watchlist.`); }
+    else out.push(L("Deze staat nog op je watchlist."));
+  }
+  return out.length ? out[c.id % out.length].replace(/([.?!])\.(?= |$)/g, "$1") : "";
+}
+// Filmbeeld zonder tekst (bd) voor op het doek. Zonder beeld, of als het niet laadt, staat de poster er.
+const still = c => SITE && PPATH.test(c.bd || "") ? c.bd : null;
+document.addEventListener("error", e => { if (e.target.classList && e.target.classList.contains("doek")) e.target.closest(".ticket").classList.remove("still"); else if (e.target.classList && e.target.classList.contains("bb")) { const c = byId.get(+e.target.dataset.id); e.target.parentNode.innerHTML = c ? geenBeeld(c) : ""; } else if (e.target.closest && e.target.closest(".tvoor")) e.target.hidden = true; }, true);
+// Per film het beste liggende beeld: een bekeken en goedgekeurde uitsnede van een poster, anders het filmbeeld, anders niets (dan staat de gewone poster er).
+// UITSNEDE: TMDB-nummer -> [poster, begin van de uitsnede als deel van de hoogte (bij verhouding 1,9), 1 = ook liever dan het filmbeeld]
+const UITSNEDE = {"76341":["/bkDnNt0SOBJHXybCvkaQy7VHvm4.jpg",0.092,1],"510":["/wwDbalOYCUuwPt1nd3TONja9KGz.jpg",0.199,1],"578":["/2fXfW5Q6BXnn9V1PTd9Us5WVcQ8.jpg",0.489,1],"98":["/jKCaGq8dJoc4IDGqmDSjU36b7ee.jpg",0.163,1],"967":["/johhmnvSv391zFWd7ddqyf56ERM.jpg",0.201],"1084244":["/to5PIWJXXOmatYepPRTLGWENLJf.jpg",0.245],"1567605":["/5J00g52JePaoJpRjq4yfpMMxrZL.jpg",0.287],"489":["/tdoB8FPgQbVCGBeMvrsicpMcnfZ.jpg",0.165,1],"872585":["/eHjIEiEKTnb9euehI7IbCxtGH5N.jpg",0.163,1],"530915":["/oG1mL3IgPJQsEdqilmXOpw5uDV0.jpg",0.436,1],"16869":["/col4fqppvbht1nvT4OL11SDG4We.jpg",0.058],"155":["/eMaH8xS0vXae1jm1Ry0S3yRBEhM.jpg",0.301,1],"129":["/vUn89LJRkJQJ5QiAETXVrNzVFl0.jpg",0.408,1],"680":["/AmyQTQsNxITitCM0Ya5l5bpYGpn.jpg",0.242,1],"329865":["/dqXMSuD3Iq1a4oCIJf4T7csrqjD.jpg",0.214,1],"949":["/jzmsMjnF39vJ3tOZHUK1g841JrS.jpg",0.169,1],"389":["/wSjLruW8Vr2s6LoCA0adHTGYG3L.jpg",0.033,1],"671":["/o6Zcka8nRMTIYKJDBSXYO8WEUMY.jpg",0.084,1],"85":["/hm799c7uDQdJHenPSJQprX0l6L.jpg",0.171,1],"284":["/uYMeBRM5W2ewqNcF6SlYcqqLuya.jpg",0.188,1],"279":["/a02wT3l5xoHs5w96iXLPRch10wk.jpg",0.32],"354912":["/s6auPXBYxNP9EnYNBELxHhHXL1V.jpg",0.31,1],"601":["/z1hMoLHdNyURC7sEcvyda6CGrTm.jpg",0.542,1],"111":["/iQ5ztdjvteGeboxtmRdXEChJOHh.jpg",0.084],"1457866":["/ccvwfQ8jzmAaEHDJeH7CgkOXVG8.jpg",0.065,1],"346":["/iAq0sq42vKTLneVGqHn1D4GzgrM.jpg",0.518],"14537":["/oqbsmTJT2K7CZo2Mf2ar3D7eING.jpg",0.423],"1585":["/6YszQvs1sHp3eM9zA4eLfGnwG59.jpg",0.0],"539":["/nR4LD4ZJg2n6LZQpcOrLFdMq0cD.jpg",0.053,1],"101":["/fhkr0XOQY1OyRMYC2btQso9twlI.jpg",0.057,1],"348":["/ih64em743HBjcYIJXXZ5fZu4Qr1.jpg",0.136,1],"567":["/g3Yvww6KcqizgqMUHL4QJWTB6Jx.jpg",0.212],"947":["/Z3ugGzdJoZq2hmdJcDomsaETwn.jpg",0.319,1],"387":["/u8FhQPncOAkwcei2OI9orPWhV6K.jpg",0.163],"872":["/62plaLItfJDXKcLUJdOQ35wASms.jpg",0.275],"996":["/nKHHmnqlAN7mG2zsUBPTjf2TzKR.jpg",0.0],"745":["/9oRCfOUjBN0ACHIlBrqqtjvrWVx.jpg",0.159,1],"426":["/yL6p3R5Vmj8RS8nIWQu0qevRRLV.jpg",0.412],"89":["/6auuKa5yR1Wty3kSn4OZFUHG4hs.jpg",0.178],"8422":["/g7dGSEenC0CnqmwsF1Z3gPIBjbh.jpg",0.131,1],"15":["/gDxqLpJB6ZuI6Wx4578DK1Fif4m.jpg",0.095],"7345":["/aZMkKN8nIvFpLAbmReYDNLoD5jL.jpg",0.233],"640":["/An9qRPZIes1BZ5MNrrfnnTlOlZd.jpg",0.095,1],"1000837":["/b089cRxHzCZqixMNgTz3xQPEKTG.jpg",0.071,1],"521":["/bCIMZkmSfzzpzmHDux56fZ83nxo.jpg",0.0,1],"10386":["/7TQEgjlGv0y0wrpC4Y3bN1fWbeN.jpg",0.013,1],"1585239":["/lKK9kiRAXP1UaTHB4wP5z551ORj.jpg",0.201,1],"422":["/ySAJINcrx6DgRLphw4P620BfZBP.jpg",0.021],"405":["/zubaEcqiVQSqwwCbQbY0SP5gxx7.jpg",0.284],"968":["/lmjwJIozob1W8KiBYVYKwvnB5D0.jpg",0.003],"149":["/iA1DPwPlJT4uEIEhsgls66ITjSJ.jpg",0.235],"5511":["/qQdowNWj3S3Jv0RJrHb384AKfBo.jpg",0.0,1],"37247":["/qtVvdSsm2hvau6ItLe4gWdFKe2M.jpg",0.003,1],"3777":["/n2gnhJACEJj7VPxeqgduIeLlbYg.jpg",0.0],"315162":["/dO2y8j12P7YKF5R0KhDMLQP7BI7.jpg",0.34],"990":["/d22NtC8PrIEuhcfnifwIsSK1WTV.jpg",0.064,1],"319":["/c4cfbWLHd0mjOefShnyWNdSXhnp.jpg",0.024,1],"278":["/hJdaYSO7II8EUfPEMKIfjmjmgxy.jpg",0.26,1],"238":["/3Tf8vXykYhzHdT0BtsYTp570JGQ.jpg",0.021,1],"240":["/hek3koDUyRQk7FIhPXsa6mT2Zc3.jpg",0.021,1],"27205":["/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",0.184],"769":["/6QMSLvU5ziIL2T6VrkaKzN2YkxK.jpg",0.072,1],"1891":["/s12hAKDCui6S8GIyRIaz6oKe5OW.jpg",0.073],"807":["/aVNqeE2JjiW7VMSmkxPdN0Xd5xo.jpg",0.3,1],"244786":["/zt9JTQpeZdB5tIyMj6ZbkLQxNK1.jpg",0.091],"569094":["/uc5U4GCZu9Z2Zb3yqk5fZfLwawR.jpg",0.182],"68718":["/mhf63wOnaLCnzxeHgngTH98WaVh.jpg",0.034],"324857":["/aVGDZYISKsiyyGdlX09LPLK01fb.jpg",0.179,1],"693134":["/czembW0Rk1Ke7lCJGahbOhdCuhV.jpg",0.006],"694":["/3M5KRlOcid6XuKcsRkwDBUCQ8Sv.jpg",0.0,1],"936075":["/qg063kIzRJr5QEWpqZgNGX9GIdI.jpg",0.066,1],"1423191":["/cZQbUh5o7tQKZAHu2MlFDbV7M10.jpg",0.0,1],"931285":["/mUExj4VneG3S0Ysufxnj9JPZEHQ.jpg",0.0],"1101383":["/hkPxuAMEqIqo1HCtIi4sqx0GRuP.jpg",0.311,1],"1314481":["/1ZHW8zkIG5HX7A3lrjCnJYyhJSz.jpg",0.0],"1273221":["/fz9JWOiPcie809v4MYEMMxc3wpW.jpg",0.132],"128":["/j3gU2u9JGyPFYyO78tPzB2dvKNu.jpg",0.116,1],"3175":["/zqFjF2HdSoZJLHCS0PjHtexGEvA.jpg",0.174,1],"1368337":["/9C9PAnrZcB8x7YHNlBs4PUv0Z7K.jpg",0.021,1],"1275779":["/lccrwr53VffIZFXCmoNt6sAScMt.jpg",0.028],"14275":["/2kRfbudtQKkIImN4LEIEmw7LsoF.jpg",0.379]};
+const beeld = c => { const u = SITE && UITSNEDE[c.id], b = still(c); return u && (u[2] || !b) ? { p: u[0], pos: `50% ${Math.round(Math.min(1, u[1] / .649) * 100)}%` } : b ? { p: b, pos: "50% 30%" } : null; };
+const beeldImg = (c, sizes) => { const b = beeld(c); return b ? `<img class="bb" src="${TMDB}780${b.p}" srcset="${TMDB}500${b.p} 500w, ${TMDB}780${b.p} 780w, ${TMDB}1280${b.p} 1280w" sizes="${sizes}" style="object-position:${b.pos}" data-id="${c.id}" alt="" loading="lazy">` : geenBeeld(c); };
+const gloed = c => { const b = beeld(c), u = b ? TMDB + "300" + b.p : posterSrc(c); return u ? `<img class="zg" src="${esc(u)}" alt="" aria-hidden="true" loading="lazy">` : ""; };   // de kleuren van de film zelf, heel zacht om het beeld heen
+const geenBeeld = c => { const u = posterSrc(c); return u ? `<img class="vaag" src="${esc(u)}" alt="" loading="lazy"><img class="heel" src="${esc(u)}"${posterSet(c, "320px")} alt="" loading="lazy">` : ""; };
 function heroHtml(r, many) {
-  const c = r.c, x = r.f.x, rs = [];
-  if (x.dirs.length) rs.push(L`Zelfde regisseur: ${x.dirs.join(", ")}`);
-  if (x.rec && r.f.b) rs.push(L`Vergelijkbaar met ${r.f.b.t}`);
-  if (x.kws.length) rs.push(L`Thema's: ${x.kws.slice(0, 2).join(", ")}`);
-  if (r.taste) rs.push(L`Je gaf ${fmt1(r.taste.avg)}★ gemiddeld aan ${r.taste.who}`);
-  if (!rs.length && x.gs && x.gs.length) rs.push(L`Genre: ${x.gs.slice(0, 2).map(nlg).join(", ")}`);
-  if (P.wl.has(c.id)) rs.splice(1, 0, L("Op je watchlist"));
-  if (c.tr && AGE <= 10) rs.push(L("Populair deze week"));
+  const c = r.c, bb = beeld(c), bd = bb && bb.p, why = whyLine(r);
   const badge = c.im ? `<span class="imdbc" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)} IMDb</span>` : c.tm ? `<span class="imdbc alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)} TMDB</span>` : "";
-  const meta = [c.y, c.d.slice(0, 2).join(", "), c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
-  return `<article class="ticket">
+  return `<article class="ticket${bd ? " still" : ""}">
     <div class="tk-poster">
-      <div class="poster tk-back" data-id="${c.id}" aria-hidden="true">${posterImg(c, "120px")}</div>
-      <div class="poster tk-front" data-id="${c.id}">${posterImg(c, "(min-width: 860px) 240px, 165px")}</div>
+      ${bd ? `<img class="doek" src="${TMDB}1280${bd}" srcset="${TMDB}780${bd} 780w, ${TMDB}1280${bd} 1280w" sizes="(min-width: 860px) 1000px, 100vw" style="object-position:${bb.pos}" alt=""><img class="gloed" src="${TMDB}300${bd}" alt="" aria-hidden="true">` : ""}
+      ${hasTrailer(c) ? `<button class="speel" type="button" data-yt="${c.id}"><i aria-hidden="true"></i>Trailer</button>` : ""}
+      <div class="poster tk-front" data-id="${c.id}">${posterImg(c, "(min-width: 860px) 380px, 211px")}</div>
     </div>
     <div class="tk-body">
       <h2 class="tk-title">${esc(c.t)}</h2>
-      <div class="tk-meta">${badge}<span>${esc(meta)}</span></div>
+      <div class="tk-meta"><span class="regel">${filmLine(c)}</span>${badge}</div>
+      ${why ? `<p class="why">${esc(why)}</p>` : ""}
     </div>
     <div class="tk-stub">
-      ${c.rt ? `<div class="tk-end"><span class="tk-small">${L("Begin je nu, dan ben je klaar om")}</span><span class="tk-time" data-end="${c.rt}">${endAt(c.rt)}</span></div>` : ""}
+      ${c.rt ? `<div class="tk-end"><span class="tk-small"><span class="lang">${L("Begin je nu, dan ben je klaar om")}</span><span class="kort">${L("Klaar om")}</span></span><span class="tk-time" data-end="${c.rt}">${endAt(c.rt)}</span></div>` : ""}
       <div class="tk-btns">${many ? `<button class="kb" type="button" data-act="next">${L("Andere")}</button>` : ""}<button class="kb solid" type="button" data-act="info">${L("Waar kijken")}</button></div>
-    </div>
-    <div class="tk-rest">
-      ${rs.length ? `<div class="tk-chips">${rs.slice(0, 2).map(t => `<span class="tag hit">${esc(t)}</span>`).join("")}</div>` : ""}
-      <div class="tk-more">${awardsHtml(c)}</div>
-      ${provHtml(c)}
+      <button class="wie" type="button" aria-haspopup="dialog"></button>
     </div>
   </article>`;
 }
@@ -1358,23 +1595,32 @@ function activeFilters() {
 }
 const popTitle = () => AGE > 10 ? L`Populair in de week van ${dateNl(GEN)}` : L("Populair deze week");
 function clearFilters() { $("genre").value = ""; $("imdb").value = "0"; $("dur").value = "0"; $("onlyAw").checked = false; $("stream").value = "any"; state.mode = "all"; try { localStorage.setItem("fk-mode", "all"); } catch (e) {} state.hero = 0; state.shown = pageSize(); renderModes(); render(); }
+const basisOpties = extra => `<option value="all"${state.sel === "all" ? " selected" : ""}>${L(P.quiz ? "Al je favorieten" : "Laatste 6 samen")}</option>${P.recent.map(f => `<option value="${f.id}"${state.sel === f.id ? " selected" : ""}>${esc(f.t)} (${f.y || ""}${extra ? extra(f) : ""})</option>`).join("")}`;
+function kop(title, n) {     // de keuze op welke film je verdergaat, zit in de kop zelf
+  if (n !== 1 || !P.recent.length) return esc(title);
+  const base = typeof state.sel === "number" ? byId.get(state.sel) : null, i = base ? title.indexOf(base.t) : -1, t = i < 0 ? title : base.t;
+  const kies = `<span class="kies"><u>${esc(t)}</u><select class="basis" aria-label="${L("Verder op")}">${basisOpties()}</select></span>`;
+  return i < 0 ? kies : esc(title.slice(0, i)) + kies + esc(title.slice(i + t.length));
+}
+// Eén film tegelijk: per onderwerp een scène met een groot beeld. Opzij staat de volgende film, "Alle 12 films" opent de hele lijst.
 function rollHtml(n, title, items, sub) {
   if (!items.length) {
     const af = activeFilters();
-    return `<section class="roll"><div class="rollhead"><h2>${esc(title)}</h2></div><p class="rollempty">${EMPTYMSG[n]}${af.length ? L` met je huidige filters (${esc(af.join(", "))}). Wis de filters om meer te zien.` : "."}</p></section>`;
+    return `<section class="roll"><div class="rollhead"><h2>${kop(title, n)}</h2></div><p class="rollempty">${EMPTYMSG[n]}${af.length ? L` met je huidige filters (${esc(af.join(", "))}). Wis de filters om meer te zien.` : "."}</p></section>`;
   }
-  return `<section class="roll"><div class="rollhead"><h2>${esc(title)}</h2>
-    <span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span></div>
-    <div class="reel"><div class="reel-in"><div class="holes"></div><div class="frames">${items.map((r, i) =>
-      `<div class="frame">${tileHtml(r, sub ? sub(r) : null)}</div>`).join("")}</div><div class="holes"></div></div></div></section>`;
+  // Voorop staat een film die echt bij de kop hoort: bij "Omdat je X zag" een film die met X te maken heeft.
+  const past = r => r.f.b && (r.f.x.dirs[0] || r.f.x.rec), lead = (n === 1 ? items.find(past) : items.find(r => beeld(r.c))) || items[0], lijst = [lead, ...items.filter(r => r !== lead)];
+  const reden = r => sub ? sub(r) : whyLine(r), cijfer = c => c.im || c.tm ? `<em title="${c.im ? "IMDb" : "TMDB"}">${fmt1(c.im || c.tm)}</em>` : "";
+  return `<section class="zaal" aria-label="${esc(title)}"><div class="zs"><h2>${kop(title, n)}</h2><div class="zr">${lijst.map((r, i) => { const w = reden(r); return `<div class="zf${i ? "" : " aan"}${i === 1 ? " klaar" : ""}" data-film="${r.c.id}">${gloed(r.c)}<span class="zb${beeld(r.c) ? "" : " leeg"}">${beeldImg(r.c, "(min-width: 860px) 78vw, 94vw")}</span><div class="zt"><button class="zn${r.c.t.length > 24 ? " lang" : ""}" type="button">${esc(r.c.t)}</button><span class="regel">${filmLine(r.c)}${cijfer(r.c)}</span>${w ? `<p class="why">${esc(w)}</p>` : ""}<button class="kb zk" type="button">${L("Bekijk de film")}</button></div></div>`; }).join("")}</div>
+    <div class="zc"><button class="alles" type="button" aria-expanded="false">${L`Alle ${items.length} films`}</button>${items.length > 1 ? `<span class="zp"><button type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span>` : ""}</div></div>
+    <div class="grid wall" hidden>${lijst.map(r => tileHtml(r, sub ? sub(r) : null)).join("")}</div></section>`;
 }
 let lastHero = null, heroCount = 0;
 function renderTonight() {
   let F = readFilters(), pool = tonightPool(F), relaxed = false;
   if (!pool.length) { F = NOFILTER; pool = tonightPool(F); relaxed = true; }   // altijd films tonen, zonder je filters te wissen
   const wl = r => P.wl.has(r.c.id), byT = (a, b) => b.total - a.total;
-  const af = activeFilters();
-  $("active").innerHTML = af.length ? `<div class="activef"><span class="label">${L("Filters actief")}</span>${af.map(t => `<span class="tag hit">${esc(t)}</span>`).join("")}<button class="btn ghost small clearf" type="button">${L("Wis filters")}</button></div>${relaxed ? `<p class="mode-hint">${L("Geen enkele film past bij al deze filters samen. Hieronder zie je daarom films zonder filters.")}</p>` : ""}` : "";
+  $("active").innerHTML = relaxed ? `<p class="mode-hint">${L("Geen enkele film past bij al deze filters samen. Hieronder zie je daarom films zonder filters.")} <button class="btn ghost small clearf" type="button">${L("Wis filters")}</button></p>` : "";
   // De soort aanbeveling stuurt het kaartje en rol 1, niet de andere rollen.
   const fits = pool.filter(r => r.f.s > 0), picks = fits.length ? fits : pool;
   const hs = r => r.total + (HAS_PROV && isFlat(r.c) ? 0.12 : 0) + (isMine(r.c) ? 0.08 : 0) + (wl(r) ? 0.1 : 0);
@@ -1382,7 +1628,7 @@ function renderTonight() {
   const hero = cands.length ? cands[state.hero % cands.length] : null;
   lastHero = hero; heroCount = cands.length;
   if (!hero) { $("hero").innerHTML = `<div class="empty">${L("Geen films gevonden")}.</div>`; $("rolls").innerHTML = $("rollA").innerHTML = ""; lastRes = []; return; }
-  $("hero").innerHTML = heroHtml(hero, cands.length > 1);
+  $("hero").innerHTML = heroHtml(hero, cands.length > 1); wieText();
   const rest = pool.filter(r => r !== hero);
   const base = typeof state.sel === "number" ? byId.get(state.sel) : null, b = base ? base.t : L("je laatste films");
   let r1 = fits.filter(r => r !== hero).sort(byT).slice(0, 12), t1;
@@ -1405,15 +1651,30 @@ function renderTonight() {
     .sort((a, b) => b.total - a.total).slice(0, 12);
   if (P.total && !P.quiz) $("rolls").innerHTML += rollHtml(4, L("Kijk opnieuw, favorieten die je al even niet zag"), r4, r => r.exact ? L`Gezien ${dateFull(r.lw)}` : L`Gelogd ${dateFull(r.lw)}`);
   const all = [hero, ...r1, ...r2, ...r3, ...r4];
-  lastRes = all;
+  lastRes = all; volgZicht();
   loadPosters(all.map(r => r.c));
 }
+// Laptop: het beeld dooft langzaam uit en de volgende film komt op. Op de telefoon veeg je zelf opzij.
+async function volgende(zr, d) {
+  const L = [...zr.children], nu = L.findIndex(x => x.classList.contains("aan")), i = (nu + d + L.length) % L.length, z = L[i], img = z.querySelector(".zb img");
+  const beurt = zr.dataset.beurt = String(+(zr.dataset.beurt || 0) + 1);
+  z.classList.add("klaar");
+  if (img) await Promise.race([img.decode().catch(() => {}), new Promise(k => setTimeout(k, 1500))]);   // pas doven als het nieuwe beeld er is
+  if (zr.dataset.beurt !== beurt) return;
+  L.forEach(x => x.classList.toggle("aan", x === z)); L[(i + 1) % L.length].classList.add("klaar");
+}
+const zicht = "IntersectionObserver" in window ? new IntersectionObserver(l => l.forEach(x => x.target.classList.toggle("zicht", x.isIntersecting)), { threshold: .35 }) : null;
+const volgZicht = () => { if (zicht) { zicht.disconnect(); document.querySelectorAll("#tonight .zs").forEach(x => zicht.observe(x)); } };
 $("tonight").addEventListener("click", e => {
   if (e.target.closest(".clearf")) { clearFilters(); return; }
   const t = e.target.closest(".tile");
   if (t) { const r = lastRes.find(x => String(x.c.id) === t.dataset.id); if (r) openModal(r); return; }
-  const a = e.target.closest(".ra");
-  if (a) { const reel = a.closest(".roll").querySelector(".reel"); reel.scrollBy({ left: +a.dataset.dir * 560 }); return; }
+  const z = e.target.closest(".zp button");
+  if (z) { volgende(z.closest(".zaal").querySelector(".zr"), +z.dataset.dir); return; }
+  const al = e.target.closest(".alles");
+  if (al) { const w = al.closest(".zaal").querySelector(".wall"); w.hidden = !w.hidden; al.setAttribute("aria-expanded", String(!w.hidden)); al.textContent = w.hidden ? L`Alle ${w.childElementCount} films` : L("Lijst sluiten"); return; }
+  const zf = e.target.closest(".zf");
+  if (zf) { const r = lastRes.find(x => String(x.c.id) === zf.dataset.film); if (r) openModal(r); return; }
   const k = e.target.closest(".kb");
   if (k) { if (k.dataset.act === "next") { state.hero++; renderTonight(); } else if (lastHero) openModal(lastHero); }
 });
@@ -1493,9 +1754,12 @@ function renderTaste() {
       ${last.length ? `<section class="tcard wide"><h3>${L("Laatst gekeken")}</h3><div class="last4">${lastHtml}</div></section>` : ""}
       ${top.length ? `<section class="tcard wide five"><div class="rollhead"><h3>${L("Alles wat je 5 sterren gaf")} <small>${top.length}</small></h3><span class="rarr"><button class="ra" type="button" data-dir="-1" aria-label="${L("Terug")}">&lsaquo;</button><button class="ra" type="button" data-dir="1" aria-label="${L("Verder")}">&rsaquo;</button></span></div><div class="reel"><div class="reel-in"><div class="frames">${top.map(x => `<div class="frame">${tileHtml({ c: x.c }, String(x.c.y || ""))}</div>`).join("")}</div></div></div></section>` : ""}
     </div>` : ""}
+    <section class="tcard" id="makers" hidden></section>
     <div class="tiles">${tiles.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
     <div class="tgrid">
       <section class="tcard wide"><h3>${L("Hoe je cijfers geeft")}</h3>${hist}<p class="tcap">${L`Het vaakst geef je ${dec(mode.s)}★.`} ${L(avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden.")}</p></section>
+    </div>
+    <details class="meer cijfers"><summary>${L("Alle cijfers en grafieken")}</summary><div class="tgrid">
       <section class="tcard"><h3>${L("Favoriete regisseurs")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p>${dirFav.length ? `<div class="bars x">${dots}</div>` : `<p class="tcap">${L("Nog te weinig data.")}</p>`}</section>
       <section class="tcard"><h3>${L("Meest gekeken regisseurs")}</h3><p class="tcap">${L("Aantal films dat je van ze zag.")}</p>${bars(dirMost.map(d => ({ l: d.l, v: d.n })))}</section>
       <section class="tcard tall"><h3>Genres</h3><p class="tcap">${loved ? L`Aantal films en je gemiddelde. Van deze genres geef je ${esc(loved.l)} het hoogste cijfer.` : L("Aantal films.")}</p>${bars(gens, it => it.a != null ? `<span${it === loved ? ` class="best"` : ""}>${fmt1(it.a)}★</span>` : "")}</section>
@@ -1504,8 +1768,25 @@ function renderTaste() {
       <section class="tcard wide"><h3>${L("Jij tegenover IMDb")}</h3>${cmp.length ? `<p class="big">${Math.abs(dAvg) < 0.15 ? L("Je zit gemiddeld gelijk met IMDb.") : dAvg > 0 ? L`Je geeft gemiddeld ${fmt1(dAvg)} punt hoger dan IMDb.` : L`Je geeft gemiddeld ${fmt1(-dAvg)} punt lager dan IMDb.`}</p><p class="tcap">${L`Je cijfer omgerekend naar 10, bij ${cmp.length} films.`}</p><div class="lg"><span><i class="me"></i>${L("Jij")}</span><span><i class="im"></i>IMDb</span></div>
         <div class="two"><div><h4>${L("Vind jij beter dan IMDb")}</h4><ul class="vs">${li(hi)}</ul></div><div><h4>${L("Vind jij minder dan IMDb")}</h4><ul class="vs">${li(lo)}</ul></div></div>` : `<p class="tcap">${L("Van jouw films is nog geen IMDb-rating bekend.")}</p>`}</section>
     </div>
+    </details>
     <p class="tcap">${L`Gebaseerd op ${P.total - P.miss} herkende films van ${P.total}. Genres, regisseurs en decennia tellen alleen herkende films, de cijfers tellen alles.`}</p>`;
   loadPosters(favRes.map(r => r.c));
+  renderMakers(W, dirFav);
+}
+// Favoriete makers: makers.json wordt pas opgehaald als Mijn smaak opent. Ontbreekt het bestand, dan blijft het onderdeel weg.
+let MAKERS = null;
+function renderMakers(W, dirs) {
+  if (typeof SMAAK === "undefined") return;
+  haalMakers();
+  MAKERS.then(m => {
+    const el = $("makers"); if (!m || !el) return;
+    const f = SMAAK.favorites(W, m, 5);
+    const col = (h, a) => a.length ? `<div><h4>${h}</h4><ol>${a.map(x => `<li title="${L`gemiddeld ${fmt1(x.a)} bij ${x.k} films`}"><span>${esc(x.l)}</span> <small>${fmt1(x.a)}★</small></li>`).join("")}</ol></div>` : "";
+    const cols = col(L("Regie"), dirs.slice(0, 5)) + col(L("Camera"), f.cinematographers) + col(L("Muziek"), f.composers) + col(L("Acteurs"), f.actors) + col(L("Scenario"), f.writers);
+    if (!cols) return;
+    el.innerHTML = `<h3>${L("Favoriete makers")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p><div class="mk">${cols}</div>${f.studios.length ? `<p class="tcap">${L("Studio's")}: ${f.studios.map(x => esc(x.l)).join(", ")}</p>` : ""}`;
+    el.hidden = false;
+  });
 }
 
 // ---------- vrienden en streaming ----------
@@ -1521,17 +1802,18 @@ function avatar(p, size) {
 }
 const PN = { "Amazon Prime Video": "Prime Video", "Disney Plus": "Disney+", "Apple TV Plus": "Apple TV+", "Amazon Video": "Amazon Video", "HBO Max Amazon Channel": L("HBO Max via Amazon-kanaal (extra abonnement)"), "Apple TV Store": L("Apple TV (huur/koop)") };
 const pn = n => PN[n] || n;
-function provHtml(c) {
+function provHtml(c, part) {   // part: "in" = inbegrepen, "pay" = huren en kopen, leeg = alles
   if (!HAS_PROV) return "";
   const pv = c.pv; if (!pv) return `<div class="prov"><span class="p-none">${L("Niet te streamen in Nederland")}</span></div>`;
   const out = [];
   const lg = n => LOGOS[n] ? `<img class="plg" src="${LOGOS[n]}" alt="${esc(pn(n))}" title="${esc(pn(n))}">` : "";
   const small = list => `<span class="pls">${list.map(n => lg(n) || esc(pn(n))).join(" ")}</span>`;
-  if (pv.f) out.push(`<span class="p-in">${L("Inbegrepen:")} ${pv.f.map(n => `<span class="pchip${SUBS.has(n) ? " mine" : ""}">${lg(n)}${esc(pn(n))}</span>`).join(" ")}</span>`);
+  if (part === "in") return pv.f ? `<p class="kijk">${L("Te zien bij")} ${pv.f.map(n => `<b${SUBS.has(n) ? ' class="mine"' : ""}>${esc(pn(n))}</b>`).join(", ")}</p>` : `<p class="kijk dim">${L("Niet inbegrepen bij een abonnement")}</p>`;
+  if (pv.f && part !== "pay") out.push(`<span class="p-in">${L("Inbegrepen:")} ${pv.f.map(n => `<span class="pchip${SUBS.has(n) ? " mine" : ""}">${lg(n)}${esc(pn(n))}</span>`).join(" ")}</span>`);
   if (pv.a) out.push(`<span class="p-pay">${L("Gratis met reclame:")} ${small(pv.a)}</span>`);
   if (pv.r) out.push(`<span class="p-pay">${L("Huren:")} ${small(pv.r)}</span>`);
   if (pv.b) out.push(`<span class="p-pay">${L("Kopen:")} ${small(pv.b)}</span>`);
-  return `<div class="prov">${out.join("")}</div>`;
+  return out.length ? `<div class="prov">${out.join("")}</div>` : "";
 }
 let HAS_PROV = false;
 function whoHtml(r) {
@@ -1599,18 +1881,23 @@ function cardHtml(r, pick, film) {
   (c.ls || []).slice(0, 2).forEach(l => tags.push(`<span class="tag">${L`Lijst: ${esc(l)}`}</span>`));
   const badge = c.im ? `<div class="imdb" title="${L`${esc(c.iv || "")} stemmen`}">${fmt1(c.im)}<i>IMDB</i></div>`
     : c.tm ? `<div class="imdb alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)}<i>TMDB</i></div>` : `<div class="imdb none">–<i>IMDB</i></div>`;
-  const meta = [c.d.join(", "), c.rt ? c.rt + " min" : "", c.g.slice(0, 3).map(nlg).join(", ")].filter(Boolean).join(" · ");
+  const meta = [c.rt ? c.rt + " min" : "", ...c.g.slice(0, 3).map(nlg)].filter(Boolean).join(", ");
   return `<article class="card${pick ? " pick" : ""}">
     ${film && canPick(c) ? `<button class="poster pkb" type="button" data-id="${c.id}" aria-expanded="false" aria-label="${L`Andere poster kiezen voor ${esc(c.t)}`}">${posterImg(c)}${PKHINT}</button>` : `<div class="poster" data-id="${c.id}">${posterImg(c)}</div>`}
     <div class="body">
       ${pick ? `<div class="label pick-label">Admit one · ${L("kijk vanavond")}</div>` : ""}
-      <div class="top"><div><h3>${esc(c.t)}<small>${c.y || ""}</small></h3><div class="meta">${esc(meta)}</div></div>${badge}</div>
-      ${awardsHtml(c)}
-      ${c.stub ? "" : provHtml(c)}
+      <div class="top"><div><h3>${esc(c.t)}</h3><div class="regel">${filmLine(c)}</div><div class="meta">${esc(meta)}</div></div>${badge}</div>
+      ${film && !P.watched.has(c.id) && whyLine(r) ? `<p class="why">${esc(whyLine(r))}</p>` : ""}
       ${whoHtml(r)}
-      ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
       ${c.ov ? `<p class="ov"${c.stub ? "" : ` data-id="${c.id}"`}>${ovText(c)}</p>` : ""}
-      <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">${L("Zoek op Letterboxd")}</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a></div>
+      ${c.stub ? "" : provHtml(c, "in")}
+      ${film && hasTrailer(c) ? `<button class="tvoor" type="button" data-yt="${c.id}"><span><img src="${beeld(c) ? TMDB + "500" + beeld(c).p : esc(posterSrc(c))}"${beeld(c) ? ` style="object-position:${beeld(c).pos}"` : ""} alt="" loading="lazy"><i aria-hidden="true"></i></span>${L("Bekijk de trailer")}</button>` : ""}
+      <details class="meer"><summary>${L("Meer over deze film")}</summary><div>
+        ${awardsHtml(c)}
+        ${c.stub || !c.pv ? "" : provHtml(c, "pay")}
+        ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
+        <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">${L("Zoek op Letterboxd")}</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a></div>
+      </div></details>
     </div>
     <div class="pkeuze" hidden></div>
   </article>`;
@@ -1644,14 +1931,12 @@ function loadPosters(films) {
 
 function tileHtml(r, sub, sizes) {
   const c = r.c, rate = c.im || c.tm;
-  const flat = ((c.pv && c.pv.f) || []).filter(n => LOGOS[n]).slice(0, 3);
   const u = posterSrc(c), img = u ? `<img${posterSet(c, sizes)} src="${esc(u)}" alt="" loading="lazy">` : "";
   // Datum alleen bij films die nog niet te zien zijn, en in Binnenkort, waar de datum het overzicht is
-  const when = sub != null ? sub : state.view === "soon" ? dateNl(c.up) : unreleased(c) ? dateSoon(outDate(c)) : [c.y, c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
+  const when = sub != null ? sub : state.view === "soon" ? dateNl(c.up) : unreleased(c) ? dateSoon(outDate(c)) : String(c.y || "");
   return `<button class="tile" type="button" data-id="${c.id}" title="${esc(c.t)}${c.y ? " (" + c.y + ")" : ""}">
     <span class="tposter" data-id="${c.id}"><span>${esc(c.t)}</span>${img}</span>
-    <span class="ttl">${esc(c.t)}</span><span class="tyr">${esc(when)}</span>
-    <span class="tinfo">${rate ? `<span class="trate${c.im ? "" : " alt"}" title="${c.im ? "IMDb" : "TMDB"}">${fmt1(rate)}</span>` : ""}${flat.length ? `<span class="tlogos">${flat.map(n => `<img class="plg" src="${LOGOS[n]}" alt="${esc(pn(n))}" title="${esc(pn(n))}">`).join("")}</span>` : ""}</span></button>`;
+    <span class="ttl">${esc(c.t)}</span><span class="tyr">${esc(when)}${rate && sub == null ? `<span class="trate" title="${c.im ? "IMDb" : "TMDB"}">${fmt1(rate)}</span>` : ""}</span></button>`;
 }
 let backTo = null;
 function openModal(r) {
@@ -1659,7 +1944,12 @@ function openModal(r) {
   loadPosters([r.c]);
   if (SITE) history.pushState({ modal: 1 }, "");       // terugknop op Android sluit het venster in plaats van de app
 }
-function hideModal() { $("modal").hidden = $("acct").hidden = $("quiz").hidden = true; document.body.style.overflow = ""; if (backTo && backTo.isConnected) backTo.focus(); }
+function hideModal() { if (!$("trailer").hidden) { hideTrailer(); return; }
+  if (!$("zoek").hidden) {   // een film die je vanuit het zoeken opende, sluit terug naar je zoekresultaat
+    if (!$("modal").hidden) { $("modal").hidden = true; if (backTo && backTo.isConnected) backTo.focus(); } else { $("zoek").hidden = true; document.body.style.overflow = ""; $("zbtn").focus(); }
+    return;
+  }
+  $("fdet").hidden = $("modal").hidden = $("acct").hidden = $("quiz").hidden = true; document.body.style.overflow = ""; if (backTo && backTo.isConnected) backTo.focus(); }
 function openAcct() { if (P) resetLabel(); backTo = document.activeElement; $("acct").hidden = false; document.body.style.overflow = "hidden"; $("aclose").focus(); if (SITE) history.pushState({ modal: 1 }, ""); }
 $("abtn").addEventListener("click", openAcct);
 // ---------- instellingen: alles blijft in deze browser ----------
@@ -1681,22 +1971,22 @@ $("hideList").addEventListener("change", e => { const g = e.target.dataset.g; if
 $("aclose").addEventListener("click", () => closeModal());
 $("acct").addEventListener("click", e => { if (e.target === $("acct")) closeModal(); });
 function closeModal() { if (SITE && history.state && history.state.modal) history.back(); else hideModal(); }
-if (SITE) addEventListener("popstate", () => { if (!$("modal").hidden || !$("acct").hidden || !$("quiz").hidden) hideModal(); });
-const pageSize = () => ["wl", "soon"].includes(state.view) ? 120 : 25;
+if (SITE) addEventListener("popstate", () => { if (!$("trailer").hidden || !$("zoek").hidden || !$("fdet").hidden || !$("modal").hidden || !$("acct").hidden || !$("quiz").hidden) hideModal(); });
+const pageSize = () => state.view === "grp" ? 25 : ["wl", "soon"].includes(state.view) ? 120 : 40;
 let lastRes = [];
 function render() {
   if (!P) return;
-  $("fdot").hidden = !(activeFilters().length || (state.view !== "you" && +$("dur").value));
+  if (state.view === "grp") renderGroup();
+  wieText();
   if (state.view === "taste") { renderTaste(); return; }
   if (state.view === "you") { renderTonight(); return; }
   lastRes = results();
   const soon = state.view === "soon";
-  if (state.view === "grp") renderGroup();
   const old = AGE > 10 && ["tr", "np"].includes(state.view) ? L` · stand van ${dateFull(GEN)}` : "";
   $("count").textContent = (state.view === "grp" && participants().length < 2 ? L("Voeg een vriend toe om samen te kiezen. Tot die tijd zie je alleen jouw eigen lijst.") + " " : "") + lastRes.length + (lastRes.length === 1 ? " film" : " films") + old;
   const pick = state.picked && lastRes.find(r => r.c.id === state.picked);
   const list = lastRes.filter(r => r !== pick).slice(0, state.shown);
-  const wall = state.view === "wl" || soon;
+  const wall = state.view !== "grp";
   $("grid").className = wall ? "grid wall" : "grid";
   let body = "";
   if (soon) { let cur = ""; list.forEach(r => { const m = monthNl(r.c.up); if (m !== cur) { cur = m; body += `<h2 class="mhead">${m}</h2>`; } body += tileHtml(r); }); }
@@ -1707,10 +1997,9 @@ function render() {
   loadPosters([...(pick ? [pick.c] : []), ...list.map(r => r.c)]);
 }
 function renderStrip() {
-  const star = f => { if (P.quiz) return ""; const e = P.watched.get(f.id); return e && e.r != null ? " · " + fmt1(e.r) + "★" : ""; };
+  const star = f => { if (P.quiz) return ""; const e = P.watched.get(f.id); return e && e.r != null ? ", " + fmt1(e.r) + "★" : ""; };
   $("strip").innerHTML = P.recent.length
-    ? `<button class="chip all" type="button" data-id="all" aria-pressed="${state.sel === "all"}"><b>${L(P.quiz ? "Al je favorieten" : "Laatste 6 samen")}</b><span>${L("combineer")}</span></button>` +
-      P.recent.map(f => `<button class="chip" type="button" data-id="${f.id}" aria-pressed="${state.sel === f.id}"><b>${esc(f.t)}</b><span>${f.y}${star(f)}</span></button>`).join("")
+    ? `<label class="pickb"><span>${L("Verder op")}</span><select id="basis">${basisOpties(star)}</select></label>`
     : `<div class="empty" style="padding:8px 0">${L("Geen recent gekeken films herkend. Upload een export met watched.csv of diary.csv.")}</div>`;
 }
 function renderViews() {
@@ -1718,14 +2007,14 @@ function renderViews() {
   const inDisc = TABS.disc.includes(state.view); if (inDisc) lastDisc = state.view;
   $("views").hidden = !inDisc;
   $("views").innerHTML = TABS.disc.map(k => `<button class="view" type="button" data-v="${k}" aria-pressed="${state.view === k}">${VIEWS[k].name}</button>`).join("");
-  $("gbtn").setAttribute("aria-pressed", state.view === "grp"); $("gbtn").hidden = !TABS.you.includes(state.view);
+  $("whorow").hidden = !TABS.you.includes(state.view); press("whoseg", state.view); $("fh").textContent = L(TABS.you.includes(state.view) ? "Jouw avond" : "Filters");
   const you = state.view === "you";
   const soon = state.view === "soon", wl = state.view === "wl";
   $("durField").hidden = you || soon; $("sortField").hidden = you || soon; $("rateField").hidden = soon; $("awField").hidden = soon; $("surprise").hidden = soon;
   $("streamField").hidden = soon || !PROVIDERS.length; $("subsBox").hidden = !PROVIDERS.length;
   $("sort").querySelector('option[value="added"]').hidden = !wl; $("sort").querySelector('option[value="added"]').disabled = !wl;
   const taste = state.view === "taste";
-  $("tonight").hidden = !you; $("taste").hidden = !taste; $("fbtn").hidden = taste; $("fdet").hidden = taste || !filtersOpen; $("fbtn").setAttribute("aria-expanded", filtersOpen);
+  $("tonight").hidden = !you; $("taste").hidden = !taste;
   document.querySelector(".count").hidden = you || taste; $("grid").hidden = you || taste; if (you || taste) $("more").hidden = true;
   const sw = document.querySelector(".strip-wrap");
   if (you) $("stripSlot").appendChild(sw); else $("views").after(sw);
@@ -1738,9 +2027,9 @@ function renderModes() {
   $("hint").textContent = MODES[state.mode].hint;
 }
 
-$("strip").addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  state.sel = b.dataset.id === "all" ? "all" : +b.dataset.id; state.picked = null; state.hero = 0; state.shown = pageSize(); renderStrip(); render();
+document.addEventListener("change", e => {
+  if (e.target.id !== "basis" && !e.target.classList.contains("basis")) return;
+  const v = e.target.value; state.sel = v === "all" ? "all" : +v; state.picked = null; state.hero = 0; state.shown = pageSize(); render();
 });
 function setView(v) {
   state.view = v; $("sort").value = v === "wl" ? "imdb" : "fit"; state.picked = null; state.hero = 0; state.shown = pageSize(); renderViews(); render(); window.scrollTo(0, 0);
@@ -1748,8 +2037,87 @@ function setView(v) {
 $("views").addEventListener("click", e => { const b = e.target.closest(".view"); if (b) setView(b.dataset.v); });
 $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setView(b.dataset.t === "disc" ? lastDisc : b.dataset.t); });
 $("home").addEventListener("click", () => setView("you"));
-$("gbtn").addEventListener("click", () => setView(state.view === "grp" ? "you" : "grp"));
-$("fbtn").addEventListener("click", () => { filtersOpen = !filtersOpen; renderViews(); if (filtersOpen) window.scrollTo({ top: 0, behavior: "smooth" }); });
+document.querySelector("header").addEventListener("click", e => { const b = e.target.closest("button"); if (b && e.detail && b.id !== "abtn") b.blur(); });   // na een muisklik geen kader; met het toetsenbord wel
+// Eén rustige regel bij de films zegt met wie je kijkt en welke filters aanstaan. Een tik erop opent het paneel.
+function wieText() {
+  const F = activeFilters(); if (state.view !== "you" && +$("dur").value) F.push($("dur").selectedOptions[0].textContent);
+  const with_ = participants().filter(p => p.id !== "me" && !state.off.has(p.id)).map(p => p.name);
+  const who = state.view === "you" ? L("Je kijkt alleen") : state.view === "grp" ? with_.length ? L`Je kijkt met ${with_.join(", ")}` : L("Je kijkt samen") : "";
+  const t = [who, F.length ? F.join(", ") : who ? L("alle films") : ""].filter(Boolean).join(", ");
+  document.querySelectorAll(".wie").forEach(b => { b.innerHTML = `${t ? `<span>${esc(t)}</span> ` : ""}<u>${L(who ? "Aanpassen" : "Filters")}</u>`; });
+}
+function openPanel() { backTo = document.activeElement; $("fdet").hidden = false; document.body.style.overflow = "hidden"; $("fdet").scrollTop = 0; $("fclose").focus(); if (SITE) history.pushState({ modal: 1 }, ""); }
+document.addEventListener("click", e => { if (e.target.closest(".wie")) openPanel(); });
+$("whoseg").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.v !== state.view) setView(b.dataset.v); });
+$("fclear").addEventListener("click", clearFilters);
+$("fdet").addEventListener("click", e => { if (e.target === $("fdet") || ["fclose", "fdone"].includes(e.target.id)) closeModal(); });
+// ---------- zoeken: films in de catalogus en iedereen die eraan meewerkte ----------
+function haalMakers() {
+  if (!MAKERS) MAKERS = fetch("makers.json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { MAKERS = null; return null; });
+  return MAKERS;
+}
+const ROL = [L("muziek"), L("camera"), L("acteur"), L("scenario"), L("studio")], REGIE = L("regie");
+const groot = t => t ? t[0].toUpperCase() + t.slice(1) : "";
+const kaal = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+let ZF = null, ZM = null, zoekRes = [], zmens = null;
+function zoekFilms() { return ZF || (ZF = [...byId.values()].map(c => ({ c, n: [...new Set([c.t, c.o, ...(c.al || []).map(x => x[0])].map(kaal))].filter(Boolean), v: +String(c.iv || 0).replace(/\D/g, "") || 0 }))); }
+async function zoekMensen() {
+  if (ZM) return ZM;
+  const m = await haalMakers(), op = new Map(), erbij = (naam, rol, c) => { const k = kaal(naam); if (!k) return; let x = op.get(k); if (!x) op.set(k, x = { naam, k, rol: new Map(), f: new Map() }); x.rol.set(rol, (x.rol.get(rol) || 0) + 1); (x.f.get(c.id) || x.f.set(c.id, new Set()).get(c.id)).add(rol); };
+  byId.forEach(c => { (c.d || []).forEach(d => erbij(d, REGIE, c)); if (m) ((m.f || {})[c.id] || []).forEach((l, i) => (l || []).forEach(p => erbij(m.p[p], ROL[i], c))); });
+  const lijst = [...op.values()]; if (m) ZM = lijst;   // zonder makers.json kun je nog wel op regisseur zoeken
+  return lijst;
+}
+// Elk woord moet het begin van een woord in de naam zijn; hoe eerder en vollediger, hoe hoger.
+const past = (n, q, w) => n === q ? 4 : n.startsWith(q + " ") ? 3 : n.startsWith(q) ? 2.5 : w.every(x => (" " + n).includes(" " + x)) ? 1.5 : 0;
+function zoekRij(c, extra) {
+  const e = P.watched.get(c.id), st = e ? e.r != null ? L`Gezien, jij gaf ${fmt1(e.r)}` : L("Gezien") : P.wl.has(c.id) ? L("Op je watchlist") : "", u = posterSrc(c);
+  return `<button class="zrij" type="button" data-zf="${c.id}"><span class="zpos" data-id="${c.id}">${u ? `<img src="${esc(u)}"${posterSet(c, "56px")} alt="" loading="lazy">` : ""}</span><span class="ztxt"><b>${esc(c.t)}</b><span class="regel">${filmLine(c)}</span>${extra || st ? `<span class="zst">${[groot(extra), st].filter(Boolean).map(esc).join(". ")}</span>` : ""}</span>${c.im || c.tm ? `<em>${fmt1(c.im || c.tm)}</em>` : ""}</button>`;
+}
+let zbeurt = 0;
+async function zoek() {
+  const beurt = ++zbeurt, ruw = $("zq").value.trim(), q = kaal(ruw), w = q.split(" "), box = $("zres");
+  if (zmens) {
+    const x = zmens, fs = [...x.f].map(([id, rol]) => ({ c: byId.get(id), rol })).sort((a, b) => (b.c.y || 0) - (a.c.y || 0));
+    zoekRes = fs.map(f => f.c);
+    const gezien = fs.filter(f => P.watched.has(f.c.id)), cij = gezien.map(f => P.watched.get(f.c.id).r).filter(r => r != null);
+    box.innerHTML = `<button class="zterug" type="button">&lsaquo; ${L("Terug")}</button><h2 class="zkop">${esc(x.naam)}</h2><p class="zsub">${esc(groot([...x.rol].sort((a, b) => b[1] - a[1]).map(r => r[0]).join(", ")))}. ${gezien.length ? cij.length ? L`Je zag er ${gezien.length} van de ${fs.length}, gemiddeld ${fmt1(cij.reduce((a, b) => a + b, 0) / cij.length)} sterren.` : L`Je zag er ${gezien.length} van de ${fs.length}.` : L`${fs.length} films in CineCue. Je zag er nog geen.`}</p><div class="zlijst">${fs.map(f => zoekRij(f.c, x.rol.size > 1 ? [...f.rol].join(", ") : "")).join("")}</div>`;
+    loadPosters(zoekRes); $("zoek").scrollTop = 0; return;
+  }
+  if (q.length < 2) { box.innerHTML = `<p class="zsub">${L`Zoek in ${byId.size.toLocaleString(LOC)} films, en op regisseurs, acteurs, componisten, camera, scenario en studio's.`}</p>`; zoekRes = []; return; }
+  const films = zoekFilms().map(f => ({ c: f.c, v: f.v, s: Math.max(...f.n.map(n => past(n, q, w))) })).filter(f => f.s).sort((a, b) => b.s - a.s || b.v - a.v);
+  const alle = await zoekMensen(); if (beurt !== zbeurt) return;
+  const mensen = alle.map(x => ({ x, s: past(x.k, q, w) })).filter(m => m.s).sort((a, b) => (b.s === 4) - (a.s === 4) || b.x.f.size - a.x.f.size).slice(0, 5);
+  zoekRes = films.slice(0, 40).map(f => f.c);
+  let titel = L("Films");
+  if (!zoekRes.length && mensen.length) { zoekRes = [...mensen[0].x.f.keys()].map(id => byId.get(id)).sort((a, b) => (b.y || 0) - (a.y || 0)); titel = L`Films waaraan ${esc(mensen[0].x.naam)} meewerkte`; }   // geen titel gevonden: dan meteen het werk van de eerste naam
+  box.innerHTML = (mensen.length ? `<h3 class="zkopje">${L("Mensen en studio's")}</h3><div class="zmensen">${mensen.map(m => `<button class="zmens" type="button" data-k="${esc(m.x.k)}"><b>${esc(m.x.naam)}</b><span>${esc(groot([...m.x.rol].sort((a, b) => b[1] - a[1]).slice(0, 2).map(r => r[0]).join(", ")))}, ${m.x.f.size === 1 ? L("1 film") : L`${m.x.f.size} films`}</span></button>`).join("")}</div>` : "")
+    + (zoekRes.length ? `<h3 class="zkopje">${titel}</h3><div class="zlijst">${zoekRes.map(c => zoekRij(c)).join("")}</div>` : mensen.length ? "" : `<p class="zsub">${L("Niets gevonden in CineCue.")}</p>`)
+    + `<p class="zsub zmeer">${L("Staat je film er niet bij?")} <a href="https://letterboxd.com/search/${encodeURIComponent(ruw)}/" target="_blank" rel="noopener">${L("Zoek op Letterboxd")}</a></p>`;
+  loadPosters(zoekRes);
+}
+$("zbtn").addEventListener("click", () => { if (!P) return; $("zoek").hidden = false; document.body.style.overflow = "hidden"; zmens = null; zoek(); $("zq").focus(); $("zq").select(); if (SITE) history.pushState({ modal: 1 }, ""); haalMakers(); });
+$("zclose").addEventListener("click", closeModal);
+$("zq").addEventListener("input", () => { zmens = null; zoek(); });
+$("zres").addEventListener("click", async e => {
+  if (e.target.closest(".zterug")) { zmens = null; zoek(); return; }
+  const m = e.target.closest(".zmens"); if (m) { zmens = (await zoekMensen()).find(x => x.k === m.dataset.k); zoek(); return; }
+  const f = e.target.closest("[data-zf]"); if (!f) return;
+  const c = byId.get(+f.dataset.zf), r = lastRes.find(x => x.c === c); openModal(r || { c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 });
+});
+// Trailer: YouTube wordt pas geladen als je op de knop drukt, en verdwijnt weer bij sluiten.
+const hasTrailer = c => SITE && /^[\w-]{11}$/.test(c.yt || "");
+let trailerBack = null;
+function openTrailer(c) {
+  trailerBack = document.activeElement;
+  $("tbox").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${c.yt}?autoplay=1&rel=0&playsinline=1&hl=${LANG}" title="${L`Trailer van ${esc(c.t)}`}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $("tlink").href = "https://www.youtube.com/watch?v=" + c.yt; $("trailer").hidden = false; document.body.style.overflow = "hidden"; $("tclose").focus(); history.pushState({ modal: 1 }, "");
+}
+function hideTrailer() { $("trailer").hidden = true; $("tbox").innerHTML = ""; if ($("modal").hidden) document.body.style.overflow = ""; if (trailerBack && trailerBack.isConnected) trailerBack.focus(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-yt]"); if (b) openTrailer(byId.get(+b.dataset.yt));
+  else if (e.target.id === "tclose" || e.target === $("trailer")) closeModal();
+});
 $("modes").addEventListener("click", e => {
   const b = e.target.closest(".mode"); if (!b) return;
   state.mode = b.dataset.m; state.picked = null; state.hero = 0; state.shown = pageSize();
@@ -1825,7 +2193,7 @@ $("mbody").addEventListener("click", async e => {
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 $("modal").addEventListener("click", e => { if (e.target === $("modal") || e.target.id === "mclose") closeModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && (!$("modal").hidden || !$("acct").hidden || !$("quiz").hidden)) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && (!$("trailer").hidden || !$("zoek").hidden || !$("fdet").hidden || !$("modal").hidden || !$("acct").hidden || !$("quiz").hidden)) closeModal(); });
 $("subsList").addEventListener("change", e => {
   const n = e.target.dataset.n; if (!n) return;
   e.target.checked ? SUBS.add(n) : SUBS.delete(n);
@@ -1858,6 +2226,7 @@ $("fadd").addEventListener("click", async () => {
 });
 $("more").addEventListener("click", () => { state.shown += pageSize(); render(); });
 $("surprise").addEventListener("click", () => {
+  if (!$("fdet").hidden) closeModal();
   if (state.view === "you") { const n = heroCount || 1; state.hero = (state.hero % n + 1 + Math.floor(Math.random() * Math.max(1, n - 1))) % n; renderTonight(); window.scrollTo({ top: $("tonight").offsetTop - 80, behavior: "smooth" }); return; }
   const res = results().slice(0, 15); if (!res.length) return;
   state.picked = res[Math.floor(Math.random() * res.length)].c.id; render();
