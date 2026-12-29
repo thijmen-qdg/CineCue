@@ -1,0 +1,66 @@
+name: Ververs CineCue
+on:
+  schedule:
+    - cron: "17 3 * * *"   # elke nacht rond 04:17 (zomertijd 05:17)
+  workflow_dispatch:         # knop "Run workflow" om zelf te verversen
+  push:
+    branches: [main]
+    paths-ignore: ["letterboxd-recent.json", "laatst-ververst.txt"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: cinecue
+  cancel-in-progress: false
+jobs:
+  ververs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Bewaarde filmgegevens ophalen
+        uses: actions/cache/restore@v6
+        with:
+          path: cache.json
+          key: films-${{ github.run_id }}
+          restore-keys: films-
+      - name: Filmgegevens en Letterboxd verversen
+        run: python3 -u catalog_build.py
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+      - name: Filmgegevens bewaren voor morgen
+        uses: actions/cache/save@v6
+        with:
+          path: cache.json
+          key: films-${{ github.run_id }}
+      - name: Controleren of de gegevens compleet zijn
+        run: |
+          python3 - <<'PY'
+          import glob, json
+          films = len(json.load(open("filmkeuze-site/catalog.json"))["films"])
+          profielen = glob.glob("filmkeuze-site/profiel-*.json")
+          print(films, "films,", len(profielen), "profiel")
+          assert films > 2500 and profielen, "Gegevens onvolledig; de vorige site blijft staan."
+          PY
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: filmkeuze-site
+      - id: site
+        uses: actions/deploy-pages@v5
+      - name: Nieuwe dagboekfilms vastleggen
+        run: |
+          date -u +"%Y-%m-%d %H:%M UTC" > laatst-ververst.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add letterboxd-recent.json laatst-ververst.txt
+          git commit -m "Ververst"
+          git pull --rebase --autostash
+          git push

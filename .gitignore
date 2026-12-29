@@ -1,0 +1,11 @@
+cache.json
+catalog.json
+catalog-posters-*.json
+demo.json
+posters92.json
+keys.json
+*.csv
+__pycache__/
+# wordt elke nacht opnieuw gemaakt; de basis staat in mijn-profiel.json en letterboxd-recent.json
+filmkeuze-site/profiel-*.json
+filmkeuze-site/letterboxd-recent.json
