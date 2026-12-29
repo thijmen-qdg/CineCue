@@ -580,7 +580,10 @@ h1,h2,h3,h4,.tk-title,.ttl,.chip b,.logo,.tk-time,.imdb,.big,.stat b{font-weight
 .pickb select{max-width:100%;min-width:0;min-height:44px;padding:0 30px 0 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background-color:transparent;color:var(--fg);font:600 18px var(--font-body);cursor:pointer;text-overflow:ellipsis}.pickb option{background:var(--surface);color:var(--fg)}
 .kijk{margin:0;font-size:16px;color:var(--muted)}.kijk b{font-weight:600;color:var(--fg)}
 .meer{border-top:1px solid var(--line)}.meer>summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;cursor:pointer;font-weight:600;font-size:16px;list-style:none}.meer>summary::-webkit-details-marker{display:none}.meer>summary::after{content:"+";font-size:26px;font-weight:400;color:var(--muted)}.meer[open]>summary::after{content:"\2212"}
-.meer>div:not(.tgrid){display:flex;flex-direction:column;gap:20px;padding:8px 0 24px}.meer .prov{flex-direction:column;align-items:flex-start;gap:12px}.cijfers{border-bottom:1px solid var(--line)}.cijfers>summary{min-height:72px;font-size:20px}.cijfers>.tgrid{padding:32px 0 48px}
+.meer>div:not(.tgrid){display:flex;flex-direction:column;gap:20px;padding:8px 0 24px}.meer .prov{flex-direction:column;align-items:flex-start;gap:12px}.cijfers>summary{display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding:28px 0 36px;font-weight:400}.cijfers>summary::after{display:none}.cijfers>summary h3{margin:0;font:var(--fw) 27px/1.1 var(--font-display);letter-spacing:-.03em}
+.weet{display:grid;gap:18px;width:100%}.weet>span{display:grid;gap:3px;color:var(--muted);font-size:16px}.weet b{font:var(--fw) 30px/1.1 var(--font-display);letter-spacing:-.03em;color:var(--fg)}.cijk{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;font-size:16px}.cijfers .openk,.cijfers[open] .dichtk{display:none}.cijfers[open] .openk{display:inline}
+@media(max-width:859px){.cijk{width:100%}}@media(min-width:860px){.cijfers>summary h3{font-size:40px}.weet{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.weet b{font-size:44px}}
+.cijfers>.tgrid{padding:32px 0 48px}
 .grid.wall .tyr,.frame .tyr{display:flex;gap:12px;font-size:15px}.trate{color:var(--gold);margin:0}.tile .ttl{font:600 16px/1.25 var(--font-body)!important;letter-spacing:-.01em}
 #makers{border-top:1px solid var(--line)}#makers h3{margin-bottom:6px}
 @media(min-width:860px){
@@ -865,7 +868,13 @@ const TEXT = { en: {
   "Te zien bij": "Watch on",
   "Niet inbegrepen bij een abonnement": "Not included with a subscription",
   "Meer over deze film": "More about this film",
-  "Alle cijfers en grafieken": "All numbers and charts",
+  "Je smaak in cijfers": "Your taste in numbers",
+  "Bekijk alle grafieken": "See all charts",
+  "Verberg de grafieken": "Hide the charts",
+  "krijgt van jou het hoogste cijfer": "gets your highest ratings",
+  "Jaren {0}": "The {0}s",
+  "daaruit zag je de meeste films": "is where most of your films come from",
+  "van deze regisseur zag je de meeste films": "is the director you watched most",
   "Regie": "Directing",
   "Favoriete makers": "Favourite filmmakers",
   "Camera": "Cinematography",
@@ -1755,6 +1764,11 @@ function renderTaste() {
   favRes = [...favs.filter(f => f.c), ...last.filter(x => x.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
   const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? L`Jij gaf ${fmt1(f.r)}★` : String(f.y), "(min-width: 860px) 295px, (min-width: 600px) 24vw, 42vw")
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
+  // Drie dingen die nieuwsgierig maken naar de grafieken eronder; alleen wat uit de gegevens volgt.
+  const topDec = decs.reduce((a, b) => b.v > a.v ? b : a, { v: 0 }), weet = [];
+  if (loved) weet.push([esc(loved.l), L("krijgt van jou het hoogste cijfer")]);
+  if (topDec.v) weet.push([L`Jaren ${esc(topDec.l)}`, L("daaruit zag je de meeste films")]);
+  if (dirMost.length) weet.push([esc(dirMost[0].l), L("van deze regisseur zag je de meeste films")]);
   // Posters eerst, cijfers eronder. Wie geen favorieten of 5-sterrenfilms heeft, begint gewoon bij de cijfers.
   $("taste").innerHTML = `
     ${favs.length || last.length || top.length ? `<div class="tgrid">
@@ -1767,7 +1781,7 @@ function renderTaste() {
     <div class="tgrid">
       <section class="tcard wide"><h3>${L("Hoe je cijfers geeft")}</h3>${hist}<p class="tcap">${L`Het vaakst geef je ${dec(mode.s)}★.`} ${L(avg(R) >= 3.6 ? "Je geeft royaal." : avg(R) <= 3 ? "Je bent streng." : "Je zit lekker in het midden.")}</p></section>
     </div>
-    <details class="meer cijfers"><summary>${L("Alle cijfers en grafieken")}</summary><div class="tgrid">
+    <details class="meer cijfers"><summary><h3>${L("Je smaak in cijfers")}</h3><span class="weet">${weet.map(([v, t]) => `<span><b>${v}</b><span>${t}</span></span>`).join("")}</span><span class="kb cijk"><span class="dichtk">${L("Bekijk alle grafieken")}</span><span class="openk">${L("Verberg de grafieken")}</span></span></summary><div class="tgrid">
       <section class="tcard"><h3>${L("Favoriete regisseurs")}</h3><p class="tcap">${L("Hoogste gemiddelde, minstens 3 films met cijfer.")}</p>${dirFav.length ? `<div class="bars x">${dots}</div>` : `<p class="tcap">${L("Nog te weinig data.")}</p>`}</section>
       <section class="tcard"><h3>${L("Meest gekeken regisseurs")}</h3><p class="tcap">${L("Aantal films dat je van ze zag.")}</p>${bars(dirMost.map(d => ({ l: d.l, v: d.n })))}</section>
       <section class="tcard tall"><h3>Genres</h3><p class="tcap">${loved ? L`Aantal films en je gemiddelde. Van deze genres geef je ${esc(loved.l)} het hoogste cijfer.` : L("Aantal films.")}</p>${bars(gens, it => it.a != null ? `<span${it === loved ? ` class="best"` : ""}>${fmt1(it.a)}★</span>` : "")}</section>
