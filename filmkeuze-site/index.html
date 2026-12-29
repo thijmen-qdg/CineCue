@@ -517,7 +517,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .seg { display: flex; background: var(--surface-2); border-radius: 999px; padding: 3px; } .seg button { border: 0; background: none; color: var(--muted); border-radius: 999px; min-height: 44px; padding: 0 15px; font-size: 15px; font-weight: 600; cursor: pointer; } .seg button:hover { color: var(--fg); } .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .set .subs { padding: 12px 16px; } .set .subs summary { min-height: 28px; } .set .subs .help { padding-top: 8px; } .set .subchip { min-height: 44px; background: var(--surface); } .set .subchip:has(input:checked) { background: var(--surface); }
 /* Posterkeuze */
-.pkb { background: none; border: 0; color: var(--fg); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 4px; padding: 6px 0; cursor: pointer; } .pkb:hover { text-decoration-color: var(--accent); }
+button.poster.pkb { position: relative; border: 0; font: inherit; cursor: pointer; } .pkb img { transition: opacity .15s; } .pkb:hover img { opacity: .82; } .pkb:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.pkh { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; background: rgba(17, 17, 19, .82); color: #fff; font: 600 13px/1 var(--font-body); }
+@media (max-width: 599px) { .modal .card > .poster, .modal .card .body > .top { order: -2; } .modal .card > .pkeuze { order: -1; border-bottom: 1px solid var(--line); padding: 14px 0; } }
 .pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .pkeuze h4 { margin: 0; font-size: 17px; }
 .pks { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .pko { width: 92px; flex: none; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .pko img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; display: block; background: var(--surface-2); } .pko span { display: block; margin-top: 6px; }
@@ -913,7 +915,8 @@ const TEXT = { en: {
   "Wereldwijd verwacht op": "Expected worldwide on",
   "kijk vanavond": "watch tonight",
   "Zoek op Letterboxd": "Search on Letterboxd",
-  "Andere poster": "Different poster",
+  "Wijzig": "Change",
+  "Andere poster kiezen voor {0}": "Choose a different poster for {0}",
   "Voeg een vriend toe om samen te kiezen. Tot die tijd zie je alleen jouw eigen lijst.": "Add a friend to choose together. Until then you only see your own list.",
   "met deze filters.": "with these filters.",
   "Al je favorieten": "All your favourites",
@@ -1578,7 +1581,10 @@ function ovText(c) {
   const s = LANG === "nl" && OVNL && OVNL[c.id] || c.ov;
   return esc(s.length >= 195 ? s.replace(/\s+\S*$/, "") + "…" : s);
 }
-function cardHtml(r, pick) {
+// Op de filmpagina is de poster zelf een knop als er andere posters zijn; in de lijsten niet.
+const PKHINT = `<span class="pkh"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg><span>${L("Wijzig")}</span></span>`;
+const canPick = c => SITE && c.pp && c.pn;
+function cardHtml(r, pick, film) {
   const c = r.c, x = r.f.x, b = r.f.b, tags = [];
   if (x.dirs.length) tags.push(`<span class="tag hit">${L`Zelfde regisseur: ${esc(x.dirs.join(", "))}`}</span>`);
   if (x.rec && b) tags.push(`<span class="tag hit">${L`Vergelijkbaar met ${esc(b.t)}`}</span>`);
@@ -1595,7 +1601,7 @@ function cardHtml(r, pick) {
     : c.tm ? `<div class="imdb alt" title="${L("TMDB-rating, IMDb volgt")}">${fmt1(c.tm)}<i>TMDB</i></div>` : `<div class="imdb none">–<i>IMDB</i></div>`;
   const meta = [c.d.join(", "), c.rt ? c.rt + " min" : "", c.g.slice(0, 3).map(nlg).join(", ")].filter(Boolean).join(" · ");
   return `<article class="card${pick ? " pick" : ""}">
-    <div class="poster" data-id="${c.id}">${posterImg(c)}</div>
+    ${film && canPick(c) ? `<button class="poster pkb" type="button" data-id="${c.id}" aria-expanded="false" aria-label="${L`Andere poster kiezen voor ${esc(c.t)}`}">${posterImg(c)}${PKHINT}</button>` : `<div class="poster" data-id="${c.id}">${posterImg(c)}</div>`}
     <div class="body">
       ${pick ? `<div class="label pick-label">Admit one · ${L("kijk vanavond")}</div>` : ""}
       <div class="top"><div><h3>${esc(c.t)}<small>${c.y || ""}</small></h3><div class="meta">${esc(meta)}</div></div>${badge}</div>
@@ -1604,7 +1610,7 @@ function cardHtml(r, pick) {
       ${whoHtml(r)}
       ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
       ${c.ov ? `<p class="ov"${c.stub ? "" : ` data-id="${c.id}"`}>${ovText(c)}</p>` : ""}
-      <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">${L("Zoek op Letterboxd")}</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a>${SITE && c.pp && c.pn ? `<button class="pkb" type="button" data-id="${c.id}" aria-expanded="false">${L("Andere poster")}</button>` : ""}</div>
+      <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">${L("Zoek op Letterboxd")}</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a></div>
     </div>
     <div class="pkeuze" hidden></div>
   </article>`;
@@ -1649,7 +1655,7 @@ function tileHtml(r, sub, sizes) {
 }
 let backTo = null;
 function openModal(r) {
-  backTo = document.activeElement; $("mbody").innerHTML = cardHtml(r, false); $("modal").hidden = false; document.body.style.overflow = "hidden"; $("modal").scrollTop = 0; $("mclose").focus();
+  backTo = document.activeElement; $("mbody").innerHTML = cardHtml(r, false, true); $("modal").hidden = false; document.body.style.overflow = "hidden"; $("modal").scrollTop = 0; $("mclose").focus();
   loadPosters([r.c]);
   if (SITE) history.pushState({ modal: 1 }, "");       // terugknop op Android sluit het venster in plaats van de app
 }
@@ -1807,7 +1813,7 @@ $("mbody").addEventListener("click", async e => {
     let kept = true; try { localStorage.setItem("fk-posters", JSON.stringify(PICK)); } catch (er) { kept = false; }
     box.querySelectorAll(".pko").forEach(x => x.setAttribute("aria-pressed", x === o));
     box.querySelector(".help").textContent = L(kept ? "Bewaard. Je keuze geldt alleen op dit apparaat." : "Je browser kon de keuze niet bewaren. Na sluiten is hij weg.");
-    $("mbody").querySelector(".card .poster").innerHTML = posterImg(c); render(); return;
+    $("mbody").querySelector(".card .poster").innerHTML = posterImg(c) + PKHINT; render(); return;
   }
   if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
   box.hidden = false; b.setAttribute("aria-expanded", "true"); box.innerHTML = `<p class="help">${L("Posters laden…")}</p>`;
