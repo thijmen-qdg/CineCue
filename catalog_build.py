@@ -250,6 +250,15 @@ for k, d in cache["tmdb"].items():
             if norm(t): known.setdefault((norm(t), y), int(k))
 own, alias = set(), {}
 own_cache = cache.setdefault("own", {})
+# kijkdatum per titel: een film die 2 jaar of meer later uitkwam en toen nog niet bestond, is een serie met dezelfde naam (BEEF, The Penguin)
+seen_on = {(x[0], x[1]): x[3] for x in (base["w"] if base else []) if len(x) > 3 and x[3]}
+for fn in ("watched.csv", "ratings.csv", "diary.csv"):
+    for r in rd(fn):
+        d = r.get("Watched Date") or r.get("Date")
+        if d and r.get("Name") and (r.get("Year") or "").isdigit(): seen_on[(r["Name"], int(r["Year"]))] = d
+def too_late(key, film_year):
+    d = seen_on.get(key)
+    return bool(d) and film_year - key[1] >= 2 and int(d[:4]) < film_year
 def find_own(key):
     name, y = key
     for dy in (0, 1, -1):
@@ -261,11 +270,14 @@ def find_own(key):
         hit = None
         for m in d.get("results", []):
             my = int((m.get("release_date") or "0")[:4] or 0)
+            if too_late(key, my): continue
             same = norm(name) in (norm(m.get("title")), norm(m.get("original_title")))
             close = difflib.SequenceMatcher(None, norm(name), norm(m.get("title"))).ratio() >= 0.85   # Colours/Colors
             if (same and abs(my - y) <= 2) or (close and abs(my - y) <= 1): hit = m["id"]; break
         own_cache[ck] = hit          # series en onvindbare titels worden onthouden als None
-    return key, own_cache[ck], True
+    hit = own_cache[ck]                # ook een eerder bewaarde koppeling kan zo'n serie zijn
+    if hit and too_late(key, int(((cache["tmdb"].get(str(hit)) or {}).get("release_date") or "0")[:4] or 0)): hit = None
+    return key, hit, True
 with ThreadPoolExecutor(6) as ex:
     for (name, y), tid, searched in ex.map(find_own, list(own_rows)):
         if tid:
