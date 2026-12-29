@@ -523,7 +523,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 button.poster.pkb { position: relative; border: 0; font: inherit; cursor: pointer; } .pkb img { transition: opacity .15s; } .pkb:hover img { opacity: .82; } .pkb:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 .pkh { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; background: rgba(17, 17, 19, .82); color: #fff; font: 600 13px/1 var(--font-body); }
 @media (max-width: 599px) { .modal .card > .poster, .modal .card .body > .top { order: -2; } .modal .card > .pkeuze { order: -1; border-bottom: 1px solid var(--line); padding: 14px 0; } }
-.pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .pkeuze h4 { margin: 0; font-size: 17px; }
+.pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .pkeuze h4 { margin: 0; font-size: 17px; } .pkh { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; } .pkok { min-height: 44px; padding: 0 18px; white-space: nowrap; } .pkok[hidden] { display: none; }
 .pks { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .pko { width: 92px; flex: none; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .pko img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; display: block; background: var(--surface-2); } .pko span { display: block; margin-top: 6px; }
 .pko:hover img { outline: 2px solid var(--muted); outline-offset: 2px; } .pko[aria-pressed="true"] img { outline: 2px solid var(--accent); outline-offset: 2px; } .pko:focus-visible { outline: none; } .pko:focus-visible img { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -1032,6 +1032,8 @@ const TEXT = { en: {
   "Waar kijken": "Where to watch",
   "Alle {0} films": "All {0} films",
   "Bekijk de film": "See the film",
+  "Bewaar deze poster": "Keep this poster",
+  "Tik op een poster om hem te proberen. Tik ernaast en alles blijft zoals het was.": "Tap a poster to try it. Tap outside and everything stays as it was.",
   "Zoeken": "Search",
   "Film, regisseur, acteur…": "Film, director, actor…",
   "Zoek een film of iemand die eraan meewerkte": "Search for a film or someone who worked on it",
@@ -2177,23 +2179,39 @@ $("quiz").addEventListener("click", e => {
 });
 
 // Posterkeuze: de lijst met andere posters wordt pas geladen als je erom vraagt.
+// Een tik op een poster laat hem alleen zien. Pas met Bewaar blijft hij staan; een tik ernaast zet alles terug.
+let PROEF = null;
+function proefWeg() {
+  const box = $("mbody").querySelector(".pkeuze"), b = $("mbody").querySelector(".pkb"); if (!box || !b) return;
+  if (PROEF) b.innerHTML = posterImg(byId.get(+b.dataset.id)) + PKHINT;
+  PROEF = null; box.hidden = true; b.setAttribute("aria-expanded", "false");
+}
+$("modal").addEventListener("click", e => {
+  const box = $("mbody").querySelector(".pkeuze"); if (!box || box.hidden || e.target.closest(".pkeuze, .pkb, #mclose")) return;
+  e.preventDefault(); e.stopPropagation(); proefWeg();
+}, true);
 $("mbody").addEventListener("click", async e => {
-  const b = e.target.closest(".pkb"), o = e.target.closest(".pko"), box = $("mbody").querySelector(".pkeuze"); if (!b && !o) return;
-  const c = byId.get(+(b || o).dataset.id);
+  const b = e.target.closest(".pkb"), t = e.target.closest(".pko"), ok = e.target.closest(".pkok"), box = $("mbody").querySelector(".pkeuze"); if (!b && !t && !ok) return;
+  const o = ok && PROEF; if (ok && !o) return;
+  const c = byId.get(+(b || t || o).dataset.id);
+  if (t) {
+    PROEF = t.classList.contains("nu") ? null : t; box.querySelectorAll(".pko").forEach(x => x.setAttribute("aria-pressed", x === t)); box.querySelector(".pkok").hidden = !PROEF;
+    $("mbody").querySelector(".pkb").innerHTML = (PROEF ? `<img src="${esc(t.querySelector("img").src.replace("/w185/", "/w500/"))}" alt="">` : posterImg(c)) + PKHINT; return;
+  }
   if (o) {
     const path = o.dataset.p; if (path === c.pp) delete PICK[c.id]; else PICK[c.id] = path;
     let kept = true; try { localStorage.setItem("fk-posters", JSON.stringify(PICK)); } catch (er) { kept = false; }
-    box.querySelectorAll(".pko").forEach(x => x.setAttribute("aria-pressed", x === o));
-    box.querySelector(".help").textContent = L(kept ? "Bewaard. Je keuze geldt alleen op dit apparaat." : "Je browser kon de keuze niet bewaren. Na sluiten is hij weg.");
+    if (kept) { PROEF = null; proefWeg(); } else { box.querySelector(".pkok").hidden = true; box.querySelector(".help").textContent = L("Je browser kon de keuze niet bewaren. Na sluiten is hij weg."); PROEF = null; }
     $("mbody").querySelector(".card .poster").innerHTML = posterImg(c) + PKHINT; render(); return;
   }
-  if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
+  if (!box.hidden) { proefWeg(); return; }
+  PROEF = null;
   box.hidden = false; b.setAttribute("aria-expanded", "true"); box.innerHTML = `<p class="help">${L("Posters laden…")}</p>`;
   let list = null; try { const r = await fetch(`posterkeuze-${c.id % 100}.json`); if (r.ok) list = (await r.json())[c.id]; } catch (er) {}
   if (!box.isConnected) return;
   if (!list) { box.innerHTML = `<p class="help">${L("De andere posters konden niet geladen worden. Probeer het later opnieuw.")}</p>`; return; }
   const cur = posterPath(c), all = [...new Set([c.pp, ...list, cur])].filter(x => PPATH.test(x));
-  box.innerHTML = `<h4>${L("Kies een poster")}</h4><div class="pks">${all.map((x, i) => `<button class="pko" type="button" data-id="${c.id}" data-p="${esc(x)}" aria-pressed="${x === cur}" aria-label="${i ? "Poster " + (i + 1) : L("Standaardposter")}"><img src="${esc(TMDB + "185" + x)}" alt="" loading="lazy">${i ? "" : `<span>${L("Standaard")}</span>`}</button>`).join("")}</div><p class="help" role="status">${L("Je keuze geldt alleen op dit apparaat.")}</p>`;
+  box.innerHTML = `<div class="pkh"><h4>${L("Kies een poster")}</h4><button class="kb solid pkok" type="button" hidden>${L("Bewaar deze poster")}</button></div><div class="pks">${all.map((x, i) => `<button class="pko${x === cur ? " nu" : ""}" type="button" data-id="${c.id}" data-p="${esc(x)}" aria-pressed="${x === cur}" aria-label="${i ? "Poster " + (i + 1) : L("Standaardposter")}"><img src="${esc(TMDB + "185" + x)}" alt="" loading="lazy">${i ? "" : `<span>${L("Standaard")}</span>`}</button>`).join("")}</div><p class="help" role="status">${L("Tik op een poster om hem te proberen. Tik ernaast en alles blijft zoals het was.")}</p>`;
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 $("modal").addEventListener("click", e => { if (e.target === $("modal") || e.target.id === "mclose") closeModal(); });
