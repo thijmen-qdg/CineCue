@@ -400,7 +400,10 @@ for t, y, rt, dt, _id in lb["items"]:
     seen_on[(t, y)] = max(dt, seen_on.get((t, y), ""))
 wl = [[r["Name"], int(r["Year"] or 0), r["Date"]] for r in rd("watchlist.csv")] or (list(base["wl"]) if base else [])
 wl = [x for x in wl if seen_on.get((x[0], x[1]), "") < x[2]]      # na het loggen gaat een film van je watchlist af
-json.dump({"user": lb_user, "w": list(w.values()), "wl": wl}, open(os.path.join(HERE, "demo.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+# top vier van het Letterboxd-profiel; uit profile.csv gaan verder geen gegevens mee (daar staan ook naam en e-mailadres in)
+uris = {(r.get("Letterboxd URI") or "").strip(): [r["Name"], int(r["Year"])] for fn in ("watchlist.csv", "ratings.csv", "watched.csv") for r in rd(fn) if r.get("Name") and (r.get("Year") or "").isdigit()}
+fav = [uris[u.strip()] for u in ((_prof[0].get("Favorite Films") or "") if _prof else "").split(",") if u.strip() in uris][:4] if _prof else (base or {}).get("fav", [])
+json.dump({"user": lb_user, "w": list(w.values()), "wl": wl, "fav": fav}, open(os.path.join(HERE, "demo.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 tot = len(films); withim = sum(1 for f in films if f["im"])
 print(f"Klaar: {tot} films, {withim} met IMDb-rating, {len(chunks)} posterblokken.")
 site = os.path.join(HERE, "filmkeuze-site")
