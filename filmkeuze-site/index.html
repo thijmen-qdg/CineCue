@@ -470,6 +470,22 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .tk-title { font-size: 40px; } .ticket { --ph: clamp(190px, calc(100vh - 545px), 290px); } .site .ticket { --ph: clamp(190px, calc(100vh - 545px), 380px); }
   .modal .mwrap { width: min(760px, 100%); } .modal .card { grid-template-columns: 200px minmax(0, 1fr); gap: 28px; } .modal .card .poster { width: 200px; }
 }
+/* Kaartje: eindtijd en knoppen direct onder de titel, zodat ze zonder scrollen in beeld staan. Details volgen eronder. */
+.tk-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.tk-meta .imdbc { color: var(--gold); font: 700 18px var(--font-display); white-space: nowrap; } .tk-meta .imdbc.alt { color: var(--fg); }
+.tk-rest { padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 599px) {
+  .tk-poster { height: clamp(170px, calc(100vh - 455px), 256px); height: clamp(170px, calc(100svh - 455px), 256px); }
+  .ticket .tk-front { height: calc(100% - 22px); width: auto; aspect-ratio: 2 / 3; }
+  .tk-body { padding-bottom: 20px; } .tk-stub { padding: 16px 20px; gap: 12px; }
+  /* Filmpagina: poster naast de titel, de rest over de volle breedte */
+  .modal .card { grid-template-columns: 124px minmax(0, 1fr); gap: 14px 16px; } .modal .card .poster { width: 124px; }
+  .modal .card .body { display: contents; } .modal .card .body > * { grid-column: 1 / -1; }
+  .modal .card .body > .top { grid-column: 2; flex-direction: column; justify-content: flex-start; padding-right: 0; }
+  .modal .card .top h3 { padding-right: 48px; } .modal .card .imdb { text-align: left; padding: 0; }
+}
+@media (min-width: 600px) and (max-width: 859px) { .tk-rest { grid-column: 1 / -1; } }
+@media (max-width: 340px) { .modal .card { grid-template-columns: 92px minmax(0, 1fr); } .modal .card .poster { width: 92px; } }
 @media (min-width: 860px) and (max-width: 999px) { .tabs { gap: 18px; } .tiles { grid-template-columns: 1.3fr repeat(4, 1fr); } .stat { padding: 4px 14px; } }
 </style>
 
@@ -567,13 +583,14 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   <h2>Jouw account</h2>
   <section class="profile" aria-label="Jouw data">
     <p id="ptext">Catalogus laden…</p>
+    <p id="ppub" hidden>Dit profiel is gekoppeld en staat openbaar op deze site. Wie je Letterboxd-naam invult, ziet je films, cijfers en watchlist.</p>
     <div class="pbtns">
       <label class="btn small" for="upload">Upload export</label>
       <input type="file" id="upload" accept=".zip,.csv" multiple hidden>
       <button class="btn small" id="refresh" type="button" hidden>Ververs alles</button>
       <button class="btn small" id="reset" type="button" hidden>Terug naar voorbeeld</button>
     </div>
-    <details class="phd"><summary>Hoe update ik mijn data?</summary><p class="help" id="phelp">Exporteer op letterboxd.com via Instellingen, Data, Export your data. Kies het zip-bestand (of de losse CSV's). Je data blijft alleen in jouw browser.</p><p class="help" id="pnote"></p></details>
+    <details class="phd"><summary>Hoe update ik mijn data?</summary><p class="help" id="phelp">Exporteer op letterboxd.com via Instellingen, Data, Export your data. Kies het zip-bestand (of de losse CSV's). Een export die je hier uploadt, blijft alleen in deze browser.</p><p class="help" id="pnote"></p></details>
   </section>
   <details class="subs" id="subsBox" hidden>
     <summary id="subsSum">Mijn abonnementen</summary>
@@ -660,7 +677,7 @@ function buildProfile(raw, name) {
 }
 const dirAvg = d => { const a = P.dirR[d]; return a ? a.reduce((x, y) => x + y, 0) / a.length : null; };
 
-function setProfile(raw, name, custom) {
+function setProfile(raw, name, custom, linked) {
   P = buildProfile(raw, name);
   state.custom = custom; state.sel = P.recent[0] ? P.recent[0].id : null; state.picked = null; state.hero = 0; state.shown = pageSize();
   const nl = n => n.toLocaleString("nl-NL");
@@ -668,6 +685,7 @@ function setProfile(raw, name, custom) {
   $("pnote").textContent = P.miss + P.missWl ? `${nl(P.miss)} gekeken titels en ${nl(P.missWl)} watchlisttitels staan niet in de catalogus, meestal series. Die tellen niet mee voor aanbevelingen.` : "";
   if (!P.total) $("ptext").textContent = "Nog geen export geladen.";
   $("abtn").textContent = P.total ? (custom || LOCAL ? name : "T").trim().charAt(0).toUpperCase() : "?";
+  $("ppub").hidden = !linked;   // alleen een gekoppeld profiel staat op de site; een export blijft in de browser
   $("reset").hidden = !custom; $("welcome").hidden = !!P.total;
   renderStrip(); render();
 }
@@ -909,14 +927,16 @@ function heroHtml(r, many) {
     </div>
     <div class="tk-body">
       <h2 class="tk-title">${esc(c.t)}</h2>
-      <div class="tk-meta">${esc(meta)}</div>
-      <div class="tk-chips">${badge}${rs.slice(0, 2).map(t => `<span class="tag hit">${esc(t)}</span>`).join("")}</div>
-      <div class="tk-more">${awardsHtml(c)}</div>
-      ${provHtml(c)}
+      <div class="tk-meta">${badge}<span>${esc(meta)}</span></div>
     </div>
     <div class="tk-stub">
       ${c.rt ? `<div class="tk-end"><span class="tk-small">Begin je nu, dan ben je klaar om</span><span class="tk-time" data-end="${c.rt}">${endAt(c.rt)}</span></div>` : ""}
       <div class="tk-btns">${many ? `<button class="kb" type="button" data-act="next">Andere</button>` : ""}<button class="kb solid" type="button" data-act="info">Waar kijken</button></div>
+    </div>
+    <div class="tk-rest">
+      ${rs.length ? `<div class="tk-chips">${rs.slice(0, 2).map(t => `<span class="tag hit">${esc(t)}</span>`).join("")}</div>` : ""}
+      <div class="tk-more">${awardsHtml(c)}</div>
+      ${provHtml(c)}
     </div>
   </article>`;
 }
@@ -1336,7 +1356,7 @@ $("nform").addEventListener("submit", async e => {
   let d = null; try { d = await loadNamed(name); } catch (er) { m.classList.add("err"); m.textContent = "Laden mislukt. Controleer je verbinding."; return; }
   if (!d) { m.classList.add("err"); m.textContent = "Deze naam is niet gekoppeld. Gebruik hieronder je export."; return; }
   try { localStorage.setItem("fk-user", d.user); localStorage.removeItem("fk-profile"); } catch (er) {}
-  $("lbname").blur(); setProfile(d, d.user, true); window.scrollTo(0, 0);
+  $("lbname").blur(); setProfile(d, d.user, true, true); window.scrollTo(0, 0);
 });
 $("refresh").addEventListener("click", async () => {
   if (!$("acct").hidden) closeModal();
@@ -1368,7 +1388,7 @@ async function init() {
     let saved = null; try { saved = JSON.parse(localStorage.getItem("fk-profile") || "null"); } catch (e) {}
     try { SUBS = new Set(JSON.parse(localStorage.getItem("fk-subs") || "[]")); } catch (e) {}
     let named = null; if (SITE && !LOCAL) try { const u = localStorage.getItem("fk-user"); if (u) named = await loadNamed(u); } catch (e) {}
-    if (named) setProfile(named, named.user, true);
+    if (named) setProfile(named, named.user, true, true);
     else if (saved && saved.w && !LOCAL) setProfile(withRecent(saved), "Jouw export", true); else setProfile(DEMO, DEMO_NAME, false);
     try { FRIENDS = (JSON.parse(localStorage.getItem("fk-friends") || "[]") || []).map(f => ({ ...f, P: buildProfile(f.raw, f.name) })); } catch (e) { FRIENDS = []; }
     renderSubs(); render(); if ($("pstat").textContent.startsWith("Films laden")) $("pstat").hidden = true;
