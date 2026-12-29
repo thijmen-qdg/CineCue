@@ -512,7 +512,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .qbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .qbtns .kb { padding-inline: 6px; } .qfoot { display: flex; justify-content: space-between; gap: 8px; } .qfoot .btn:disabled { visibility: hidden; }
 .logo { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; cursor: pointer; min-height: 44px; }
 /* Instellingen */
-.set { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .set h3 { font-size: 20px; }
+.set, .acard .profile.set { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; border-radius: 0; } .set h3 { font-size: 20px; }
 .srow { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
 .seg { display: flex; background: var(--surface-2); border-radius: 999px; padding: 3px; } .seg button { border: 0; background: none; color: var(--muted); border-radius: 999px; min-height: 44px; padding: 0 15px; font-size: 15px; font-weight: 600; cursor: pointer; } .seg button:hover { color: var(--fg); } .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .set .subs { padding: 12px 16px; } .set .subs summary { min-height: 28px; } .set .subs .help { padding-top: 8px; } .set .subchip { min-height: 44px; background: var(--surface); } .set .subchip:has(input:checked) { background: var(--surface); }
@@ -631,18 +631,6 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
     <p class="help" id="phmsg" role="status"></p></div>
     <input type="file" id="phfile" accept="image/*" hidden>
   </section>
-  <section class="profile" aria-label="Jouw data">
-    <p id="ptext">Catalogus laden…</p>
-    <p id="ppub" hidden></p>
-    <div class="pbtns">
-      <label class="btn small" for="upload">Upload export</label>
-      <input type="file" id="upload" accept=".zip,.csv" multiple hidden>
-      <button class="btn small" id="refresh" type="button" hidden>Ververs alles</button>
-      <button class="btn small" id="reset" type="button" hidden>Terug naar voorbeeld</button>
-    </div>
-    <p class="help" id="outnote" hidden></p>
-    <details class="phd"><summary>Hoe update ik mijn data?</summary><p class="help" id="phelp">Exporteer op letterboxd.com via Instellingen, Data, Export your data. Kies het zip-bestand (of de losse CSV's). Een export die je hier uploadt, blijft alleen in deze browser.</p><p class="help" id="pnote"></p></details>
-  </section>
   <section class="set" aria-labelledby="setview"><h3 id="setview">Weergave</h3>
     <div class="srow"><span id="slang">Taal</span><div class="seg" role="group" aria-labelledby="slang" id="langseg"><button type="button" data-v="nl" lang="nl">Nederlands</button><button type="button" data-v="en" lang="en">English</button></div></div>
     <div class="srow"><span id="stheme">Kleuren</span><div class="seg" role="group" aria-labelledby="stheme" id="themeseg"><button type="button" data-v="dark">Donker</button><button type="button" data-v="light">Licht</button><button type="button" data-v="auto">Automatisch</button></div></div>
@@ -658,6 +646,18 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
       <p class="help">Deze genres zie je niet meer bij Vanavond, Samen kijken en Ontdek. Je watchlist blijft compleet.</p>
       <div class="chips" id="hideList"></div>
     </details>
+  </section>
+  <section class="profile set" aria-labelledby="setacc"><h3 id="setacc">Account</h3>
+    <p id="ptext">Catalogus laden…</p>
+    <p id="ppub" hidden></p>
+    <div class="pbtns">
+      <label class="btn small" for="upload">Upload export</label>
+      <input type="file" id="upload" accept=".zip,.csv" multiple hidden>
+      <button class="btn small" id="refresh" type="button" hidden>Ververs alles</button>
+      <button class="btn small" id="reset" type="button" hidden>Terug naar voorbeeld</button>
+    </div>
+    <p class="help" id="outnote" hidden></p>
+    <details class="phd"><summary>Hoe update ik mijn data?</summary><p class="help" id="phelp">Exporteer op letterboxd.com via Instellingen, Data, Export your data. Kies het zip-bestand (of de losse CSV's). Een export die je hier uploadt, blijft alleen in deze browser.</p><p class="help" id="pnote"></p></details>
   </section>
   <div class="sub" id="gen"></div>
 </div></div></div>
@@ -750,7 +750,6 @@ const TEXT = { en: {
   "Sluiten": "Close",
   "Profielfoto": "Profile photo",
   "Verwijder foto": "Remove photo",
-  "Jouw data": "Your data",
   "Filmdetails": "Film details",
   "{0} films gezien": "{0} films watched",
   ", {0} op je watchlist": ", {0} on your watchlist",
@@ -786,7 +785,7 @@ const TEXT = { en: {
   "Mijn abonnementen ({0})": "My subscriptions ({0})",
   "{0} Oscars gewonnen": "{0} Oscars won",
   "{0} Oscar-nominaties": "{0} Oscar nominations",
-  "{0} gewonnen · {1} genomineerd": "{0} wins · {1} nominations",
+  "{0} gewonnen · {1} genomineerd": "{0} won · {1} nominated",
   "Critici {0}%": "Critics {0}%",
   "voor het laatst gezien op {0}": "last watched on {0}",
   "gelogd op {0}": "logged on {0}",
@@ -1571,6 +1570,14 @@ function awardsHtml(c) {
   if (c.mc != null) p.push(`<span class="award dim" title="${L("Metascore (Metacritic), 0 tot 100")}">Metascore ${c.mc}</span>`);
   return p.length ? `<div class="awards">${p.join("")}</div>` : "";
 }
+// Beschrijvingen komen in het Engels mee; de Nederlandse staan in een apart bestand dat pas laadt als je er een nodig hebt.
+let OVNL = null, ovBusy = false;
+function ovText(c) {
+  if (LANG === "nl" && !OVNL && !ovBusy && !c.stub) { ovBusy = true;
+    fetch("beschrijvingen-nl.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { OVNL = j; document.querySelectorAll(".ov[data-id]").forEach(e => { if (OVNL[e.dataset.id]) e.innerHTML = ovText(byId.get(+e.dataset.id)); }); }).catch(() => {}); }
+  const s = LANG === "nl" && OVNL && OVNL[c.id] || c.ov;
+  return esc(s.length >= 195 ? s.replace(/\s+\S*$/, "") + "…" : s);
+}
 function cardHtml(r, pick) {
   const c = r.c, x = r.f.x, b = r.f.b, tags = [];
   if (x.dirs.length) tags.push(`<span class="tag hit">${L`Zelfde regisseur: ${esc(x.dirs.join(", "))}`}</span>`);
@@ -1596,7 +1603,7 @@ function cardHtml(r, pick) {
       ${c.stub ? "" : provHtml(c)}
       ${whoHtml(r)}
       ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
-      ${c.ov ? `<p class="ov">${esc(c.ov.length >= 195 ? c.ov.replace(/\s+\S*$/, "") + "…" : c.ov)}</p>` : ""}
+      ${c.ov ? `<p class="ov"${c.stub ? "" : ` data-id="${c.id}"`}>${ovText(c)}</p>` : ""}
       <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">${L("Zoek op Letterboxd")}</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a>${SITE && c.pp && c.pn ? `<button class="pkb" type="button" data-id="${c.id}" aria-expanded="false">${L("Andere poster")}</button>` : ""}</div>
     </div>
     <div class="pkeuze" hidden></div>
