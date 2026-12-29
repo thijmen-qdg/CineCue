@@ -1444,7 +1444,7 @@ function tonightPool(F) {
   return out;
 }
 // De regel onder een titel: regisseur, land en jaar.
-let LANDEN = null; try { LANDEN = new Intl.DisplayNames([LANG], { type: "region" }); } catch (e) {}
+let LANDEN = null; try { LANDEN = new Intl.DisplayNames([LANG], { type: "region", style: "short" }); } catch (e) {}
 const land = c => { try { return /^[A-Z]{2}$/.test(c.co || "") && LANDEN ? LANDEN.of(c.co) : ""; } catch (e) { return ""; } };
 const filmLine = c => { const p = [land(c), c.y].filter(Boolean).join(", "); return `${c.d.length ? `<b>${esc(c.d.slice(0, 2).join(", "))}</b> ` : ""}${esc(p)}`; };
 // Eén persoonlijke zin bij een film. Zegt alleen wat echt uit je eigen gegevens volgt; zonder goede reden staat er niets.
