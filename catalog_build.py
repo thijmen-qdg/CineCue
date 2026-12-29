@@ -30,6 +30,22 @@ elif os.path.exists(SEED_P): cache = json.loads(gzip.open(SEED_P).read())
 else: cache = {"tmdb": {}, "omdb": {}, "match": {}}
 
 
+def makers(d):
+    """Componist, camera, hoofdrollen, scenario en studio's als [TMDB-nummer, naam]; het nummer houdt naamgenoten uit elkaar."""
+    cr = d.get("credits") or {}
+    crew = cr.get("crew", [])
+    def pick(rows, n):
+        out = []
+        for x in rows:
+            if x.get("id") and x.get("name") and [x["id"], x["name"]] not in out: out.append([x["id"], x["name"]])
+        return out[:n]
+    def job(n, *steps):                 # de eerste stap die iets oplevert telt; latere stappen zijn oudere TMDB-benamingen
+        return next((o for o in (pick([c for c in crew if c.get("job") in st], n) for st in steps) if o), [])
+    cast = sorted((c for c in cr.get("cast", []) if not re.search(r"uncredited|archive", c.get("character") or "", re.I)), key=lambda c: c.get("order", 999))
+    return {"cp": job(2, ("Original Music Composer",), ("Music", "Composer")), "dp": job(2, ("Director of Photography",), ("Cinematography",)),
+            "ac": pick(cast, 6), "wr": job(4, ("Screenplay", "Writer")), "st": pick(d.get("production_companies") or [], 5)}
+
+
 def slim(d):
     """Bewaart alleen wat de catalogus nodig heeft; het volledige TMDB-antwoord is dertig keer zo groot."""
     if not d: return d
@@ -41,6 +57,9 @@ def slim(d):
     # Nederlandse beschrijving, als TMDB die heeft; leeg betekent: opgezocht en er is er geen
     if "nl" in d: o["nl"] = d["nl"]
     elif "translations" in d: o["nl"] = next(((x.get("data") or {}).get("overview") or "" for x in (d["translations"] or {}).get("translations", []) if x.get("iso_639_1") == "nl"), "")[:200]
+    # favoriete makers op Mijn smaak; komt uit hetzelfde antwoord, dus zonder extra aanvraag
+    if "mk" in d: o["mk"] = d["mk"]
+    elif "production_companies" in d: o["mk"] = makers(d)
     o["genres"] = [{"name": g["name"]} for g in d.get("genres", [])]
     o["credits"] = {"crew": [{"job": "Director", "name": c["name"]} for c in (d.get("credits") or {}).get("crew", []) if c.get("job") == "Director"][:2]}
     o["keywords"] = {"keywords": [{"name": k["name"]} for k in (d.get("keywords") or {}).get("keywords", [])[:14]]}
@@ -252,7 +271,7 @@ def is_recent(i):
     # films die nu of binnenkort draaien blijven ook vers als ze elders al langer uit zijn
     return i in upcoming or i in nowplaying or ((cache["tmdb"].get(str(i)) or {}).get("release_date") or "9999") >= YEAR_AGO
 # nieuwe films krijgen wekelijks verse gegevens: rating, speelduur en poster veranderen daar nog
-todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or "nl" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
+todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or "nl" not in cache["tmdb"][str(i)] or "mk" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
 print("Details ophalen:", len(todo))
 with ThreadPoolExecutor(8) as ex:
     list(ex.map(detail, todo))
@@ -411,11 +430,30 @@ wl = [x for x in wl if seen_on.get((x[0], x[1]), "") < x[2]]      # na het logge
 uris = {(r.get("Letterboxd URI") or "").strip(): [r["Name"], int(r["Year"])] for fn in ("watchlist.csv", "ratings.csv", "watched.csv") for r in rd(fn) if r.get("Name") and (r.get("Year") or "").isdigit()}
 fav = [uris[u.strip()] for u in ((_prof[0].get("Favorite Films") or "") if _prof else "").split(",") if u.strip() in uris][:4] if _prof else (base or {}).get("fav", [])
 json.dump({"user": lb_user, "w": list(w.values()), "wl": wl, "fav": fav}, open(os.path.join(HERE, "demo.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+# makers.json: apart bestand dat Mijn smaak pas ophaalt als je die opent, zodat de app niet trager start
+# {"p": [namen], "f": {film-id: [componist, camera, acteurs, scenario, studio's]}}, met nummers die naar "p" wijzen
+MK = ("cp", "dp", "ac", "wr", "st")
+mk_names, mk_idx, mk_films = [], {}, {}
+for i in order:
+    m = cache["tmdb"][str(i)].get("mk")
+    if not m or not any(m.values()): continue
+    row = []
+    for k in MK:
+        ns = []
+        for pid, name in m.get(k, []):
+            key = (k == "st", pid)      # studio's en personen hebben elk hun eigen nummering
+            if key not in mk_idx: mk_idx[key] = len(mk_names); mk_names.append(name)
+            ns.append(mk_idx[key])
+        row.append(ns)
+    mk_films[i] = row
+json.dump({"p": mk_names, "f": mk_films}, open(os.path.join(HERE, "makers.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print(f"Makers: {len(mk_films)} van {len(films)} films, {len(mk_names)} namen")
 tot = len(films); withim = sum(1 for f in films if f["im"])
 print(f"Klaar: {tot} films, {withim} met IMDb-rating, {len(chunks)} posterblokken.")
 site = os.path.join(HERE, "filmkeuze-site")
 if os.path.isdir(site):
     shutil.copy(os.path.join(HERE, "catalog.json"), os.path.join(site, "catalog.json"))
+    shutil.copy(os.path.join(HERE, "makers.json"), os.path.join(site, "makers.json"))
     json.dump({i: cache["tmdb"][str(i)]["nl"] for i in order if cache["tmdb"][str(i)].get("nl")}, open(os.path.join(site, "beschrijvingen-nl.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     for k, o in enumerate(options): json.dump(o, open(os.path.join(site, f"posterkeuze-{k}.json"), "w"), separators=(",", ":"))
     if lb_user:
