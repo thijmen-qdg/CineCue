@@ -1381,7 +1381,7 @@ $("mbody").addEventListener("click", async e => {
   }
   if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
   box.hidden = false; b.setAttribute("aria-expanded", "true"); box.innerHTML = `<p class="help">Posters laden…</p>`;
-  let list = null; try { const r = await fetch(`posterkeuze-${c.id % 40}.json`); if (r.ok) list = (await r.json())[c.id]; } catch (er) {}
+  let list = null; try { const r = await fetch(`posterkeuze-${c.id % 100}.json`); if (r.ok) list = (await r.json())[c.id]; } catch (er) {}
   if (!box.isConnected) return;
   if (!list) { box.innerHTML = `<p class="help">De andere posters konden niet geladen worden. Probeer het later opnieuw.</p>`; return; }
   const cur = posterPath(c), all = [...new Set([c.pp, ...list, cur])].filter(x => PPATH.test(x));

@@ -35,9 +35,9 @@ def slim(d):
     if not d: return d
     o = {k: d.get(k) for k in ("id", "title", "original_title", "release_date", "runtime", "vote_average", "vote_count", "imdb_id", "poster_path")}
     o["overview"] = (d.get("overview") or "")[:200]
-    # andere posters waaruit je op de filmpagina kunt kiezen: hoogstens acht, best beoordeelde eerst (volgorde van TMDB)
+    # andere posters waaruit je op de filmpagina kunt kiezen: hoogstens 20, best beoordeelde eerst (volgorde van TMDB)
     if "posters" in d: o["posters"] = d["posters"]
-    elif "images" in d: o["posters"] = [p["file_path"] for p in (d["images"] or {}).get("posters", []) if p.get("file_path") and p["file_path"] != d.get("poster_path")][:8]
+    elif "images" in d: o["posters"] = [p["file_path"] for p in (d["images"] or {}).get("posters", []) if p.get("file_path") and p["file_path"] != d.get("poster_path")][:20]
     o["genres"] = [{"name": g["name"]} for g in d.get("genres", [])]
     o["credits"] = {"crew": [{"job": "Director", "name": c["name"]} for c in (d.get("credits") or {}).get("crew", []) if c.get("job") == "Director"][:2]}
     o["keywords"] = {"keywords": [{"name": k["name"]} for k in (d.get("keywords") or {}).get("keywords", [])[:14]]}
@@ -342,7 +342,7 @@ def awards(t):
         m = re.search(rx, t); o[key] = int(m.group(1)) if m else 0
     return o
 order = sorted([i for i in ids if cache["tmdb"].get(str(i))], key=lambda i: -(cache["tmdb"][str(i)].get("vote_count") or 0))
-films, chunks, options = [], [], [{} for _ in range(40)]
+films, chunks, options = [], [], [{} for _ in range(100)]
 CH = 400
 for n, i in enumerate(order):
     d = cache["tmdb"][str(i)]
@@ -357,7 +357,7 @@ for n, i in enumerate(order):
          "iv": o.get("imdbVotes"), "ii": d.get("imdb_id"), "ov": (d.get("overview") or "")[:200],
          "rc": [r["id"] for r in (d.get("recommendations") or {}).get("results", [])[:10]], "pc": n // CH,
          "pp": d.get("poster_path"), "tv": d.get("vote_count") or 0}
-    if d.get("posters"): f["pn"] = len(d["posters"]); options[i % 40][i] = d["posters"]
+    if d.get("posters"): f["pn"] = len(d["posters"]); options[i % 100][i] = d["posters"]
     if i in alias: f["al"] = alias[i]
     if i in trending: f["tr"] = 1
     if i in nowplaying: f["np"] = 1
