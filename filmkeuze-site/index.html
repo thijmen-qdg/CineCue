@@ -516,7 +516,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
     <p id="nmsg" role="status">Dit werkt alleen als je naam aan deze site is gekoppeld. Anders gebruik je een export:</p>
     <ol><li>Open letterboxd.com in je browser en ga naar Settings, Data, Export your data.</li><li>Kies hieronder het zip-bestand.</li></ol>
     <label class="btn ghost" for="upload">Upload export</label>
-    <p>Je export blijft op dit apparaat en wordt nergens heen gestuurd. Zonder export zie je alleen hoog gewaardeerde films.</p>
+    <p>Je export blijft op dit apparaat, wordt nergens heen gestuurd en is voor niemand anders zichtbaar. Zonder export zie je alleen hoog gewaardeerde films.</p>
   </section>
   <p class="stale" id="stale" hidden></p>
 
@@ -583,7 +583,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   <h2>Jouw account</h2>
   <section class="profile" aria-label="Jouw data">
     <p id="ptext">Catalogus laden…</p>
-    <p id="ppub" hidden>Dit profiel is gekoppeld en staat openbaar op deze site. Wie je Letterboxd-naam invult, ziet je films, cijfers en watchlist.</p>
+    <p id="ppub" hidden></p>
     <div class="pbtns">
       <label class="btn small" for="upload">Upload export</label>
       <input type="file" id="upload" accept=".zip,.csv" multiple hidden>
@@ -685,7 +685,10 @@ function setProfile(raw, name, custom, linked) {
   $("pnote").textContent = P.miss + P.missWl ? `${nl(P.miss)} gekeken titels en ${nl(P.missWl)} watchlisttitels staan niet in de catalogus, meestal series. Die tellen niet mee voor aanbevelingen.` : "";
   if (!P.total) $("ptext").textContent = "Nog geen export geladen.";
   $("abtn").textContent = P.total ? (custom || LOCAL ? name : "T").trim().charAt(0).toUpperCase() : "?";
-  $("ppub").hidden = !linked;   // alleen een gekoppeld profiel staat op de site; een export blijft in de browser
+  // Alleen een gekoppeld profiel staat op de site; een eigen export blijft in de browser.
+  $("ppub").hidden = !custom;
+  $("ppub").textContent = linked ? "Alleen dit gekoppelde profiel is openbaar: wie deze naam invult, ziet de films, cijfers en watchlist. Voegt iemand anders een eigen export toe, dan blijft die op het eigen apparaat en ziet niemand anders die."
+    : "Alleen jij ziet dit. Je export blijft op dit apparaat en is voor niemand anders zichtbaar.";
   $("reset").hidden = !custom; $("welcome").hidden = !!P.total;
   renderStrip(); render();
 }
