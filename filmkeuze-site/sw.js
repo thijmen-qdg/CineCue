@@ -1,5 +1,5 @@
 // Altijd eerst het internet, zodat een nieuwe versie meteen zichtbaar is. Zonder verbinding: de bewaarde versie.
-const CACHE = "filmkeuze-1";
+const CACHE = "cinecue-2";
 const FILES = ["./", "catalog.json", "jszip.min.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
