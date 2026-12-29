@@ -35,6 +35,9 @@ def slim(d):
     if not d: return d
     o = {k: d.get(k) for k in ("id", "title", "original_title", "release_date", "runtime", "vote_average", "vote_count", "imdb_id", "poster_path")}
     o["overview"] = (d.get("overview") or "")[:200]
+    # andere posters waaruit je op de filmpagina kunt kiezen: hoogstens 20, best beoordeelde eerst (volgorde van TMDB)
+    if "posters" in d: o["posters"] = d["posters"]
+    elif "images" in d: o["posters"] = [p["file_path"] for p in (d["images"] or {}).get("posters", []) if p.get("file_path") and p["file_path"] != d.get("poster_path")][:20]
     o["genres"] = [{"name": g["name"]} for g in d.get("genres", [])]
     o["credits"] = {"crew": [{"job": "Director", "name": c["name"]} for c in (d.get("credits") or {}).get("crew", []) if c.get("job") == "Director"][:2]}
     o["keywords"] = {"keywords": [{"name": k["name"]} for k in (d.get("keywords") or {}).get("keywords", [])[:14]]}
@@ -235,7 +238,7 @@ print("Catalogus-grootte:", len(ids), "| populair deze week:", len(trending), "|
 
 # 2. Details
 def detail(i):
-    d = tmdb(f"movie/{i}", append_to_response="credits,keywords,recommendations", language="en-US")
+    d = tmdb(f"movie/{i}", append_to_response="credits,keywords,recommendations,images", language="en-US", include_image_language="en,null")
     if d:
         old = cache["tmdb"].get(str(i)) or {}
         if old.get("poster_path") != d.get("poster_path"): p92.pop(str(i), None)
@@ -246,7 +249,7 @@ def is_recent(i):
     # films die nu of binnenkort draaien blijven ook vers als ze elders al langer uit zijn
     return i in upcoming or i in nowplaying or ((cache["tmdb"].get(str(i)) or {}).get("release_date") or "9999") >= YEAR_AGO
 # nieuwe films krijgen wekelijks verse gegevens: rating, speelduur en poster veranderen daar nog
-todo = [i for i in ids if not cache["tmdb"].get(str(i)) or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
+todo = [i for i in ids if not cache["tmdb"].get(str(i)) or "posters" not in cache["tmdb"][str(i)] or (is_recent(i) and time.time() - tt.get(str(i), 0) > 7 * 86400)]
 print("Details ophalen:", len(todo))
 with ThreadPoolExecutor(8) as ex:
     list(ex.map(detail, todo))
@@ -339,7 +342,7 @@ def awards(t):
         m = re.search(rx, t); o[key] = int(m.group(1)) if m else 0
     return o
 order = sorted([i for i in ids if cache["tmdb"].get(str(i))], key=lambda i: -(cache["tmdb"][str(i)].get("vote_count") or 0))
-films, chunks = [], []
+films, chunks, options = [], [], [{} for _ in range(100)]
 CH = 400
 for n, i in enumerate(order):
     d = cache["tmdb"][str(i)]
@@ -354,6 +357,7 @@ for n, i in enumerate(order):
          "iv": o.get("imdbVotes"), "ii": d.get("imdb_id"), "ov": (d.get("overview") or "")[:200],
          "rc": [r["id"] for r in (d.get("recommendations") or {}).get("results", [])[:10]], "pc": n // CH,
          "pp": d.get("poster_path"), "tv": d.get("vote_count") or 0}
+    if d.get("posters"): f["pn"] = len(d["posters"]); options[i % 100][i] = d["posters"]
     if i in alias: f["al"] = alias[i]
     if i in trending: f["tr"] = 1
     if i in nowplaying: f["np"] = 1
@@ -409,6 +413,7 @@ print(f"Klaar: {tot} films, {withim} met IMDb-rating, {len(chunks)} posterblokke
 site = os.path.join(HERE, "filmkeuze-site")
 if os.path.isdir(site):
     shutil.copy(os.path.join(HERE, "catalog.json"), os.path.join(site, "catalog.json"))
+    for k, o in enumerate(options): json.dump(o, open(os.path.join(site, f"posterkeuze-{k}.json"), "w"), separators=(",", ":"))
     if lb_user:
         slug = re.sub(r"[^a-z0-9_]", "", lb_user.lower())
         shutil.copy(os.path.join(HERE, "demo.json"), os.path.join(site, f"profiel-{slug}.json"))

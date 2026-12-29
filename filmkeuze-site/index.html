@@ -490,6 +490,12 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .acb img, #meav img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; } .acb { overflow: hidden; }
 .me { display: flex; align-items: center; gap: 16px; } .me[hidden] { display: none; } .mein { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 #meav { width: 76px; height: 76px; flex: none; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 28px; overflow: hidden; }
+/* Posterkeuze */
+.pkb { background: none; border: 0; color: var(--fg); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 4px; padding: 6px 0; cursor: pointer; } .pkb:hover { text-decoration-color: var(--accent); }
+.pkeuze { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; } .pkeuze[hidden] { display: none; } .pkeuze h4 { margin: 0; font-size: 17px; }
+.pks { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.pko { width: 92px; flex: none; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; } .pko img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; display: block; background: var(--surface-2); } .pko span { display: block; margin-top: 6px; }
+.pko:hover img { outline: 2px solid var(--muted); outline-offset: 2px; } .pko[aria-pressed="true"] img { outline: 2px solid var(--accent); outline-offset: 2px; } .pko:focus-visible { outline: none; } .pko:focus-visible img { outline: 2px solid var(--fg); outline-offset: 2px; }
 /* Laatst gekeken */
 .last4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .tile.lrow { flex-direction: row; align-items: center; gap: 14px; text-align: left; } .lrow .tposter { width: 76px; flex: none; } .lt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 @media (max-width: 859px) { .last4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } } @media (max-width: 599px) { .tile.lrow { gap: 10px; } .lrow .tposter { width: 58px; } #meav { width: 64px; height: 64px; } .me { gap: 12px; } .me .btn.small { padding: 10px 13px; } } @media (max-width: 345px) { .last4 { grid-template-columns: 1fr; } }
@@ -963,8 +969,8 @@ function heroHtml(r, many) {
   const meta = [c.y, c.d.slice(0, 2).join(", "), c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
   return `<article class="ticket">
     <div class="tk-poster">
-      <div class="poster tk-back" data-id="${c.id}" aria-hidden="true">${posterImg(c)}</div>
-      <div class="poster tk-front" data-id="${c.id}">${posterImg(c)}</div>
+      <div class="poster tk-back" data-id="${c.id}" aria-hidden="true">${posterImg(c, "120px")}</div>
+      <div class="poster tk-front" data-id="${c.id}">${posterImg(c, "(min-width: 860px) 240px, 165px")}</div>
     </div>
     <div class="tk-body">
       <h2 class="tk-title">${esc(c.t)}</h2>
@@ -1113,7 +1119,7 @@ function renderTaste() {
   const lastHtml = last.map(x => { const u = x.c && posterSrc(x.c), tag = x.c ? "button" : "div";
     return `<${tag} class="${x.c ? "tile " : "tile still "}lrow"${x.c ? ` type="button" data-id="${x.c.id}"` : ""}><span class="tposter"${x.c ? ` data-id="${x.c.id}"` : ""}><span></span>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</span><span class="lt"><span class="ttl">${esc(x.t)}</span><span class="tyr">${dateDay(x.d)}</span>${x.r != null ? `<span class="tyr">Jij gaf ${fmt1(x.r)}★</span>` : ""}</span></${tag}>`; }).join("");
   favRes = [...favs.filter(f => f.c), ...last.filter(x => x.c), ...top].map(f => ({ c: f.c, f: EMPTY_FIT, taste: null, aw: 0, q: 0, total: 0 }));
-  const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y))
+  const favHtml = favs.map(f => f.c ? tileHtml({ c: f.c }, f.r != null ? `Jij gaf ${fmt1(f.r)}★` : String(f.y), "(min-width: 860px) 295px, (min-width: 600px) 24vw, 42vw")
     : `<div class="tile still"><span class="tposter"><span>${esc(f.t)}</span></span><span class="ttl">${esc(f.t)}</span><span class="tyr">${esc(f.y)}</span></div>`).join("");
   // Posters eerst, cijfers eronder. Wie geen favorieten of 5-sterrenfilms heeft, begint gewoon bij de cijfers.
   $("taste").innerHTML = `
@@ -1227,15 +1233,21 @@ function cardHtml(r, pick) {
       ${whoHtml(r)}
       ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
       ${c.ov ? `<p class="ov">${esc(c.ov.length >= 195 ? c.ov.replace(/\s+\S*$/, "") + "…" : c.ov)}</p>` : ""}
-      <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">Zoek op Letterboxd</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a></div>
+      <div class="links">${c.stub ? `<a href="https://letterboxd.com/search/films/${encodeURIComponent(c.t)}/" target="_blank" rel="noopener">Zoek op Letterboxd</a>` : `<a href="https://letterboxd.com/tmdb/${c.id}" target="_blank" rel="noopener">Letterboxd</a>`}${c.ii ? `<a href="https://www.imdb.com/title/${esc(c.ii)}/" target="_blank" rel="noopener">IMDb</a>` : ""}<a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(c.t)}" target="_blank" rel="noopener">JustWatch</a>${SITE && c.pp && c.pn ? `<button class="pkb" type="button" data-id="${c.id}" aria-expanded="false">Andere poster</button>` : ""}</div>
     </div>
+    <div class="pkeuze" hidden></div>
   </article>`;
 }
 // Eigen site: scherpe posters rechtstreeks van TMDB. Als artifact mag dat niet, dan uit de meegeleverde blokken.
-const posterSrc = c => SITE && c.pp ? "https://image.tmdb.org/t/p/w342" + c.pp : POSTERS[c.id] || "";
 const TMDB = "https://image.tmdb.org/t/p/w";
-const posterSet = c => SITE && c.pp ? ` srcset="${[342, 500, 780].map(w => esc(TMDB + w + c.pp) + " " + w + "w").join(", ")}" sizes="(min-width: 860px) 200px, 150px"` : "";
-const posterImg = c => { const u = posterSrc(c); return u ? `<img${posterSet(c)} src="${esc(u)}" alt="Poster van ${esc(c.t)}" loading="lazy">` : esc(c.t); };
+// Zelf gekozen posters: alleen in de opslag van deze browser.
+const PPATH = /^\/[\w-]+\.(jpg|png)$/;
+let PICK = {}; try { PICK = JSON.parse(localStorage.getItem("fk-posters") || "{}") || {}; } catch (e) {}
+const posterPath = c => PPATH.test(PICK[c.id] || "") ? PICK[c.id] : c.pp;
+const posterSrc = c => SITE && c.pp ? TMDB + "342" + posterPath(c) : POSTERS[c.id] || "";
+// sizes is hoe breed de poster in beeld staat; daarmee kiest de browser de maat die op dit scherm scherp is.
+const posterSet = (c, sizes = "(min-width: 860px) 200px, 165px") => SITE && c.pp ? ` srcset="${[342, 500, 780].map(w => esc(TMDB + w + posterPath(c)) + " " + w + "w").join(", ")}" sizes="${sizes}"` : "";
+const posterImg = (c, sizes = "(min-width: 860px) 260px, 180px") => { const u = posterSrc(c); return u ? `<img${posterSet(c, sizes)} src="${esc(u)}" alt="Poster van ${esc(c.t)}" loading="lazy">` : esc(c.t); };
 document.addEventListener("error", e => { if (e.target.tagName === "IMG" && e.target.closest(".poster, .tposter") && !e.target.classList.contains("plg")) e.target.remove(); }, true);
 
 function paintPosters() {
@@ -1253,10 +1265,10 @@ function loadPosters(films) {
   });
 }
 
-function tileHtml(r, sub) {
+function tileHtml(r, sub, sizes) {
   const c = r.c, rate = c.im || c.tm;
   const flat = ((c.pv && c.pv.f) || []).filter(n => LOGOS[n]).slice(0, 3);
-  const u = posterSrc(c), img = u ? `<img${posterSet(c)} src="${esc(u)}" alt="" loading="lazy">` : "";
+  const u = posterSrc(c), img = u ? `<img${posterSet(c, sizes)} src="${esc(u)}" alt="" loading="lazy">` : "";
   // Datum alleen bij films die nog niet te zien zijn, en in Binnenkort, waar de datum het overzicht is
   const when = sub != null ? sub : state.view === "soon" ? dateNl(c.up) : unreleased(c) ? dateSoon(outDate(c)) : [c.y, c.rt ? c.rt + " min" : ""].filter(Boolean).join(", ");
   return `<button class="tile" type="button" data-id="${c.id}" title="${esc(c.t)}${c.y ? " (" + c.y + ")" : ""}">
@@ -1355,6 +1367,26 @@ $("grid").addEventListener("click", e => {
   if (e.target.closest(".clearf")) { clearFilters(); return; }
   const t = e.target.closest(".tile"); if (!t) return;
   const r = lastRes.find(x => String(x.c.id) === t.dataset.id); if (r) openModal(r);
+});
+// Posterkeuze: de lijst met andere posters wordt pas geladen als je erom vraagt.
+$("mbody").addEventListener("click", async e => {
+  const b = e.target.closest(".pkb"), o = e.target.closest(".pko"), box = $("mbody").querySelector(".pkeuze"); if (!b && !o) return;
+  const c = byId.get(+(b || o).dataset.id);
+  if (o) {
+    const path = o.dataset.p; if (path === c.pp) delete PICK[c.id]; else PICK[c.id] = path;
+    let kept = true; try { localStorage.setItem("fk-posters", JSON.stringify(PICK)); } catch (er) { kept = false; }
+    box.querySelectorAll(".pko").forEach(x => x.setAttribute("aria-pressed", x === o));
+    box.querySelector(".help").textContent = kept ? "Bewaard. Je keuze geldt alleen op dit apparaat." : "Je browser kon de keuze niet bewaren. Na sluiten is hij weg.";
+    $("mbody").querySelector(".card .poster").innerHTML = posterImg(c); render(); return;
+  }
+  if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
+  box.hidden = false; b.setAttribute("aria-expanded", "true"); box.innerHTML = `<p class="help">Posters laden…</p>`;
+  let list = null; try { const r = await fetch(`posterkeuze-${c.id % 100}.json`); if (r.ok) list = (await r.json())[c.id]; } catch (er) {}
+  if (!box.isConnected) return;
+  if (!list) { box.innerHTML = `<p class="help">De andere posters konden niet geladen worden. Probeer het later opnieuw.</p>`; return; }
+  const cur = posterPath(c), all = [...new Set([c.pp, ...list, cur])].filter(x => PPATH.test(x));
+  box.innerHTML = `<h4>Kies een poster</h4><div class="pks">${all.map((x, i) => `<button class="pko" type="button" data-id="${c.id}" data-p="${esc(x)}" aria-pressed="${x === cur}" aria-label="${i ? "Poster " + (i + 1) : "Standaardposter"}"><img src="${esc(TMDB + "185" + x)}" alt="" loading="lazy">${i ? "" : "<span>Standaard</span>"}</button>`).join("")}</div><p class="help" role="status">Je keuze geldt alleen op dit apparaat.</p>`;
+  box.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 $("modal").addEventListener("click", e => { if (e.target === $("modal") || e.target.id === "mclose") closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (!$("modal").hidden || !$("acct").hidden)) closeModal(); });
